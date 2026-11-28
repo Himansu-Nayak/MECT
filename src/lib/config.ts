@@ -129,7 +129,7 @@ export const TRUST_CONFIG = {
     accountType: MECT_ORG.bank.accountType,
     upiId: MECT_ORG.bank.upiId,
     upiBeneficiaryDisplay: MECT_ORG.bank.upiBeneficiaryName,
-    verifiedQrSrc: "/images/donate/mect-sbi-qr.png",
+    verifiedQrSrc: "/images/mect-sbi-upi-qr.png",
     taxBenefit:
       "Tax treatment of contributions is subject to applicable law and confirmation of the Trust's current statutory eligibility.",
   },

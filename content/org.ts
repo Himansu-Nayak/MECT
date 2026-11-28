@@ -88,7 +88,7 @@ export const ORG = {
     branch: MECT_ORG.bank.branch,
     upiId: MECT_ORG.bank.upiId,
     upiBeneficiaryDisplay: MECT_ORG.bank.upiBeneficiaryName,
-    verifiedQrSrc: "/images/donate/mect-sbi-qr.png",
+    verifiedQrSrc: "/images/mect-sbi-upi-qr.png",
   },
   chairman: {
     name: "Er. Japabandhu Kampa",

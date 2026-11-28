@@ -144,16 +144,6 @@ export function CinematicHero() {
               ========================================================================= */}
           <div className="order-1 lg:col-span-7 flex flex-col items-start text-left min-w-0">
             <div className="w-full space-y-5 sm:space-y-6 md:space-y-7">
-              {/* Archival Classification Tag with Pulse Indicator */}
-              <div
-                className="inline-flex items-center gap-2 rounded-xs border border-[#C4924A]/40 bg-[#16221D]/90 backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#E5C499] shadow-xs max-w-full"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-terracotta shrink-0 animate-pulse" aria-hidden="true" />
-                <span className="truncate">
-                  {ORG.shortName} ARCHIVAL REGISTER • ESTD. {ORG.foundedYear} • {ORG.addresses.registered.city.toUpperCase()}
-                </span>
-              </div>
-
               {/* Commanding Editorial Headline with Masked Entrance */}
               <div className="overflow-hidden">
                 <h1 className="font-serif text-[clamp(1.9rem,5vw,4.1rem)] font-bold text-white tracking-tight leading-[1.12] sm:leading-[1.08]">
@@ -333,23 +323,6 @@ export function CinematicHero() {
                       }`}
                     />
                   ))}
-                </div>
-              </div>
-
-              {/* Floating Trust Guarantee Plaque with Delayed Stagger */}
-              <div
-                className="hidden sm:flex absolute -bottom-5 -left-5 xl:-bottom-6 xl:-left-6 max-w-xs p-3.5 rounded-[2px] bg-[#16221D]/96 border border-[#C4924A]/40 shadow-xl backdrop-blur-md z-20 items-start gap-3 pointer-events-none"
-              >
-                <div className="w-7 h-7 rounded-full bg-terracotta/20 border border-terracotta/50 flex items-center justify-center shrink-0 text-terracotta mt-0.5">
-                  <ShieldCheck className="w-4 h-4 text-[#C4924A]" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#E5C499] font-bold">
-                    Clause XVI Guarantee
-                  </div>
-                  <p className="text-[11px] text-cream/90 font-sans leading-snug mt-0.5">
-                    100% Honorary Trusteeship. Zero salaries, sitting fees, or administrative commissions.
-                  </p>
                 </div>
               </div>
             </div>

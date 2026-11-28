@@ -20,7 +20,6 @@ import {
   CheckCircle2,
   Users,
   Building,
-  FileCheck,
   ChevronDown,
   Calendar,
 } from "lucide-react";
@@ -92,12 +91,6 @@ export function InstitutionalStorySection() {
             <blockquote className="font-serif text-lg sm:text-xl md:text-2xl text-ink leading-relaxed italic">
               &ldquo;In the agrarian villages of Western Odisha, where drought cycles and 45°C summer heatwaves chronically destabilize daily-wage families, vulnerability rarely comes from a single misfortune. A single medical emergency or crop loss triggers debt traps that force children out of school. MECT was established on 27 July 2013 to ensure rural families have an enduring, honest institutional safety net.&rdquo;
             </blockquote>
-            <div className="mt-4 pt-4 border-t border-[#E7E0D5]/70 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted font-sans">
-              <span className="font-mono uppercase tracking-wider text-terracotta font-semibold">
-                {ORG.addresses.registered.city} Registered Deed No. {ORG.trustDeed.deedNumber}
-              </span>
-              <span>{ORG.trustDeed.deedBookVolumeDisplay}, Pages 32–48</span>
-            </div>
           </div>
         </Reveal>
 
@@ -211,14 +204,6 @@ export function InstitutionalStorySection() {
                   </div>
                 </div>
               </ImageReveal>
-
-              {/* Physical Audit Ledger Plaque */}
-              <div className="mt-4 p-4 rounded-[2px] bg-white border border-[#E7E0D5] shadow-xs flex items-start gap-3">
-                <FileCheck className="w-5 h-5 text-terracotta shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="text-xs text-ink-secondary leading-snug font-sans">
-                  <strong className="text-ink font-semibold">Physical Public Registry Notice:</strong> Original Trust Deed, 12A/80G orders, and annual activity ledgers are maintained at our {ORG.addresses.registered.city} registered office and open for inspection during statutory hours.
-                </div>
-              </div>
             </Reveal>
           </div>
         </div>

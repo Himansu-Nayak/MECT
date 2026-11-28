@@ -51,7 +51,7 @@ function RegisterContent() {
               <div className="flex items-center gap-3">
                 <div className="relative w-12 h-12 bg-cream/10 rounded-full flex items-center justify-center p-2 border border-cream/20 shadow-inner">
                   <Image
-                    src="/images/logo/mect-official-emblem.png"
+                    src="/images/mect-official-emblem.png"
                     alt="MECT Official Emblem"
                     width={40}
                     height={40}
