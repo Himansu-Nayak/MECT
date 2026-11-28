@@ -1,0 +1,206 @@
+{
+  "totalFiles": 47,
+  "references": [
+    {
+      "url": "/images/leadership/er-japabandhu-kampa.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 560,
+      "naturalHeight": 1006,
+      "decoded": true
+    },
+    {
+      "url": "/images/og-default.png",
+      "status": 200,
+      "contentType": "image/png",
+      "naturalWidth": 1200,
+      "naturalHeight": 630,
+      "decoded": true
+    },
+    {
+      "url": "/images/programmes/field_photo_5.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1200,
+      "naturalHeight": 2132,
+      "decoded": true
+    },
+    {
+      "url": "/images/og-disclosures.png",
+      "status": 200,
+      "contentType": "image/png",
+      "naturalWidth": 1200,
+      "naturalHeight": 630,
+      "decoded": true
+    },
+    {
+      "url": "/images/og-donate.png",
+      "status": 200,
+      "contentType": "image/png",
+      "naturalWidth": 1200,
+      "naturalHeight": 630,
+      "decoded": true
+    },
+    {
+      "url": "/images/og-programmes.png",
+      "status": 200,
+      "contentType": "image/png",
+      "naturalWidth": 1200,
+      "naturalHeight": 630,
+      "decoded": true
+    },
+    {
+      "url": "/images/mect-official-emblem.png",
+      "status": 200,
+      "contentType": "image/png",
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "decoded": true
+    },
+    {
+      "url": "/images/programmes/field_photo_1.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 735,
+      "naturalHeight": 581,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/illustrative-community-library-reading.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1920,
+      "naturalHeight": 889,
+      "decoded": true
+    },
+    {
+      "url": "/images/programmes/field_photo_8.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1200,
+      "naturalHeight": 1125,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/illustrative-women-self-help-group.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1920,
+      "naturalHeight": 913,
+      "decoded": true
+    },
+    {
+      "url": "/images/programmes/field_photo_2.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 640,
+      "naturalHeight": 336,
+      "decoded": true
+    },
+    {
+      "url": "/images/programmes/field_photo_3.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 736,
+      "naturalHeight": 736,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-public-health-awareness.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 2048,
+      "naturalHeight": 1365,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-legal-literacy-session.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1920,
+      "naturalHeight": 1050,
+      "decoded": true
+    },
+    {
+      "url": "/images/programmes/field_photo_9.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1000,
+      "naturalHeight": 562,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-trustees-campus-walk.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1460,
+      "naturalHeight": 725,
+      "decoded": true
+    },
+    {
+      "url": "/images/mect-sbi-upi-qr.png",
+      "status": 200,
+      "contentType": "image/png",
+      "naturalWidth": 952,
+      "naturalHeight": 1323,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-civic-pledge-classroom.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1600,
+      "naturalHeight": 1200,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-clean-water-hygiene-demo.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1600,
+      "naturalHeight": 920,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-faculty-puintala-campus.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1280,
+      "naturalHeight": 853,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-women-empowerment-seminar.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1920,
+      "naturalHeight": 1080,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-classroom-study-circle.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1600,
+      "naturalHeight": 1200,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/mect-community-field-outreach.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 1600,
+      "naturalHeight": 739,
+      "decoded": true
+    },
+    {
+      "url": "/images/hero/illustrative-child-support-outreach.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "naturalWidth": 735,
+      "naturalHeight": 581,
+      "decoded": true
+    }
+  ],
+  "broken": []
+}
