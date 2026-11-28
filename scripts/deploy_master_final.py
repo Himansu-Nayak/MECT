@@ -188,7 +188,7 @@ def main():
         print("Building Candidate Frontend Image...", flush=True)
         run_ssh_command(
             ssh,
-            f"cd /opt/mect-staging && docker build -t mect-frontend:candidate_{ts} -f Dockerfile .",
+            f"cd /opt/mect-staging && docker build --build-arg ENABLE_DONOR_PORTAL=true --build-arg NEXT_PUBLIC_ENABLE_DONOR_PORTAL=true -t mect-frontend:candidate_{ts} -f Dockerfile .",
             "5c. Build Candidate Frontend Image"
         )
 
@@ -264,6 +264,9 @@ def main():
 
         # Frontend HTTP response
         run_ssh_command(ssh, "curl -fsS -I http://127.0.0.1:3001 | head -n 5", "8e. Frontend Port 3001 Header Response")
+
+        # Frontend Login page check
+        run_ssh_command(ssh, "curl -fsS -I http://127.0.0.1:3001/login | head -n 5", "8e2. Frontend Port 3001 /login Header Response")
 
         # Public Donate page inspection via curl
         donate_html = run_ssh_command(ssh, "curl -fsS http://127.0.0.1:3001/donate | grep -o 'Institutional Contribution Policy' || true", "8f. Verify Policy Banner on /donate")
