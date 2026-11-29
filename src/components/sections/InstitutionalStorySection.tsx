@@ -50,13 +50,6 @@ export function InstitutionalStorySection() {
         "100% of educational grants are remitted directly from the Trust's verified bank account to accredited colleges and polytechnics. Funds never pass through intermediary hands or student cash disbursements.",
       badge: "Zero Intermediary Routing",
     },
-    {
-      number: "03",
-      title: "13+ Years of Continuous Grassroots Tenure",
-      detail:
-        `Executed on ${ORG.trustDeed.executedDateDisplay} (Registered Doc No. ${ORG.trustDeed.deedNumber} at ${ORG.addresses.registered.city}), MECT has operated without interruption through severe heatwaves, droughts, and economic distress in Western Odisha.`,
-      badge: "Continuous Registered Record",
-    },
   ];
 
   return (
@@ -100,7 +93,7 @@ export function InstitutionalStorySection() {
           <div className="lg:col-span-7 space-y-6">
             <Reveal direction="up" delay={0.12} className="space-y-5">
               <p className="text-sm sm:text-base text-ink-secondary leading-relaxed font-sans">
-                Unlike entities that rely on distant fundraising intermediaries, MECT was founded by local educators, legal advocates, and community elders who live and work directly in Balangir. Every programme is governed by three non-negotiable statutory principles:
+                Unlike entities that rely on distant fundraising intermediaries, MECT was founded by local educators, legal advocates, and community elders who live and work directly in Balangir. Every programme is governed by foundational statutory covenants:
               </p>
 
               {/* Staggered Ledger Principles */}

@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "name": "Absence of duplicate card \"13+ Years of Continuous Grassroots Tenure\"",
+      "pass": true
+    },
+    {
+      "name": "Absence of \"Since 2013\" in short story card footer",
+      "pass": true
+    },
+    {
+      "name": "Absence of Clause XVI floating plaque on homepage",
+      "pass": true
+    },
+    {
+      "name": "Absence of Archival Register badge on homepage",
+      "pass": true
+    },
+    {
+      "name": "Presence of single short story card \"A Journey Built on Compassion\"",
+      "pass": true
+    },
+    {
+      "name": "All images on /programmes loaded without broken links",
+      "pass": true,
+      "details": "Total images: 15, Broken: 0"
+    },
+    {
+      "name": "Food & Nutrition category contains active photo items (no longer empty)",
+      "pass": true,
+      "details": "Count: 15"
+    },
+    {
+      "name": "Donation portal renders Step 1 (Select Charitable Programme)",
+      "pass": true
+    },
+    {
+      "name": "Donation portal advances to Step 2 with active ₹ preset controls",
+      "pass": true,
+      "details": "Found 6 preset buttons"
+    }
+  ],
+  "overflows": [
+    {
+      "viewport": "desktop_wide_1920",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "viewport": "desktop_std_1440",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "viewport": "laptop_1366",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "viewport": "tablet_landscape_1024",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "viewport": "tablet_portrait_768",
+      "width": 768,
+      "scrollWidth": 768,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "viewport": "mobile_iphone_max_430",
+      "width": 430,
+      "scrollWidth": 430,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "viewport": "mobile_iphone_390",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "viewport": "mobile_android_360",
+      "width": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "pass": true
+    }
+  ],
+  "screenshots": []
+}

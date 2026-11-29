@@ -30,7 +30,7 @@ const ClosingTrustPledgeSection = dynamic(() =>
  * 1. SECTION 01 — The First Impression: Cinematic Hero with explicit Western Odisha local context
  * 2. SECTION 02 — Why MECT Exists: Grassroots founding 2013, agrarian distress, and 100% honorary trusteeship Clause XVI
  * 3. SECTION 03 & 04 — The MECT Difference & Five Intervention Pillars: Interconnected socio-economic safety net architecture
- * 4. SECTION 05 — Evidence of Impact: Audited telemetry (350+ entries, 120+ course enrolments, 10,000+ relief instances, 13+ yrs)
+ * 4. SECTION 05 — Evidence of Impact: Audited telemetry (350+ entries, 120+ course enrolments, 10,000+ relief instances, editorial story card)
  * 5. SECTION 06 — Real Stories, Real People: Archival documentary field exhibition with child safeguarding charter
  * 6. SECTION 07 — Differentiated Campaigns & Cultural Heritage: Proposed Higher Education Target & Proposed 80–100 ft Hanuman Murti 3D
  * 7. SECTION 08 — Transparency & Governance: Statutory disclosures register (Deed, PAN, 12A/80G, CSR-1, NGO Darpan, physical inspection)

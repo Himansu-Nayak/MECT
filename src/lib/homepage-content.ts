@@ -33,9 +33,9 @@ export const HOMEPAGE_CONTENT = {
       "Registered public charitable trust in Odisha (Trust Deed No. 40311302194). Explore our programmes, governance and statutory disclosures.",
     metrics: [
       {
-        value: "13+ Years",
-        label: "Civic Service",
-        subtext: "Registered Trust Deed (2013, Balangir)",
+        value: "100%",
+        label: "Direct Service",
+        subtext: "Honorary Trusteeship & Direct College Remittances",
       },
       {
         value: "350+",
@@ -76,8 +76,8 @@ export const HOMEPAGE_CONTENT = {
   // Marquee endorsements & standards
   standards: [
     {
-      title: "13+ Years of Service",
-      subtitle: "Registered Trust Deed (2013, Balangir)",
+      title: "Registered Public Trust",
+      subtitle: "Foundational Trust Deed (Balangir)",
       iconName: "Landmark",
     },
     {
@@ -159,7 +159,7 @@ export const HOMEPAGE_CONTENT = {
   // From the Managing Trustee's Desk
   secretariat: {
     badge: "From The Managing Trustee's Desk",
-    quote: "“A 13+ Year Commitment to Opportunity, Livelihood and Community Wellbeing Across Odisha.”",
+    quote: "“An Enduring Commitment to Opportunity, Livelihood and Community Wellbeing Across Odisha.”",
     paragraph:
       "Mahaveer Educational & Charitable Trust was founded in 2013 with a belief that lasting progress is built by strengthening people and communities. Our work brings together learning support, women's vocational skills, safe-water access and food relief, guided by responsible stewardship, dignity and accountability.",
     officeTitle: "Er. Japabandhu Kampa",

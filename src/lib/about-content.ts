@@ -154,7 +154,7 @@ export const ABOUT_CONTENT = {
   ] as GovernanceTierItem[],
 
   roadmap: {
-    badge: "13+ Year Journey",
+    badge: "Institutional Journey",
     title: "Institutional Journey & Milestones",
     subtitle:
       "From our registered inception in 2013 through grassroots programmes, statutory registrations, institutional development and collaboration.",

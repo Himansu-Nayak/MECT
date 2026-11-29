@@ -225,7 +225,7 @@ export function AuditedImpactTelemetrySection() {
                   <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>Serving Western Odisha</span>
                 </div>
-                <span className="text-ink-muted text-[10px]">Since 2013</span>
+                <span className="text-ink-muted text-[10px]">Community Impact</span>
               </div>
             </div>
           </StaggerItem>

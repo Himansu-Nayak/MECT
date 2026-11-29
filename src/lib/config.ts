@@ -152,12 +152,12 @@ export const TRUST_CONFIG = {
     {
       label: "About",
       href: "/about",
-      description: "13+ years of civic service, founding philosophy, and trusteeship heritage in Odisha.",
+      description: "Civic service, founding philosophy, and trusteeship heritage in Western Odisha.",
       children: [
         {
           label: "About the Trust",
           href: "/about",
-          description: "Our 13+ year history, multi-sector mission, and operational footprint in Odisha.",
+          description: "Our organizational mission, multi-sector initiatives, and operational footprint in Odisha.",
         },
         {
           label: "Leadership & Founder",
@@ -300,7 +300,7 @@ export const TRUST_CONFIG = {
 
   // Quantified Verified Impact Highlights
   impactHighlights: [
-    { figure: "13+", label: "Years of Civic Service", subtext: "Established by registered Trust Deed in 2013" },
+    { figure: "100%", label: "Honorary Service", subtext: "Zero Salaries or Administrative Commissions (Clause XVI)" },
     { figure: "350+", label: "Student Participation Entries", subtext: "Recorded participation entries (FY 2023–24), not necessarily unique students" },
     { figure: "120+", label: "Vocational Course Enrolments", subtext: "Cumulative enrolments (FY 2021–23), not necessarily uniquely certified women" },
     { figure: "10,000+", label: "Water & Relief Service Instances", subtext: "Recorded service instances, not necessarily unique citizens" },
