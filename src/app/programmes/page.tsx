@@ -90,11 +90,6 @@ const PROGRAMMES_DATA: ProgrammeSectionData[] = [
         caption: "Community remedial classroom and student learning in Balangir district.",
       },
       {
-        src: "/images/programmes/field_photo_4.webp",
-        alt: "MECT community learning session and student mentoring in Balangir",
-        caption: "Community learning session and student mentorship in Balangir.",
-      },
-      {
         src: "/images/hero/illustrative-community-library-reading.webp",
         alt: "MECT rural students participating in quiet peer-learning study circle in Balangir",
         caption: "Rural peer-learning study circle and textbook distribution.",
@@ -128,11 +123,6 @@ const PROGRAMMES_DATA: ProgrammeSectionData[] = [
         src: "/images/programmes/field_photo_8.webp",
         alt: "MECT rural women participating in vocational tailoring and garment craftsmanship cohort in Balangir",
         caption: "Vocational skills workshop in Rugudipara, Balangir.",
-      },
-      {
-        src: "/images/programmes/field_photo_6.webp",
-        alt: "MECT vocational tailoring and women's craftsmanship workshop",
-        caption: "Vocational tailoring and apparel craftsmanship batch in Balangir.",
       },
       {
         src: "/images/hero/illustrative-women-self-help-group.webp",
@@ -225,11 +215,6 @@ const PROGRAMMES_DATA: ProgrammeSectionData[] = [
     },
     photos: [
       {
-        src: "/images/programmes/field_photo_7.webp",
-        alt: "MECT community food relief and meal distribution in Western Odisha",
-        caption: "Direct food relief and nutrition support for impoverished families.",
-      },
-      {
         src: "/images/hero/mect-public-health-awareness.webp",
         alt: "MECT community food relief and nutrition drive outside hospital in Balangir",
         caption: "Community meal distribution for hospital patient attendants.",
@@ -294,11 +279,6 @@ const PROGRAMMES_DATA: ProgrammeSectionData[] = [
       note: "Proposed target for up to 200 students, subject to formal Board sanction and confirmed funding. Zero funded places currently active.",
     },
     photos: [
-      {
-        src: "/images/programmes/field_photo_5.webp",
-        alt: "MECT institutional campus engagement and higher academic mentorship in Western Odisha",
-        caption: "Institutional campus engagement and higher academic mentorship.",
-      },
       {
         src: "/images/hero/mect-trustees-campus-walk.webp",
         alt: "MECT educational campus and student guidance walk",

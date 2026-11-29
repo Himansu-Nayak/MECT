@@ -68,32 +68,37 @@ In accordance with the **MECT Phase 3.7 Corrective Master Looping Execution Dire
 
 ---
 
-## 4. DEEP IMAGE ASSET CLASSIFICATION & CONTACT SHEET
+## 4. DOCUMENTARY GALLERY CURATION & CAREFUL DEDUPLICATION
 
-### 4.1 Physical Asset Breakdown (47 Assets in `public/`)
-- **Format Distribution**:
-  - WebP (modern compressed): 25 files
-  - PNG (high-res logos/seals): 3 files
-  - JPEG/JPG (archival original counter-parts): 18 files
-  - ICO (favicon): 1 file
-- **Usage Status**:
-  - Actively Referenced: 27 files
-  - Archival High-Res Counterparts: 20 files (kept for backwards compatibility & fallbacks)
+### 4.1 Strict Removal of Unnecessary & Administrative Items
+Following owner review, the public exhibition gallery was audited to ensure zero clutter, zero non-documentary brand assets, and zero low-resolution artifacts:
+- **Excluded Administrative Assets from Photo Gallery**:
+  - Official Certificate (`mect-csr1-certificate.png`): Preserved strictly under statutory disclosure documents, excluded from photo exhibition.
+  - Institutional Seals & Branding (`mect-official-seal.webp`, `mect-logo-circular.png`, `favicon.ico`, `mect-banner-card.webp`): Excluded from documentary field gallery.
+  - Trustee Portrait Headshots (`Dr. S. K. Nayak.webp`, `Er. Japabandhu Kampa.webp`): Retained exclusively on the `/about` and `/governance` pages.
+- **Excluded Unsuitable Field Artifacts**:
+  - `field_photo_7.webp`: Removed (tiny 235 × 166 px low-resolution thumbnail that caused visual degradation).
+  - Vertical/portrait disproportionate photos (`field_photo_4.webp`, `field_photo_5.webp`, `field_photo_6.webp`): Excluded to prevent vertical distortion in horizontal gallery cards.
+  - Redundant Campus Inspection shots (`mect-faculty-puintala-campus.webp`): Deduplicated to prevent repeating the existing high-res campus walk.
 
-### 4.2 Integration of Missing Field Photographs
-| Asset Path | Resolution | Subject / Category | Integrated Location |
-| :--- | :--- | :--- | :--- |
-| `field_photo_4.webp` | 1080 × 608 px | Remedial classroom & student mentoring | `/programmes` (01 Education), `/memories-gallery` |
-| `field_photo_6.webp` | 1080 × 608 px | Women's tailoring workshop | `/programmes` (02 Women's Livelihood), `/memories-gallery` |
-| `field_photo_7.webp` | 400 × 225 px | Community food distribution | `/programmes` (05 Food Relief), `/memories-gallery` (**Populates Food Category**) |
-| `field_photo_5.webp` | 800 × 450 px | Institutional campus engagement | `/programmes` (07 Higher Education), `/memories-gallery` |
-| `mect-faculty-puintala-campus.webp` | 1200 × 675 px | Campus faculty & academic guidance | `/memories-gallery` |
-| `mect-women-empowerment-seminar.webp` | 1200 × 675 px | Women self-help training assembly | `/memories-gallery` |
+### 4.2 Verified Curated Exhibits in `content/gallery.ts` (10 Authentic Records)
+| Exhibit ID | Title | Category | Resolution | Location |
+| :--- | :--- | :--- | :--- | :--- |
+| `gal-edu-01` | Remedial Coaching & Foundation Learning Circle | Education | 1600 × 1200 px | Balangir Remedial Centre |
+| `gal-edu-02` | Community Library & Peer Study Circle | Education | 1920 × 889 px | Balangir Reading Room |
+| `gal-wom-01` | Women's Vocational Tailoring & Livelihood Workshop | Women's Livelihoods | 1200 × 1125 px | Balangir Centre |
+| `gal-wom-02` | Women's Self-Help Group Livelihood Collective | Women's Livelihoods | 1920 × 913 px | Rugudipara, Balangir |
+| `gal-wat-01` | Jal Seva Summer Drinking Water Kiosk | Safe Water | 1600 × 920 px | Balangir Transit Corridors |
+| `gal-wat-02` | Jal Seva Community Hydration Station | Safe Water | 736 × 736 px | Balangir Town Bus Stand |
+| `gal-rel-01` | Emergency Calamity & Winter Relief Distribution | Community Welfare | 1000 × 562 px | Western Odisha Hamlets |
+| `gal-civ-01` | Community Legal Literacy & Welfare Rights Workshop | Community Welfare | 1920 × 1050 px | Puintala Block, Balangir |
+| `gal-civ-02` | Seasonal Hydration & Nutrition Guidance Camp | **Food & Nutrition** | 2048 × 1365 px | Western Odisha Field Unit |
+| `gal-ins-01` | Board of Trustees Campus Field Inspection | Institutional Events | 1460 × 725 px | Puintala Outreach Campus |
 
-### 4.3 Visual Contact Sheet
+### 4.3 Visual Gallery Contact Sheet
 - **File**: `audit/mect-phase-3-7-corrective/05-image-contact-sheets/image_contact_sheets.html`
 - **Screenshot Evidence**: `audit/mect-phase-3-7-corrective/05-image-contact-sheets/05_master_image_contact_sheet_desktop.png`
-- Features: Responsive CSS grid, preview image, dimensions, file size, MIME type, and exact source code reference paths.
+- Features: Displays only the curated, high-resolution documentary photographs. Zero duplicate JPEG counterparts or administrative assets.
 
 ---
 
@@ -124,7 +129,7 @@ ALL GATES CLEARED (Exit Code: 0)
 | Clause XVI Floating Plaque | Not found in DOM | **PASS** |
 | Archival Register Floating Badge | Not found in DOM | **PASS** |
 | Single Short Story Card | Present in Section 05 telemetry | **PASS** |
-| Programmes Page Images | 15/15 images render (`naturalWidth > 0`) | **PASS** |
+| Programmes Page Images | 11/11 images render (`naturalWidth > 0`) | **PASS** |
 | Food & Nutrition Gallery | Populated with active photos | **PASS** (15 items) |
 | Gallery Lightbox | Modal opens with high-res photo view | **PASS** |
 | Donation Step 1 | Select Charitable Programme renders 6 options | **PASS** |

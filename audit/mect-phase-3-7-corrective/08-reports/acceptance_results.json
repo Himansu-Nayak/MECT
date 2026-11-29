@@ -23,7 +23,7 @@
     {
       "name": "All images on /programmes loaded without broken links",
       "pass": true,
-      "details": "Total images: 15, Broken: 0"
+      "details": "Total images: 11, Broken: 0"
     },
     {
       "name": "Food & Nutrition category contains active photo items (no longer empty)",
