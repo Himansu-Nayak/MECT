@@ -176,7 +176,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 7.25rem;
-    overflow-x: hidden;
+    overflow-x: clip;
     text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
   }
@@ -194,7 +194,7 @@
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Classical Institutional Typography */

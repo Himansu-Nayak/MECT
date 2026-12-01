@@ -105,23 +105,10 @@ export function Header() {
   const previousActiveElement = useRef<HTMLElement | null>(null);
   const previousOverflow = useRef<string>("");
 
-  // Monitor scroll for directional hide/show, elevation, and compression
-  const [hidden, setHidden] = useState(false);
-  const lastScrollY = useRef(0);
+  // Monitor scroll for sticky elevation and compression
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    const diff = latest - lastScrollY.current;
-    if (overlayOpen) {
-      setHidden(false);
-    } else if (latest > 100 && diff > 6) {
-      // Scrolling down past threshold: naturally leave the viewport
-      setHidden(true);
-    } else if (diff < -6 || latest <= 40) {
-      // Scrolling back up or returning near top: reveal smoothly
-      setHidden(false);
-    }
-    lastScrollY.current = latest;
     setIsScrolled(latest > 20);
   });
 
@@ -213,10 +200,9 @@ export function Header() {
   };
 
   return (
+    <>
     <header
-      className={`sticky top-0 z-40 w-full transition-transform duration-300 ease-in-out ${
-        hidden && !overlayOpen ? "-translate-y-full" : "translate-y-0"
-      }`}
+      className="sticky top-0 z-40 w-full"
     >
       {/* Top Statutory Ticker Bar */}
       <StatutoryTicker />
@@ -224,11 +210,10 @@ export function Header() {
       {/* Main Institutional Navigation Masthead */}
       <nav
         ref={navRef}
-        className={`w-full transition-all duration-300 border-b ${
-          isScrolled
+        className={`w-full transition-all duration-300 border-b ${isScrolled
             ? "bg-cream/92 backdrop-blur-md border-border-warm/90 shadow-subtle py-2 sm:py-2.5"
             : "bg-cream border-border-warm/75 py-3 sm:py-3.5"
-        }`}
+          }`}
         aria-label="Main Navigation"
       >
         <Container size="wide" className="max-w-[1600px]">
@@ -239,9 +224,8 @@ export function Header() {
               className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 group focus-visible:outline-2 focus-visible:outline-terracotta rounded-xs min-w-0"
             >
               <div
-                className={`rounded-full overflow-hidden border-2 border-terracotta/90 bg-white flex items-center justify-center shadow-xs shrink-0 aspect-square transition-all duration-300 ${
-                  isScrolled ? "w-8 h-8 sm:w-10 sm:h-10" : "w-9 h-9 sm:w-11 sm:h-11"
-                }`}
+                className={`rounded-full overflow-hidden border-2 border-terracotta/90 bg-white flex items-center justify-center shadow-xs shrink-0 aspect-square transition-all duration-300 ${isScrolled ? "w-8 h-8 sm:w-10 sm:h-10" : "w-9 h-9 sm:w-11 sm:h-11"
+                  }`}
               >
                 <Image
                   src={ORG.branding.logoPath}
@@ -301,11 +285,10 @@ export function Header() {
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
-                        className={`relative whitespace-nowrap px-1.5 2xl:px-2.5 py-1.5 text-[11px] 2xl:text-[13px] font-semibold rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${
-                          isActive
+                        className={`relative whitespace-nowrap px-1.5 2xl:px-2.5 py-1.5 text-[11px] 2xl:text-[13px] font-semibold rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${isActive
                             ? "text-terracotta-dark font-bold bg-sand/40"
                             : "text-forest hover:text-forest-deep hover:bg-sage/40"
-                        }`}
+                          }`}
                       >
                         <span>{locale === "or" && NAV_ODIA[item.label] ? NAV_ODIA[item.label] : item.label}</span>
                         {isActive && (
@@ -340,9 +323,8 @@ export function Header() {
                           className="min-w-[24px] min-h-[24px] p-1 inline-flex items-center justify-center text-forest/70 hover:text-terracotta-dark rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta transition-colors"
                         >
                           <ChevronDown
-                            className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                              isItemOpen ? "rotate-180 text-terracotta" : ""
-                            }`}
+                            className={`w-3.5 h-3.5 transition-transform duration-200 ${isItemOpen ? "rotate-180 text-terracotta" : ""
+                              }`}
                             aria-hidden="true"
                           />
                         </button>
@@ -552,15 +534,14 @@ export function Header() {
                 ref={mobileHamburgerRef}
                 type="button"
                 onClick={() => setOverlayOpen(!overlayOpen)}
-                className="min-h-[44px] min-w-[44px] p-2 text-forest hover:bg-sage/40 rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta flex items-center justify-center transition-colors"
+                className="min-h-[44px] min-w-[44px] p-2 text-forest bg-sage/25 hover:bg-sage/50 border border-forest/20 rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta flex items-center justify-center transition-colors shrink-0"
                 aria-expanded={overlayOpen}
                 aria-controls="fullscreen-editorial-overlay"
                 aria-label={overlayOpen ? "Close navigation menu" : "Open navigation menu"}
               >
                 <span
-                  className={`inline-flex transition-transform duration-200 ${
-                    overlayOpen ? "rotate-90" : "rotate-0"
-                  }`}
+                  className={`inline-flex transition-transform duration-200 ${overlayOpen ? "rotate-90" : "rotate-0"
+                    }`}
                 >
                   {overlayOpen ? (
                     <X className="w-6 h-6" aria-hidden="true" />
@@ -573,6 +554,7 @@ export function Header() {
           </div>
         </Container>
       </nav>
+    </header>
 
       {/* Fullscreen Editorial Navigation Overlay (Desktop & Mobile) */}
       <AnimatePresence>
@@ -747,9 +729,8 @@ export function Header() {
                                   aria-label={`Toggle ${group.label} sub-links`}
                                 >
                                   <ChevronDown
-                                    className={`w-4 h-4 transition-transform ${
-                                      isExpanded ? "rotate-180" : ""
-                                    }`}
+                                    className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-180" : ""
+                                      }`}
                                     aria-hidden="true"
                                   />
                                 </button>
@@ -759,9 +740,8 @@ export function Header() {
                             {/* Sub-links */}
                             {group.children && (
                               <div
-                                className={`space-y-3 pl-1 ${
-                                  isExpanded ? "block" : "hidden lg:block"
-                                }`}
+                                className={`space-y-3 pl-1 ${isExpanded ? "block" : "hidden lg:block"
+                                  }`}
                               >
                                 {group.children.map((sub) => (
                                   <Link
@@ -876,6 +856,6 @@ export function Header() {
           </m.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

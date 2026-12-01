@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "name": "[mobile_390] Sticky header pinned at top=0 after 1200px scroll",
+      "pass": true,
+      "details": "top=0, height=97, overflow=0px"
+    },
+    {
+      "name": "[mobile_390] Hamburger button visible while scrolled & opens full-viewport menu overlay",
+      "pass": true,
+      "details": "{\"exists\":true,\"width\":390,\"height\":844,\"top\":0,\"links\":27}"
+    },
+    {
+      "name": "[mobile_360] Sticky header pinned at top=0 after 1200px scroll",
+      "pass": true,
+      "details": "top=0, height=97, overflow=0px"
+    },
+    {
+      "name": "[desktop_1440] Sticky header pinned at top=0 after 1200px scroll",
+      "pass": true,
+      "details": "top=0, height=97, overflow=0px"
+    },
+    {
+      "name": "[desktop_1440] Menu button opens full-viewport overlay while scrolled",
+      "pass": true,
+      "details": "{\"exists\":true,\"width\":1440,\"height\":900}"
+    },
+    {
+      "name": "[desktop_1366] Sticky header pinned at top=0 after 1200px scroll",
+      "pass": true,
+      "details": "top=0, height=97, overflow=0px"
+    }
+  ],
+  "viewports": [
+    {
+      "viewport": "mobile_390",
+      "overflowPx": 0,
+      "stickyTop": 0,
+      "stickyVisible": true,
+      "scrollY": 1200
+    },
+    {
+      "viewport": "mobile_360",
+      "overflowPx": 0,
+      "stickyTop": 0,
+      "stickyVisible": true,
+      "scrollY": 1192
+    },
+    {
+      "viewport": "desktop_1440",
+      "overflowPx": 0,
+      "stickyTop": 0,
+      "stickyVisible": true,
+      "scrollY": 1200
+    },
+    {
+      "viewport": "desktop_1366",
+      "overflowPx": 0,
+      "stickyTop": 0,
+      "stickyVisible": true,
+      "scrollY": 1200
+    }
+  ]
+}
