@@ -1,5 +1,6 @@
 package org.mahavirtrust.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.Instant;
 
@@ -11,6 +12,7 @@ public class WhatsAppMessageLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "outbox_id")
     private NotificationOutbox outbox;
@@ -30,6 +32,7 @@ public class WhatsAppMessageLog {
     @Column(name = "event_type", nullable = false, length = 60)
     private String eventType;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "donation_id")
     private Donation donation;

@@ -1,6 +1,7 @@
 package org.mahavirtrust.backend.controller;
 
 import org.mahavirtrust.backend.entity.NotificationOutbox;
+import org.mahavirtrust.backend.dto.WhatsAppMessageLogResponse;
 import org.mahavirtrust.backend.entity.WhatsAppMessageLog;
 import org.mahavirtrust.backend.entity.WhatsAppRecipient;
 import org.mahavirtrust.backend.entity.WhatsAppTemplateConfig;
@@ -109,8 +110,8 @@ public class AdminWhatsAppController {
     }
 
     @GetMapping("/logs")
-    public ResponseEntity<List<WhatsAppMessageLog>> getLogs() {
-        return ResponseEntity.ok(logService.getRecentLogs());
+    public ResponseEntity<List<WhatsAppMessageLogResponse>> getLogs() {
+        return ResponseEntity.ok(logService.getRecentLogResponses());
     }
 
     @PostMapping("/test")

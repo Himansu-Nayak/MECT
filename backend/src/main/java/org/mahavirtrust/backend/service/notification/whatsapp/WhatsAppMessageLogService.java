@@ -1,5 +1,6 @@
 package org.mahavirtrust.backend.service.notification.whatsapp;
 
+import org.mahavirtrust.backend.dto.WhatsAppMessageLogResponse;
 import org.mahavirtrust.backend.entity.Donation;
 import org.mahavirtrust.backend.entity.NotificationOutbox;
 import org.mahavirtrust.backend.entity.WhatsAppMessageLog;
@@ -84,8 +85,35 @@ public class WhatsAppMessageLogService {
         }
     }
 
+    @Transactional(readOnly = true)
     public List<WhatsAppMessageLog> getRecentLogs() {
         return messageLogRepository.findTop100ByOrderByCreatedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<WhatsAppMessageLogResponse> getRecentLogResponses() {
+        return messageLogRepository.findTop100ByOrderByCreatedAtDesc()
+                .stream()
+                .map(entry -> new WhatsAppMessageLogResponse(
+                        entry.getId(),
+                        entry.getOutbox() != null ? entry.getOutbox().getId() : null,
+                        entry.getDonation() != null ? entry.getDonation().getId() : null,
+                        entry.getWamid(),
+                        entry.getRecipientPhone(),
+                        entry.getRecipientType(),
+                        entry.getTemplateName(),
+                        entry.getEventType(),
+                        entry.getStatus(),
+                        entry.getErrorCode(),
+                        entry.getErrorMessage(),
+                        entry.getSentAt(),
+                        entry.getDeliveredAt(),
+                        entry.getReadAt(),
+                        entry.getRawPayload(),
+                        entry.getCreatedAt(),
+                        entry.getUpdatedAt()
+                ))
+                .toList();
     }
 
     public List<WhatsAppMessageLog> getLogsForDonation(Long donationId) {
