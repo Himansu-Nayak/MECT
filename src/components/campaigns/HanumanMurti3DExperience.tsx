@@ -427,26 +427,18 @@ export function HanumanMurti3DExperience({
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-xs bg-gradient-to-b from-[#18211D] via-[#24312A] to-[#121815] border border-sand/35 shadow-elevated flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none ${className}`}
-      aria-label="Interactive 3D Conceptual Architectural Visualization of the Proposed 80 to 100-Foot Grand Hanuman Murti Project"
+      className={`relative overflow-hidden rounded-[4px] bg-gradient-to-b from-[#13201A] via-[#1B2B23] to-[#0E1814] border border-[#C4924A]/30 shadow-elevated flex flex-col items-center justify-center p-4 sm:p-5 text-center select-none ${className}`}
+      aria-label="Interactive 3D Architectural Visualization of Odisha's Tallest Statue of Bajrangbali (Hanuman Murti Project)"
     >
       {/* Top Credentials & Badges (Rendered for hero and full variants; omitted in card variant to avoid parent container collision) */}
       {variant !== "card" && (
-        <>
-          <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
-            <Badge variant="forest">Proposed Monument • 80–100 Ft</Badge>
-            <span className="hidden sm:inline-flex text-[10px] font-mono text-sand/80 px-2 py-0.5 rounded-xs bg-forest-deep/80 border border-sand/25">
-              Segregated Ledger: HANUMAN_MURTI
-            </span>
-          </div>
-
-          <div className="absolute top-3 right-3 z-20">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-amber-950/80 border border-amber-500/40 text-[9px] font-mono uppercase tracking-wider text-amber-200">
-              <Sparkles className="w-2.5 h-2.5 text-amber-300" aria-hidden="true" />
-              <span>Interactive 3D Preview</span>
-            </span>
-          </div>
-        </>
+        <div className="relative z-20 w-full flex flex-wrap items-center justify-between gap-2 pb-3 mb-2 border-b border-white/10">
+          <Badge variant="forest">ODISHA&apos;S TALLEST STATUE OF BAJRANGBALI</Badge>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] bg-[#16261F] border border-[#C4924A]/35 text-[9.5px] font-mono uppercase tracking-wider text-[#E5C499]">
+            <Sparkles className="w-2.5 h-2.5 text-[#C4924A]" aria-hidden="true" />
+            <span>Interactive 3D Preview</span>
+          </span>
+        </div>
       )}
 
       {/* 3D Canvas / Static Vector Progressive Enhancement Fallback */}
@@ -491,11 +483,11 @@ export function HanumanMurti3DExperience({
           </div>
         )}
 
-        {/* 80-100 FT Dimension Scale Ruler (Right Side) */}
+        {/* Architectural Elevation Scale Ruler (Right Side) */}
         <div className="absolute right-2 sm:right-4 top-12 bottom-12 flex flex-col items-center justify-between pointer-events-none text-[10px] font-mono text-sand/80">
           <span className="border-t border-sand/60 w-3" />
           <div className="flex items-center gap-1 -rotate-90 whitespace-nowrap tracking-wider text-[9px] font-bold text-sand">
-            <span>80–100 FT ELEVATION</span>
+            <span>MONUMENTAL ELEVATION</span>
           </div>
           <span className="border-b border-sand/60 w-3" />
         </div>
@@ -540,13 +532,13 @@ export function HanumanMurti3DExperience({
       {variant !== "card" && (
         <div className="relative z-20 mt-3 space-y-1 text-center">
           <h3 className="font-serif font-bold text-base sm:text-lg text-sand tracking-wide">
-            The Grand Hanuman Murti Project
+            Odisha’s Tallest Statue of Bajrangbali
           </h3>
           <p className="text-[11px] font-sans text-cream/80 max-w-sm mx-auto">
-            Proposed 80–100-Foot Monument of Faith, Devotion &amp; Community Participation
+            Hanuman Murti Project • Anilasari, Phitila, Balangir, Odisha
           </p>
           <p className="text-[10px] font-mono text-sand/70 pt-0.5">
-            Conceptual Architectural Visualization — Proposed Initiative • Strict Project Sub-Ledger Segregation
+            Architectural Visualization • Strict Project Sub-Ledger Segregation (HANUMAN_MURTI)
           </p>
         </div>
       )}

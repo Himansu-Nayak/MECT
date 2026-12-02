@@ -34,6 +34,7 @@ import {
   FileCheck2,
   Lock,
   RotateCw,
+  MapPin,
 } from "lucide-react";
 
 /**
@@ -172,71 +173,126 @@ export function DifferentiatedCampaignsSection() {
           </Reveal>
 
           {/* =========================================================================
-              CAMPAIGN 02: 80-100 FT HANUMAN MURTI 3D PROJECT (Dark Slate Monument)
+              CAMPAIGN 02: HANUMAN MURTI PROJECT (Architectural Dark Green Monument)
               ========================================================================= */}
           <Reveal direction="up" delay={0.1} className="h-full">
-            <div className="p-7 sm:p-9 bg-[#0F1714] text-white rounded-[2px] border border-white/20 hover:border-[#C4924A]/60 transition-all shadow-md flex flex-col justify-between space-y-6 h-full">
+            <article
+              aria-labelledby="hanuman-murti-card-heading"
+              className="p-6 sm:p-8 lg:p-9 bg-[#0F1A15] text-[#F7F3EA] rounded-[4px] border border-[#C4924A]/25 hover:border-[#C4924A]/50 transition-colors duration-300 shadow-md flex flex-col justify-between gap-6 h-full"
+            >
               <div className="space-y-5">
-                {/* Header Badge */}
-                <div className="flex items-center justify-between gap-2 flex-wrap pb-3.5 border-b border-white/15">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] text-[10px] font-mono uppercase tracking-wider bg-[#C4924A]/20 text-[#E5C499] border border-[#C4924A]/40 font-bold">
-                    Proposed Cultural Landmark
-                  </span>
-                  <span className="text-[11px] font-mono text-[#E5C499]">
-                    Conceptual Architectural Initiative
-                  </span>
+                {/* A. Project Identity */}
+                <header className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] text-[10px] font-mono uppercase tracking-[0.14em] bg-[#16261F] text-[#E5C499] border border-[#C4924A]/40 font-semibold">
+                      HANUMAN MURTI PROJECT
+                    </span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#C4924A]/90">
+                      Cultural Landmark
+                    </span>
+                  </div>
+
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-full bg-[#16261F] border border-[#C4924A]/45 text-[#C4924A] flex items-center justify-center shrink-0 mt-0.5">
+                      <Landmark className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <h3
+                      id="hanuman-murti-card-heading"
+                      className="font-serif text-[1.35rem] sm:text-2xl lg:text-[1.6rem] font-bold text-[#F7F3EA] leading-[1.22] tracking-tight break-words min-w-0"
+                    >
+                      Odisha’s Tallest Statue of Bajrangbali
+                    </h3>
+                  </div>
+                </header>
+
+                {/* B. Dedicated Location & Landmark Panel */}
+                <div className="px-3.5 py-3 bg-[#15241D] rounded-[3px] border border-white/10 border-l-2 border-l-[#C4924A] flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-[#C4924A] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="grid grid-cols-1 gap-1 min-w-0 text-xs">
+                    <div className="leading-snug break-words">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#C4924A] mr-1.5">
+                        Location:
+                      </span>
+                      <span className="text-[#F7F3EA] font-medium">
+                        Anilasari, Phitila, Balangir, Odisha
+                      </span>
+                    </div>
+                    <div className="leading-snug break-words">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#C4924A] mr-1.5">
+                        Landmark:
+                      </span>
+                      <span className="text-[#E5C499] font-sans">
+                        In Front of Mahaveer Vihar
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-full bg-[#16221D] border border-[#C4924A]/50 text-[#C4924A] flex items-center justify-center shrink-0 shadow-xs">
-                    <Landmark className="w-6 h-6 text-[#C4924A]" aria-hidden="true" />
+                {/* C. Interactive 3D Hanuman Murti Experience */}
+                <div className="rounded-[3px] overflow-hidden border border-[#C4924A]/25 bg-[#0A110E] shadow-inner">
+                  <div className="px-3 py-1.5 bg-[#131F1A] border-b border-white/10 flex items-center justify-between gap-2 text-[10px] font-mono">
+                    <span className="uppercase tracking-wider text-[#E5C499]/90 truncate">
+                      3D Architectural Vision
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#C4924A] shrink-0">
+                      <RotateCw className="w-3 h-3" aria-hidden="true" />
+                      <span>Interactive 3D Viewport</span>
+                    </span>
                   </div>
-                  <div>
-                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
-                      Proposed 80–100-Foot Hanuman Murti
-                    </h3>
-                    <p className="text-xs text-[#E5C499] font-mono mt-0.5">
+                  <HanumanMurti3DExperience
+                    className="h-[215px] sm:h-[225px] w-full !border-0 !rounded-none !shadow-none"
+                    variant="card"
+                  />
+                </div>
+
+                {/* D. Dedicated Financial Information & Sub-Ledger Segregation */}
+                <div className="pt-1">
+                  <div className="p-3.5 sm:p-4 bg-[#14221C] rounded-[3px] border border-white/10 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+                      <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-wider text-[#C4924A] font-semibold">
+                        <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>RING-FENCED SUB-LEDGER ACCOUNTING</span>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-[2px] bg-[#0F1A15] border border-[#C4924A]/35 text-[10px] font-mono text-[#E5C499] font-semibold">
+                        HANUMAN_MURTI
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-mono text-[#E5C499] leading-snug break-words">
                       Sub-Ledger: HANUMAN_MURTI • Separate Dedicated Bank Account
+                    </p>
+                    <p className="text-[#F7F3EA]/80 text-[11.5px] leading-relaxed font-sans">
+                      All contributions designated for the monument are isolated under Sub-Ledger{" "}
+                      <code className="text-[#E5C499] font-mono">HANUMAN_MURTI</code> and cannot
+                      cross-mingle with secular educational funds.
                     </p>
                   </div>
                 </div>
-
-                {/* Interactive 3D WebGL Orbital Canvas with Rotation Hint */}
-                <div className="relative rounded-[2px] overflow-hidden border border-white/15 bg-black/50 shadow-inner group/canvas">
-                  <HanumanMurti3DExperience className="h-[210px] w-full" variant="card" />
-                  <div className="absolute top-2 right-2 bg-black/75 px-2 py-0.5 rounded-[2px] text-[10px] font-mono text-[#E5C499] flex items-center gap-1">
-                    <RotateCw className="w-3 h-3 text-[#C4924A]" />
-                    <span>Interactive 3D Viewport</span>
-                  </div>
-                </div>
-
-                {/* Sub-Ledger Segregation Disclosure */}
-                <div className="p-3.5 bg-[#16221D] rounded-[2px] border border-white/10 text-xs text-cream/90 space-y-1.5 font-sans">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#C4924A] font-semibold">
-                    <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Ring-Fenced Sub-Ledger Accounting:</span>
-                  </div>
-                  <p className="text-cream/80 text-[11.5px] leading-snug">
-                    All contributions designated for the monument are isolated under Sub-Ledger <code className="text-[#E5C499] font-mono">HANUMAN_MURTI</code> and cannot cross-mingle with secular educational funds.
-                  </p>
-                </div>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <Link href="/campaigns/hanuman-murti">
-                  <Button variant="primary" size="sm" className="font-bold bg-[#C4924A] hover:bg-[#A87B39] text-[#0D1512] border-0">
+              {/* E. Call-to-Action Area */}
+              <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <Link href="/campaigns/hanuman-murti" className="w-full sm:w-auto">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="w-full sm:w-auto justify-center min-h-[42px] px-4 font-semibold !bg-[#C4924A] hover:!bg-[#B0803C] !text-[#0D1512] !border-0 focus-visible:ring-2 focus-visible:ring-[#E5C499]"
+                  >
                     <span>Explore 3D Monument Vision</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1.5" aria-hidden="true" />
+                    <ArrowRight className="w-3.5 h-3.5 ml-1.5 shrink-0" aria-hidden="true" />
                   </Button>
                 </Link>
-                <Link href="/donate?programme=HANUMAN_MURTI">
-                  <Button variant="dark-outline" size="sm" className="border-white/30 text-white hover:border-[#C4924A]">
-                    <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#C4924A]" />
+                <Link href="/donate?programme=HANUMAN_MURTI" className="w-full sm:w-auto">
+                  <Button
+                    variant="dark-outline"
+                    size="sm"
+                    className="w-full sm:w-auto justify-center min-h-[42px] px-4 !border-[#C4924A]/40 !text-[#F7F3EA] hover:!border-[#C4924A] hover:!bg-[#16261F] focus-visible:ring-2 focus-visible:ring-[#E5C499]"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#C4924A] shrink-0" aria-hidden="true" />
                     <span>Support Murti Project</span>
                   </Button>
                 </Link>
               </div>
-            </div>
+            </article>
           </Reveal>
         </div>
       </Container>
