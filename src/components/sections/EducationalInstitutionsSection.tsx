@@ -85,7 +85,7 @@ function SiblingInstitutionCard({
       className="h-full bg-white border border-[#E7E0D5] hover:border-[#C4924A]/65 transition-colors duration-200 rounded-[2px] shadow-xs p-6 sm:p-7 flex flex-col justify-between gap-6"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="font-serif text-3xl sm:text-[2.1rem] font-bold text-[#C4924A]/85 leading-none tracking-tight select-none">
+        <span className="font-serif text-3xl sm:text-[2.1rem] font-bold text-[#9E7132] leading-none tracking-tight select-none">
           {institution.number}
         </span>
         <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-ink-muted text-right pt-1">
