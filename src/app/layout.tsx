@@ -88,34 +88,6 @@ const organizationJsonLd = {
   description:
     "A registered public charitable trust (established 2013 under the Indian Trusts Act), working across education, women's livelihoods, safe-water access, nutrition and community welfare in Odisha.",
   foundingDate: "2013-07-27",
-  taxID: ORG.ids.pan,
-  identifier: [
-    {
-      "@type": "PropertyValue",
-      name: "Trust Deed Registration Number",
-      value: ORG.trustDeed.bookVolume,
-    },
-    {
-      "@type": "PropertyValue",
-      name: "Income Tax Section 12A URN",
-      value: ORG.ids.urn12A,
-    },
-    {
-      "@type": "PropertyValue",
-      name: "Income Tax Section 80G URN",
-      value: ORG.ids.urn80G,
-    },
-    {
-      "@type": "PropertyValue",
-      name: "CSR Registration Number",
-      value: ORG.ids.csr1,
-    },
-    {
-      "@type": "PropertyValue",
-      name: "NITI Aayog NGO Darpan Unique ID",
-      value: ORG.ids.darpan,
-    },
-  ],
   address: [
     {
       "@type": "PostalAddress",

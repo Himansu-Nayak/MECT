@@ -211,7 +211,10 @@ export default function ContactPage() {
                 </div>
               </div>
               <div className="pt-3 border-t border-border-warm text-[11px] text-ink bg-sand-light p-2.5 rounded-xs">
-                <span className="font-semibold text-forest">MCA CSR Reg:</span> {ORG.ids.csr1} (ROC Delhi)
+                <span className="font-semibold text-forest">CSR Collaboration:</span>{" "}
+                <Link href="/governance-transparency" className="underline text-terracotta-dark font-semibold">
+                  View Governance &amp; Transparency
+                </Link>
               </div>
             </Card>
 
@@ -260,7 +263,7 @@ export default function ContactPage() {
                   </h3>
                 </div>
                 <p className="text-xs text-ink-sand leading-relaxed">
-                  Registered Trust Deed verification, PAN records, public inspection disclosures, and official institutional correspondence.
+                  Registered Trust Deed verification, public inspection disclosures, and official institutional correspondence.
                 </p>
                 <div className="pt-2 border-t border-border-warm text-xs space-y-1.5">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-forest block">

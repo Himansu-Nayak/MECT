@@ -55,33 +55,17 @@ export default function StatutoryDisclosuresPage() {
       libraryKey: "DOC-TR-2013-DEED",
     },
     {
-      category: "Direct Taxes • Income Tax Department",
-      title: "Permanent Account Number (PAN)",
-      authority: "Income Tax Department, Government of India",
-      identifierLabel: "PAN Card Identifier",
-      identifierValue: TRUST_CONFIG.statutory.pan,
-      dateLabel: "Allotment Date",
-      dateValue: "27-07-2013",
-      status: "Active & Verified",
-      description:
-        "Permanent Account Number issued in the registered legal name of Mahaveer Educational & Charitable Trust for institutional banking, tax reporting, and regulatory disclosures.",
-      badge: "Income Tax Dept",
-      icon: Receipt,
-      accessNote: "Verified record on file with State Bank of India and tax authorities.",
-      libraryKey: "DOC-IT-PAN-2013",
-    },
-    {
       category: "Direct Taxes • Section 12A Registration",
       title: "Form 10AC Section 12A Registration Order",
       authority: "Director of Income Tax (Central Processing Centre)",
-      identifierLabel: "Unique Registration Number (URN)",
-      identifierValue: TRUST_CONFIG.statutory.section12AUrn,
+      identifierLabel: "Filing Status",
+      identifierValue: "Historical Order On Record (29-01-2024)",
       dateLabel: "Order Date & Validity Period",
       dateValue: "29-01-2024 (AY 2024-25 to AY 2026-27)",
-      status: "Provisional Approval Granted",
+      status: "Historical Provisional Order",
       description:
-        "Statutory order issued under Section 12A(1)(ac)(vi) of the Income-tax Act, 1961 (DIN: AADTM5474FE2023101) granting provisional exemption for trust income. Transition provisions under the Income-tax Act, 2025 remain subject to CA confirmation.",
-      badge: "Section 12A Registered",
+        "Historical statutory order issued under Section 12A(1)(ac)(vi) of the Income-tax Act, 1961. Transition provisions and current-year renewal remain subject to CA confirmation.",
+      badge: "Section 12A Order",
       icon: ShieldCheck,
       accessNote: "Order copy retained on record; available for institutional inspection.",
       libraryKey: "DOC-IT-12A-2024",
@@ -90,13 +74,13 @@ export default function StatutoryDisclosuresPage() {
       category: "Direct Taxes • Section 80G Contribution Benefit",
       title: "Form 10AC Section 80G Approval Order",
       authority: "Director of Income Tax (Central Processing Centre)",
-      identifierLabel: "Unique Registration Number (URN)",
-      identifierValue: TRUST_CONFIG.statutory.section80GUrn,
+      identifierLabel: "Filing Status",
+      identifierValue: "Historical Order On Record (29-01-2024)",
       dateLabel: "Order Date & Historical Validity",
       dateValue: "29-01-2024 (AY 2024-25 to AY 2026-27)",
       status: "Historical Order (FY 2026-27 Unconfirmed)",
       description:
-        "Formal order under legacy Section 80G(5)(vi) of the Income-tax Act, 1961 (DIN: AADTM5474FF2024101). Covered donations made in FY 2023-24 through FY 2025-26. Current deduction eligibility for contributions made in FY 2026-27 under Section 354 is unconfirmed and pending Chartered Accountant review.",
+        "Historical order under legacy Section 80G(5)(vi) of the Income-tax Act, 1961 covering AY 2024-25 to AY 2026-27. Current deduction eligibility for FY 2026-27 is unconfirmed and pending Chartered Accountant review.",
       badge: "Historical 80G Order",
       icon: Heart,
       accessNote: "Official order on record; deduction availability for FY 2026-27 under CA review.",
@@ -321,7 +305,11 @@ export default function StatutoryDisclosuresPage() {
                   <span>Statutory Compliance Notice: FY 2026–27 Position</span>
                 </span>
                 <p className="text-white/95 leading-relaxed">
-                  Under MECT&apos;s historical Form 10AC Section 80G order (URN: <strong>{TRUST_CONFIG.statutory.section80GUrn}</strong>, dated 29-01-2024), Tax treatment of contributions is subject to applicable law and confirmation of the Trust&apos;s current statutory eligibility. Historical registration orders under Section 12A and Section 80G are archived below for factual reference.
+                  Under MECT&apos;s historical Form 10AC Section 80G order (dated 29-01-2024), tax treatment of contributions is subject to applicable law and confirmation of the Trust&apos;s current statutory eligibility. Consolidated disclosures are maintained in{" "}
+                  <Link href="/governance-transparency" className="text-sand underline font-semibold">
+                    Governance &amp; Transparency
+                  </Link>
+                  .
                 </p>
                 <p className="text-white/90 leading-relaxed">
                   For contributions in Tax Year 2026–27 onward, statutory transition and examination orders are governed by Section 354 and Section 536(2)(j) of the Income-tax Act, 2025. <strong>Donors should note that statutory claim approval for FY 2026–27 remains strictly UNCONFIRMED pending formal Chartered Accountant certification.</strong>
@@ -339,7 +327,7 @@ export default function StatutoryDisclosuresPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-sand shrink-0 mt-0.5" />
-                    <span>Official receipts state MECT&apos;s PAN (<code>{TRUST_CONFIG.statutory.pan}</code>) and registered trust deed coordinates.</span>
+                    <span>Official receipts state MECT&apos;s verified institutional identity and registered trust deed coordinates.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-sand shrink-0 mt-0.5" />
@@ -362,7 +350,11 @@ export default function StatutoryDisclosuresPage() {
 
               <div className="space-y-3 text-xs font-sans text-white/90">
                 <p className="leading-relaxed">
-                  MECT maintains dedicated, audited banking channels at State Bank of India (Rajendra College Square, Bolangir; A/C: {MECT_ORG.bank.accountNumber}, IFSC: {MECT_ORG.bank.ifsc}). In accordance with institutional guidelines, contributions are accepted strictly via direct bank transfer (NEFT/RTGS/IMPS) or verified UPI ({MECT_ORG.bank.upiId}) under accounts reconciliation. No third-party payment processors or commercial intermediaries are operated.
+                  MECT maintains dedicated, audited banking channels with State Bank of India under strict Trust ledger reconciliation. All authorized donation transfer instructions and online payment options are hosted exclusively inside our{" "}
+                  <Link href="/donate" className="text-sand underline font-semibold">
+                    official Donate portal
+                  </Link>
+                  . No third-party unauthorized collection agents are permitted.
                 </p>
                 <div className="p-3 bg-white/10 rounded-xs space-y-1">
                   <div className="text-[11px] font-mono uppercase tracking-wider text-sand">Receipting &amp; Accountability</div>
@@ -374,7 +366,7 @@ export default function StatutoryDisclosuresPage() {
                 <Link href="/donate" className="w-full">
                   <Button variant="gold" size="lg" className="w-full justify-center shadow-lg font-bold">
                     <Heart className="w-4 h-4 mr-2 fill-current" aria-hidden="true" />
-                    <span>View SBI Bank &amp; UPI Credentials</span>
+                    <span>Proceed to Official Donate Portal</span>
                   </Button>
                 </Link>
               </div>

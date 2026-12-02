@@ -355,16 +355,16 @@ export default function AboutPage() {
               <div className="flex items-center gap-3">
                 <ShieldCheck className="w-6 h-6 text-forest shrink-0" aria-hidden="true" />
                 <p className="text-ink font-sans">
-                  <strong className="text-forest">Statutory Notice:</strong> Institutional governance charters, registered trust deed filings, and certified statutory compliance credentials are officially catalogued in our{" "}
-                  <Link href="/governance" className="font-semibold underline text-forest">
-                    Governance &amp; Official Documents
+                  <strong className="text-forest">Statutory Notice:</strong> Institutional identity, verified registrations, and public governance disclosures are consolidated in our{" "}
+                  <Link href="/governance-transparency" className="font-semibold underline text-forest">
+                    Governance &amp; Transparency
                   </Link>{" "}
-                  repository. Current approval for Tax Year 2026–27 has not yet been established from reviewed records.
+                  register. Current approval for Tax Year 2026–27 has not yet been established from reviewed records.
                 </p>
               </div>
-              <Link href="/governance" className="shrink-0">
+              <Link href="/governance-transparency" className="shrink-0">
                 <Button variant="secondary" size="sm">
-                  <span>View Governance Charter</span>
+                  <span>Governance &amp; Transparency</span>
                   <ChevronRight className="w-3.5 h-3.5 ml-1" aria-hidden="true" />
                 </Button>
               </Link>

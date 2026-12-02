@@ -180,19 +180,19 @@ export const MECT_ORG: MECTOrgConfig = {
 
   addresses: {
     registered: {
-      title: "Headquarters & Secretariat",
-      street: "A1, 3rd Floor, Plot No. 387, Lewis Plaza, Lewis Road, BJB Nagar",
-      line1: "A1, 3rd Floor, Plot No. 387, Lewis Plaza",
-      city: "Bhubaneswar",
-      district: "Khordha",
+      title: "Registered Office (per Trust Deed)",
+      street: "Balangir (At/Po/P.S/Dist-Balangir)",
+      line1: "Balangir (At/Po/P.S/Dist-Balangir)",
+      city: "Balangir",
+      district: "Balangir",
       state: "Odisha",
-      pin: "751014",
+      pin: "767001",
       country: "India",
-      full: "A1, 3rd Floor, Plot No. 387, Lewis Plaza, Lewis Road, BJB Nagar, Bhubaneswar, Odisha – 751014, India",
-      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Plot+No.+387,+Lewis+Plaza,+Lewis+Road,+BJB+Nagar,+Bhubaneswar,+Odisha+751014",
+      full: "At/Po/P.S/Dist-Balangir, Odisha – 767001, India",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Balangir,+Odisha+767001",
     },
     administrative: {
-      title: "Administrative Office",
+      title: "Administrative & Corporate Office",
       street: "A1, 3rd Floor, Plot No. 387, Lewis Plaza, Lewis Road, BJB Nagar",
       line1: "A1, 3rd Floor, Plot No. 387, Lewis Plaza",
       city: "Bhubaneswar",

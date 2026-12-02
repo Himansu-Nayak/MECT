@@ -71,13 +71,13 @@ export default function GovernancePage() {
     },
     {
       label: "Section 12A Registration",
-      value: `URN: ${ORG.ids.urn12A}`,
-      subtext: `CBDT Order Dated ${ORG.ids.taxOrderDate} (${ORG.ids.taxOrderValidityPeriod})`,
+      value: "Historical Order (29-01-2024)",
+      subtext: `CBDT Form 10AC Provisional Order (${ORG.ids.taxOrderValidityPeriod})`,
     },
     {
       label: "Section 80G Approval",
-      value: `URN: ${ORG.ids.urn80G}`,
-      subtext: `CBDT Form 10AC Order Dated ${ORG.ids.taxOrderDate} (Historical ${ORG.ids.taxOrderValidityPeriod})`,
+      value: "Historical Order (29-01-2024)",
+      subtext: `CBDT Form 10AC Order (${ORG.ids.taxOrderValidityPeriod}; FY 2026–27 pending CA review)`,
     },
     {
       label: "MCA CSR-1 Registration",
@@ -90,9 +90,9 @@ export default function GovernancePage() {
       subtext: "National Voluntary Sector Registry Entry",
     },
     {
-      label: "Permanent Account Number (PAN)",
-      value: ORG.ids.pan,
-      subtext: "Income Tax Department, Government of India",
+      label: "Authoritative Register",
+      value: "Governance & Transparency",
+      subtext: "View consolidated institutional disclosures at /governance-transparency",
     },
   ];
 
@@ -205,13 +205,13 @@ export default function GovernancePage() {
                   Governed under Indian Trusts Act, 1882 • Section 12A/80G &amp; MCA CSR-1 Registered
                 </h2>
                 <p className="text-xs text-ink-sand leading-relaxed font-sans">
-                  Registered Office: {ORG.addresses.registered.full} • Trust PAN: <strong className="text-terracotta-dark">{ORG.ids.pan}</strong> • Section 12A URN: <strong className="text-terracotta-dark">{ORG.ids.urn12A}</strong> (Order dated {ORG.ids.taxOrderDate}) • Documents on file.
+                  Registered Office: {ORG.addresses.registered.full} • Authoritative institutional disclosures and public documents are consolidated in Governance &amp; Transparency.
                 </p>
               </div>
             </div>
-            <Link href="/statutory-disclosures" className="shrink-0">
+            <Link href="/governance-transparency" className="shrink-0">
               <Button variant="secondary" size="sm">
-                <span>View Full Statutory Orders</span>
+                <span>Governance &amp; Transparency</span>
                 <ExternalLink className="w-3.5 h-3.5 ml-1.5" aria-hidden="true" />
               </Button>
             </Link>

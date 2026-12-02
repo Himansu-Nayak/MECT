@@ -93,7 +93,7 @@ export function TailoredParticipationPathwaysSection() {
                 </div>
 
                 <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed font-sans">
-                  Support first-generation college grants, summer heatstroke water points, or the Hanuman Murti cultural project. Every donation generates an official computer-signed receipt with verified Trust PAN ({ORG.ids.pan}) and registered public trust credentials.
+                  Support first-generation college grants, summer heatstroke water points, or the Hanuman Murti cultural project. Every verified contribution generates an official serialized donation receipt.
                 </p>
 
                 <div className="space-y-2 pt-1 text-xs text-ink-secondary font-sans">
@@ -138,7 +138,7 @@ export function TailoredParticipationPathwaysSection() {
                     Pathway 02 • Corporate Social Responsibility
                   </span>
                   <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-[#C4924A]/20 text-[#E5C499] border border-[#C4924A]/40 font-semibold">
-                    MCA CSR-1 {ORG.ids.csr1}
+                    Schedule VII Eligible
                   </span>
                 </div>
 

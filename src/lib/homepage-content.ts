@@ -73,27 +73,22 @@ export const HOMEPAGE_CONTENT = {
     },
   },
 
-  // Marquee endorsements & standards
+  // Marquee endorsements & standards (concise, non-sensitive; full register on /governance-transparency)
   standards: [
     {
       title: "Registered Public Trust",
-      subtitle: "Foundational Trust Deed (Balangir)",
+      subtitle: "Established 2013 in Balangir, Odisha",
       iconName: "Landmark",
     },
     {
-      title: "Income-tax 12A & 80G Orders",
-      subtitle: "Order dated 29-01-2024, valid AY 2024-25 to AY 2026-27",
+      title: "Governance & Transparency",
+      subtitle: "Verified Public Disclosures Register",
       iconName: "ShieldCheck",
     },
     {
-      title: "MoSJE e-Anudaan Enrolled",
-      subtitle: "Verified NGO ID: OR/00040466",
+      title: "CSR Partnerships",
+      subtitle: "Schedule VII Community Programmes",
       iconName: "Building2",
-    },
-    {
-      title: "NITI Aayog Darpan",
-      subtitle: "Unique ID: OR/2024/0466491",
-      iconName: "Award",
     },
     {
       title: "Direct College Disbursal",
@@ -102,7 +97,7 @@ export const HOMEPAGE_CONTENT = {
     },
     {
       title: "Honorary Board of Trustees",
-      subtitle: "Non-Remunerative Governance (Clause XVI)",
+      subtitle: "Non-Remunerative Service (Clause XVI)",
       iconName: "CheckCircle2",
     },
   ],
@@ -198,9 +193,9 @@ export const HOMEPAGE_CONTENT = {
 
   // Donor notice (short pointer; full explanation kept on /statutory-disclosures)
   donorNotice: {
-    title: "Statutory Disclosures & Registration Records",
+    title: "Governance & Transparency Register",
     description:
-      "MECT holds documented Section 12A and Section 80G orders dated 29-01-2024 (covering AY 2024-25 to AY 2026-27); current tax status for FY 2026-27 is being confirmed with our Chartered Accountant. Full statutory records, order copies, and tax details are published on the Statutory Disclosures page.",
+      "MECT holds historical Section 12A and Section 80G provisional orders dated 29-01-2024 (covering AY 2024-25 to AY 2026-27); current tax status for FY 2026-27 is being confirmed with our Chartered Accountant. Authoritative institutional disclosures and public documents are maintained on the Governance & Transparency page.",
   },
 
   // Organisational Introduction & Vision/Mission (Homepage Section 2)

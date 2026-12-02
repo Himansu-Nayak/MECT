@@ -49,16 +49,7 @@ export function StatutoryGovernanceSection() {
       authority: `${ORG.trustDeed.subRegistrar}, Govt. of Odisha`,
       date: `Executed ${ORG.trustDeed.executedDate} • Registered ${ORG.trustDeed.registeredDate}`,
       icon: Building2,
-      badge: "Deed Book 4, Vol 45, Pgs 32–48",
-    },
-    {
-      title: "Permanent Account Number (PAN)",
-      regNo: `PAN: ${ORG.ids.pan}`,
-      rawCopy: ORG.ids.pan,
-      authority: "Income Tax Department, Govt. of India",
-      date: "Trust Status: Public Charitable Trust",
-      icon: FileText,
-      badge: "Government of India",
+      badge: "Registered Trust Deed",
     },
     {
       title: "Historical Section 12A & 80G Orders",

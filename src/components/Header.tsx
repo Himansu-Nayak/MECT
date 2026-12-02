@@ -201,360 +201,360 @@ export function Header() {
 
   return (
     <>
-    <header
-      className="sticky top-0 z-40 w-full"
-    >
-      {/* Top Statutory Ticker Bar */}
-      <StatutoryTicker />
+      <header
+        className="sticky top-0 z-40 w-full"
+      >
+        {/* Top Statutory Ticker Bar */}
+        <StatutoryTicker />
 
-      {/* Main Institutional Navigation Masthead */}
-      <nav
-        ref={navRef}
-        className={`w-full transition-all duration-300 border-b ${isScrolled
+        {/* Main Institutional Navigation Masthead */}
+        <nav
+          ref={navRef}
+          className={`w-full transition-all duration-300 border-b ${isScrolled
             ? "bg-cream/92 backdrop-blur-md border-border-warm/90 shadow-subtle py-2 sm:py-2.5"
             : "bg-cream border-border-warm/75 py-3 sm:py-3.5"
-          }`}
-        aria-label="Main Navigation"
-      >
-        <Container size="wide" className="max-w-[1600px]">
-          <div className="flex items-center justify-between gap-1.5 sm:gap-4 min-w-0 w-full">
-            {/* Institutional Brand / Official Emblem */}
-            <Link
-              href="/"
-              className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 group focus-visible:outline-2 focus-visible:outline-terracotta rounded-xs min-w-0"
-            >
-              <div
-                className={`rounded-full overflow-hidden border-2 border-terracotta/90 bg-white flex items-center justify-center shadow-xs shrink-0 aspect-square transition-all duration-300 ${isScrolled ? "w-8 h-8 sm:w-10 sm:h-10" : "w-9 h-9 sm:w-11 sm:h-11"
-                  }`}
+            }`}
+          aria-label="Main Navigation"
+        >
+          <Container size="wide" className="max-w-[1600px]">
+            <div className="flex items-center justify-between gap-1.5 sm:gap-4 min-w-0 w-full">
+              {/* Institutional Brand / Official Emblem */}
+              <Link
+                href="/"
+                className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 group focus-visible:outline-2 focus-visible:outline-terracotta rounded-xs min-w-0"
               >
-                <Image
-                  src={ORG.branding.logoPath}
-                  alt=""
-                  width={44}
-                  height={44}
-                  className="w-full h-full object-cover scale-[1.06]"
-                  priority
-                />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-serif font-bold text-[11px] min-[360px]:text-xs sm:text-base xl:text-[13.5px] 2xl:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors line-clamp-2 sm:line-clamp-none sm:whitespace-nowrap">
-                  {ORG.name}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="hidden sm:block xl:hidden 2xl:block text-[9px] 2xl:text-[10px] font-mono tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
+                <div
+                  className={`rounded-full overflow-hidden border-2 border-terracotta/90 bg-white flex items-center justify-center shadow-xs shrink-0 aspect-square transition-all duration-300 ${isScrolled ? "w-8 h-8 sm:w-10 sm:h-10" : "w-9 h-9 sm:w-11 sm:h-11"
+                    }`}
                 >
-                  Regd. Public Charitable Trust • Estd. 2013
-                </span>
-              </div>
-            </Link>
-
-            {/* Desktop Primary Navigation Links with Restrained Active Indicator */}
-            <div className="hidden xl:flex items-center space-x-0 2xl:space-x-1 shrink-0">
-              {TRUST_CONFIG.navigation.map((item) => {
-                const hasChildren = item.children && item.children.length > 0;
-                const isActive =
-                  pathname === item.href ||
-                  (item.children &&
-                    item.children.some(
-                      (c) =>
-                        pathname === c.href ||
-                        (c.href !== "/" && pathname.startsWith(c.href))
-                    ));
-                const isItemOpen = openDropdown === item.label;
-                const disclosureId = `nav-disclosure-${item.label
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, "-")}`;
-                const toggleId = `nav-toggle-${item.label
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, "-")}`;
-
-                return (
-                  <div
-                    key={item.label}
-                    className="relative shrink-0"
-                    onMouseEnter={() => setOpenDropdown(item.label)}
-                    onMouseLeave={() => setOpenDropdown(null)}
-                    onBlur={(e) => {
-                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                        setOpenDropdown(null);
-                      }
-                    }}
+                  <Image
+                    src={ORG.branding.logoPath}
+                    alt=""
+                    width={44}
+                    height={44}
+                    className="w-full h-full object-cover scale-[1.06]"
+                    priority
+                  />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-serif font-bold text-[11px] min-[360px]:text-xs sm:text-base xl:text-[13.5px] 2xl:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors line-clamp-2 sm:line-clamp-none sm:whitespace-nowrap">
+                    {ORG.name}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:block xl:hidden 2xl:block text-[9px] 2xl:text-[10px] font-mono tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
                   >
-                    <div className="flex items-center">
-                      <Link
-                        href={item.href}
-                        aria-current={isActive ? "page" : undefined}
-                        className={`relative whitespace-nowrap px-1.5 2xl:px-2.5 py-1.5 text-[11px] 2xl:text-[13px] font-semibold rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${isActive
+                    Regd. Public Charitable Trust • Estd. 2013
+                  </span>
+                </div>
+              </Link>
+
+              {/* Desktop Primary Navigation Links with Restrained Active Indicator */}
+              <div className="hidden xl:flex items-center space-x-0 2xl:space-x-1 shrink-0">
+                {TRUST_CONFIG.navigation.map((item) => {
+                  const hasChildren = item.children && item.children.length > 0;
+                  const isActive =
+                    pathname === item.href ||
+                    (item.children &&
+                      item.children.some(
+                        (c) =>
+                          pathname === c.href ||
+                          (c.href !== "/" && pathname.startsWith(c.href))
+                      ));
+                  const isItemOpen = openDropdown === item.label;
+                  const disclosureId = `nav-disclosure-${item.label
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")}`;
+                  const toggleId = `nav-toggle-${item.label
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")}`;
+
+                  return (
+                    <div
+                      key={item.label}
+                      className="relative shrink-0"
+                      onMouseEnter={() => setOpenDropdown(item.label)}
+                      onMouseLeave={() => setOpenDropdown(null)}
+                      onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                          setOpenDropdown(null);
+                        }
+                      }}
+                    >
+                      <div className="flex items-center">
+                        <Link
+                          href={item.href}
+                          aria-current={isActive ? "page" : undefined}
+                          className={`relative whitespace-nowrap px-1.5 2xl:px-2.5 py-1.5 text-[11px] 2xl:text-[13px] font-semibold rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${isActive
                             ? "text-terracotta-dark font-bold bg-sand/40"
                             : "text-forest hover:text-forest-deep hover:bg-sage/40"
-                          }`}
-                      >
-                        <span>{locale === "or" && NAV_ODIA[item.label] ? NAV_ODIA[item.label] : item.label}</span>
-                        {isActive && (
-                          <m.span
-                            layoutId="active-nav-indicator"
-                            initial={shouldReduceMotion ? false : { opacity: 0 }}
-                            animate={{ opacity: 1 }}
+                            }`}
+                        >
+                          <span>{locale === "or" && NAV_ODIA[item.label] ? NAV_ODIA[item.label] : item.label}</span>
+                          {isActive && (
+                            <m.span
+                              layoutId="active-nav-indicator"
+                              initial={shouldReduceMotion ? false : { opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{
+                                duration: shouldReduceMotion ? 0 : MOTION_DURATION.fast,
+                                ease: MOTION_EASING.institutional,
+                              }}
+                              className="absolute inset-x-2 bottom-0 h-0.5 bg-terracotta rounded-full"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </Link>
+                        {hasChildren && (
+                          <button
+                            type="button"
+                            id={toggleId}
+                            aria-expanded={isItemOpen}
+                            aria-controls={disclosureId}
+                            aria-label={`${item.label} sub-navigation menu`}
+                            onClick={() =>
+                              setOpenDropdown(isItemOpen ? null : item.label)
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === "Escape") {
+                                setOpenDropdown(null);
+                              }
+                            }}
+                            className="min-w-[24px] min-h-[24px] p-1 inline-flex items-center justify-center text-forest/70 hover:text-terracotta-dark rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta transition-colors"
+                          >
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 transition-transform duration-200 ${isItemOpen ? "rotate-180 text-terracotta" : ""
+                                }`}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Accessible Sub-Navigation Disclosure Flyout */}
+                      <AnimatePresence>
+                        {hasChildren && isItemOpen && (
+                          <m.div
+                            id={disclosureId}
+                            aria-labelledby={toggleId}
+                            initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
                             transition={{
                               duration: shouldReduceMotion ? 0 : MOTION_DURATION.fast,
                               ease: MOTION_EASING.institutional,
                             }}
-                            className="absolute inset-x-2 bottom-0 h-0.5 bg-terracotta rounded-full"
-                            aria-hidden="true"
-                          />
+                            className="absolute top-full left-0 bg-cream/98 backdrop-blur-md border border-border-warm rounded-md shadow-elevated p-3 z-50 w-80 space-y-1"
+                            onKeyDown={(e) => {
+                              if (e.key === "Escape") {
+                                setOpenDropdown(null);
+                                const toggleBtn = document.getElementById(toggleId);
+                                toggleBtn?.focus();
+                              }
+                            }}
+                          >
+                            <div className="flex items-center justify-between px-2 pt-1 pb-1.5 border-b border-border-warm/50 mb-1">
+                              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-terracotta">
+                                {item.label} Directory
+                              </span>
+                              <span className="text-[10px] font-mono text-ink-muted">
+                                MECT Charter
+                              </span>
+                            </div>
+                            {item.children?.map((subItem) => (
+                              <Link
+                                key={subItem.label}
+                                href={subItem.href}
+                                className="block p-2 rounded-xs hover:bg-sand/40 transition-colors group/sub focus-visible:outline-2 focus-visible:outline-terracotta"
+                              >
+                                <div className="flex items-center justify-between text-xs font-semibold text-forest group-hover/sub:text-terracotta-dark">
+                                  <span className="group-hover/sub:translate-x-0.5 transition-transform">
+                                    {locale === "or" && NAV_ODIA[subItem.label] ? NAV_ODIA[subItem.label] : subItem.label}
+                                  </span>
+                                  {subItem.badge && (
+                                    <Badge variant="forest" size="sm">
+                                      {subItem.badge}
+                                    </Badge>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-ink-muted mt-0.5 leading-snug font-sans">
+                                  {subItem.description}
+                                </p>
+                              </Link>
+                            ))}
+                          </m.div>
                         )}
-                      </Link>
-                      {hasChildren && (
-                        <button
-                          type="button"
-                          id={toggleId}
-                          aria-expanded={isItemOpen}
-                          aria-controls={disclosureId}
-                          aria-label={`${item.label} sub-navigation menu`}
-                          onClick={() =>
-                            setOpenDropdown(isItemOpen ? null : item.label)
-                          }
-                          onKeyDown={(e) => {
-                            if (e.key === "Escape") {
-                              setOpenDropdown(null);
-                            }
-                          }}
-                          className="min-w-[24px] min-h-[24px] p-1 inline-flex items-center justify-center text-forest/70 hover:text-terracotta-dark rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta transition-colors"
-                        >
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 transition-transform duration-200 ${isItemOpen ? "rotate-180 text-terracotta" : ""
-                              }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      )}
+                      </AnimatePresence>
                     </div>
+                  );
+                })}
+              </div>
 
-                    {/* Accessible Sub-Navigation Disclosure Flyout */}
-                    <AnimatePresence>
-                      {hasChildren && isItemOpen && (
-                        <m.div
-                          id={disclosureId}
-                          aria-labelledby={toggleId}
-                          initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                          transition={{
-                            duration: shouldReduceMotion ? 0 : MOTION_DURATION.fast,
-                            ease: MOTION_EASING.institutional,
-                          }}
-                          className="absolute top-full left-0 bg-cream/98 backdrop-blur-md border border-border-warm rounded-md shadow-elevated p-3 z-50 w-80 space-y-1"
-                          onKeyDown={(e) => {
-                            if (e.key === "Escape") {
-                              setOpenDropdown(null);
-                              const toggleBtn = document.getElementById(toggleId);
-                              toggleBtn?.focus();
-                            }
-                          }}
-                        >
-                          <div className="flex items-center justify-between px-2 pt-1 pb-1.5 border-b border-border-warm/50 mb-1">
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-terracotta">
-                              {item.label} Directory
-                            </span>
-                            <span className="text-[10px] font-mono text-ink-muted">
-                              MECT Charter
-                            </span>
-                          </div>
-                          {item.children?.map((subItem) => (
-                            <Link
-                              key={subItem.label}
-                              href={subItem.href}
-                              className="block p-2 rounded-xs hover:bg-sand/40 transition-colors group/sub focus-visible:outline-2 focus-visible:outline-terracotta"
-                            >
-                              <div className="flex items-center justify-between text-xs font-semibold text-forest group-hover/sub:text-terracotta-dark">
-                                <span className="group-hover/sub:translate-x-0.5 transition-transform">
-                                  {locale === "or" && NAV_ODIA[subItem.label] ? NAV_ODIA[subItem.label] : subItem.label}
-                                </span>
-                                {subItem.badge && (
-                                  <Badge variant="forest" size="sm">
-                                    {subItem.badge}
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-[11px] text-ink-muted mt-0.5 leading-snug font-sans">
-                                {subItem.description}
+              {/* Desktop Direct Action Buttons & Editorial Menu Trigger */}
+              <div className="hidden xl:flex items-center space-x-1 2xl:space-x-2 shrink-0">
+                <LanguageToggle />
+
+                {isDonorPortalEnabled() && (
+                  isAuthenticated ? (
+                    <div
+                      className="relative shrink-0"
+                      onMouseEnter={() => setAccountDropdownOpen(true)}
+                      onMouseLeave={() => setAccountDropdownOpen(false)}
+                    >
+                      <Link
+                        href="/portal/dashboard"
+                        aria-label="Donor Portal Dashboard"
+                        className="flex whitespace-nowrap px-2 2xl:px-3 py-1.5 text-xs font-semibold text-forest bg-sand/50 border border-terracotta/40 hover:bg-sand/80 rounded-xs transition-colors items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true" />
+                        <span>{dashboard?.account?.profile?.fullName?.split(" ")[0] || "My Portal"}</span>
+                        <ChevronDown className="w-3 h-3 text-forest/70" aria-hidden="true" />
+                      </Link>
+
+                      <AnimatePresence>
+                        {accountDropdownOpen && (
+                          <m.div
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 4 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute right-0 top-full mt-1 w-56 bg-white border border-border-warm rounded-md shadow-elevated p-2 z-50 space-y-1"
+                          >
+                            <div className="px-2.5 py-1.5 border-b border-border-warm/60 mb-1">
+                              <p className="text-[11px] font-bold text-forest truncate">
+                                {dashboard?.account?.profile?.fullName || "Supporter"}
                               </p>
-                            </Link>
-                          ))}
-                        </m.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Desktop Direct Action Buttons & Editorial Menu Trigger */}
-            <div className="hidden xl:flex items-center space-x-1 2xl:space-x-2 shrink-0">
-              <LanguageToggle />
-
-              {isDonorPortalEnabled() && (
-                isAuthenticated ? (
-                  <div
-                    className="relative shrink-0"
-                    onMouseEnter={() => setAccountDropdownOpen(true)}
-                    onMouseLeave={() => setAccountDropdownOpen(false)}
-                  >
-                    <Link
-                      href="/portal/dashboard"
-                      aria-label="Donor Portal Dashboard"
-                      className="flex whitespace-nowrap px-2 2xl:px-3 py-1.5 text-xs font-semibold text-forest bg-sand/50 border border-terracotta/40 hover:bg-sand/80 rounded-xs transition-colors items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
-                    >
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true" />
-                      <span>{dashboard?.account?.profile?.fullName?.split(" ")[0] || "My Portal"}</span>
-                      <ChevronDown className="w-3 h-3 text-forest/70" aria-hidden="true" />
-                    </Link>
-
-                    <AnimatePresence>
-                      {accountDropdownOpen && (
-                        <m.div
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 4 }}
-                          transition={{ duration: 0.15 }}
-                          className="absolute right-0 top-full mt-1 w-56 bg-white border border-border-warm rounded-md shadow-elevated p-2 z-50 space-y-1"
-                        >
-                          <div className="px-2.5 py-1.5 border-b border-border-warm/60 mb-1">
-                            <p className="text-[11px] font-bold text-forest truncate">
-                              {dashboard?.account?.profile?.fullName || "Supporter"}
-                            </p>
-                            <p className="text-[10px] text-ink-muted truncate font-mono">
-                              {dashboard?.account?.primaryPhone || dashboard?.account?.primaryEmail || "Verified Account"}
-                            </p>
-                          </div>
-                          <Link
-                            href="/portal/dashboard"
-                            className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
-                          >
-                            <Compass className="w-3.5 h-3.5 text-terracotta" />
-                            <span>Dashboard Overview</span>
-                          </Link>
-                          <Link
-                            href="/portal/donations"
-                            className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
-                          >
-                            <Receipt className="w-3.5 h-3.5 text-terracotta" />
-                            <span>Donation History</span>
-                          </Link>
-                          <Link
-                            href="/portal/receipts"
-                            className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
-                          >
-                            <FileDown className="w-3.5 h-3.5 text-terracotta" />
-                            <span>Receipts</span>
-                          </Link>
-                          <Link
-                            href="/portal/profile"
-                            className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
-                          >
-                            <UserCheck className="w-3.5 h-3.5 text-terracotta" />
-                            <span>Profile &amp; Settings</span>
-                          </Link>
-                          <div className="border-t border-border-warm/60 pt-1 mt-1">
-                            <button
-                              type="button"
-                              onClick={logout}
-                              className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50 rounded-xs transition-colors font-medium text-left"
+                              <p className="text-[10px] text-ink-muted truncate font-mono">
+                                {dashboard?.account?.primaryPhone || dashboard?.account?.primaryEmail || "Verified Account"}
+                              </p>
+                            </div>
+                            <Link
+                              href="/portal/dashboard"
+                              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
                             >
-                              <LogOut className="w-3.5 h-3.5 text-red-600" />
-                              <span>Sign Out</span>
-                            </button>
-                          </div>
-                        </m.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                ) : (
-                  <div className="flex items-center space-x-1 shrink-0">
-                    <Link
-                      href="/login"
-                      aria-label="Sign in to Donor Portal"
-                      className="flex whitespace-nowrap px-2 2xl:px-2.5 py-1.5 text-xs font-semibold text-forest border border-forest/30 hover:bg-sage/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
-                    >
-                      <UserCheck className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
-                      <span>Sign In</span>
-                    </Link>
-                    <Link
-                      href="/register"
-                      aria-label="Create Donor Account"
-                      className="hidden 2xl:flex whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-terracotta-dark border border-terracotta/30 hover:bg-sand/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
-                    >
-                      <UserPlus className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
-                      <span>Register</span>
-                    </Link>
-                  </div>
-                )
-              )}
-
-              {/* Editorial Fullscreen Navigation Trigger */}
-              <button
-                ref={menuTriggerRef}
-                type="button"
-                onClick={() => setOverlayOpen(true)}
-                className="whitespace-nowrap px-2 2xl:px-3 py-1.5 text-xs font-semibold text-forest bg-sage/35 hover:bg-forest hover:text-cream border border-forest/25 rounded-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
-                aria-haspopup="dialog"
-                aria-expanded={overlayOpen}
-                aria-controls="fullscreen-editorial-overlay"
-                aria-label="Open comprehensive institutional menu"
-              >
-                <Compass className="w-3.5 h-3.5 text-terracotta group-hover:text-sand" aria-hidden="true" />
-                <span>Menu</span>
-              </button>
-
-              {/* Primary Donation Action */}
-              <Link
-                href="/donate"
-                className="whitespace-nowrap px-2.5 2xl:px-4 py-1.5 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark border border-terracotta hover:border-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0"
-              >
-                <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                <span>Donate Now</span>
-              </Link>
-            </div>
-
-            {/* Mobile / Tablet Header Controls */}
-            <div className="flex xl:hidden items-center space-x-1 sm:space-x-2 shrink-0">
-              <LanguageToggle />
-
-              <Link
-                href="/donate"
-                aria-label="Donate"
-                className="min-h-[44px] min-w-[44px] px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark border border-terracotta hover:border-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center justify-center gap-1 sm:gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0"
-              >
-                <Heart className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
-                <span className="hidden min-[360px]:inline">Donate</span>
-              </Link>
-
-              <button
-                ref={mobileHamburgerRef}
-                type="button"
-                onClick={() => setOverlayOpen(!overlayOpen)}
-                className="min-h-[44px] min-w-[44px] p-2 text-forest bg-sage/25 hover:bg-sage/50 border border-forest/20 rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta flex items-center justify-center transition-colors shrink-0"
-                aria-expanded={overlayOpen}
-                aria-controls="fullscreen-editorial-overlay"
-                aria-label={overlayOpen ? "Close navigation menu" : "Open navigation menu"}
-              >
-                <span
-                  className={`inline-flex transition-transform duration-200 ${overlayOpen ? "rotate-90" : "rotate-0"
-                    }`}
-                >
-                  {overlayOpen ? (
-                    <X className="w-6 h-6" aria-hidden="true" />
+                              <Compass className="w-3.5 h-3.5 text-terracotta" />
+                              <span>Dashboard Overview</span>
+                            </Link>
+                            <Link
+                              href="/portal/donations"
+                              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
+                            >
+                              <Receipt className="w-3.5 h-3.5 text-terracotta" />
+                              <span>Donation History</span>
+                            </Link>
+                            <Link
+                              href="/portal/receipts"
+                              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
+                            >
+                              <FileDown className="w-3.5 h-3.5 text-terracotta" />
+                              <span>Receipts</span>
+                            </Link>
+                            <Link
+                              href="/portal/profile"
+                              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-forest hover:bg-cream rounded-xs transition-colors font-medium"
+                            >
+                              <UserCheck className="w-3.5 h-3.5 text-terracotta" />
+                              <span>Profile &amp; Settings</span>
+                            </Link>
+                            <div className="border-t border-border-warm/60 pt-1 mt-1">
+                              <button
+                                type="button"
+                                onClick={logout}
+                                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50 rounded-xs transition-colors font-medium text-left"
+                              >
+                                <LogOut className="w-3.5 h-3.5 text-red-600" />
+                                <span>Sign Out</span>
+                              </button>
+                            </div>
+                          </m.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   ) : (
-                    <Menu className="w-6 h-6" aria-hidden="true" />
-                  )}
-                </span>
-              </button>
+                    <div className="flex items-center space-x-1 shrink-0">
+                      <Link
+                        href="/login"
+                        aria-label="Sign in to Donor Portal"
+                        className="flex whitespace-nowrap px-2 2xl:px-2.5 py-1.5 text-xs font-semibold text-forest border border-forest/30 hover:bg-sage/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                      >
+                        <UserCheck className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
+                        <span>Sign In</span>
+                      </Link>
+                      <Link
+                        href="/register"
+                        aria-label="Create Donor Account"
+                        className="hidden 2xl:flex whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-terracotta-dark border border-terracotta/30 hover:bg-sand/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                      >
+                        <UserPlus className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
+                        <span>Register</span>
+                      </Link>
+                    </div>
+                  )
+                )}
+
+                {/* Editorial Fullscreen Navigation Trigger */}
+                <button
+                  ref={menuTriggerRef}
+                  type="button"
+                  onClick={() => setOverlayOpen(true)}
+                  className="whitespace-nowrap px-2 2xl:px-3 py-1.5 text-xs font-semibold text-forest bg-sage/35 hover:bg-forest hover:text-cream border border-forest/25 rounded-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                  aria-haspopup="dialog"
+                  aria-expanded={overlayOpen}
+                  aria-controls="fullscreen-editorial-overlay"
+                  aria-label="Open comprehensive institutional menu"
+                >
+                  <Compass className="w-3.5 h-3.5 text-terracotta group-hover:text-sand" aria-hidden="true" />
+                  <span>Menu</span>
+                </button>
+
+                {/* Primary Donation Action */}
+                <Link
+                  href="/donate"
+                  className="whitespace-nowrap px-2.5 2xl:px-4 py-1.5 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark border border-terracotta hover:border-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0"
+                >
+                  <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  <span>Donate Now</span>
+                </Link>
+              </div>
+
+              {/* Mobile / Tablet Header Controls */}
+              <div className="flex xl:hidden items-center space-x-1 sm:space-x-2 shrink-0">
+                <LanguageToggle />
+
+                <Link
+                  href="/donate"
+                  aria-label="Donate"
+                  className="min-h-[44px] min-w-[44px] px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark border border-terracotta hover:border-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center justify-center gap-1 sm:gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0"
+                >
+                  <Heart className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+                  <span className="hidden min-[360px]:inline">Donate</span>
+                </Link>
+
+                <button
+                  ref={mobileHamburgerRef}
+                  type="button"
+                  onClick={() => setOverlayOpen(!overlayOpen)}
+                  className="min-h-[44px] min-w-[44px] p-2 text-forest bg-sage/25 hover:bg-sage/50 border border-forest/20 rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta flex items-center justify-center transition-colors shrink-0"
+                  aria-expanded={overlayOpen}
+                  aria-controls="fullscreen-editorial-overlay"
+                  aria-label={overlayOpen ? "Close navigation menu" : "Open navigation menu"}
+                >
+                  <span
+                    className={`inline-flex transition-transform duration-200 ${overlayOpen ? "rotate-90" : "rotate-0"
+                      }`}
+                  >
+                    {overlayOpen ? (
+                      <X className="w-6 h-6" aria-hidden="true" />
+                    ) : (
+                      <Menu className="w-6 h-6" aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+              </div>
             </div>
-          </div>
-        </Container>
-      </nav>
-    </header>
+          </Container>
+        </nav>
+      </header>
 
       {/* Fullscreen Editorial Navigation Overlay (Desktop & Mobile) */}
       <AnimatePresence>
@@ -631,29 +631,28 @@ export function Header() {
                         Dignified Education, Community Healthcare & Livelihood Upliftment.
                       </h3>
                       <p className="text-xs text-cream/75 mt-2 leading-relaxed font-sans">
-                        Founded in 2013 under registered public trust deed (Doc No. {ORG.trustDeed.deedNumber}),
-                        serving rural and tribal communities across Balangir and Odisha.
+                        Public charitable trust established in 2013, serving rural and tribal communities across Balangir and Odisha.
                       </p>
                     </div>
 
-                    {/* Institutional Contribution & Statutory Transparency Notice */}
+                    {/* Institutional Transparency Link */}
                     <div className="bg-forest/80 border border-sand/25 p-4 rounded-xs space-y-2.5">
                       <div className="flex items-center justify-between text-xs font-semibold text-cream">
-                        <span className="font-serif">Institutional Giving</span>
+                        <span className="font-serif">Governance &amp; Transparency</span>
                         <span className="text-[10px] bg-sand/90 text-forest-deep px-1.5 py-0.5 rounded-xs font-bold uppercase font-mono tracking-wider">
-                          Statutory Transparency
+                          Public Register
                         </span>
                       </div>
                       <p className="text-xs text-cream/80 leading-relaxed font-sans">
-                        Contributions to Mahaveer Trust support verified charitable programmes across Western Odisha. Tax treatment of contributions is subject to applicable law and confirmation of the Trust&apos;s current statutory eligibility.
+                        Review official trust registrations, sanitized public documents, and governance disclosures in one dedicated section.
                       </p>
                       <div className="pt-1.5 border-t border-sand/15">
                         <Link
-                          href="/donate"
+                          href="/governance-transparency"
                           onClick={() => setOverlayOpen(false)}
                           className="min-h-[44px] py-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sand hover:text-white transition-colors group/link focus-visible:outline-2 focus-visible:outline-sand"
                         >
-                          <span>View Official Bank Transfer Credentials</span>
+                          <span>Governance &amp; Transparency</span>
                           <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" aria-hidden="true" />
                         </Link>
                       </div>
@@ -674,10 +673,6 @@ export function Header() {
                       <div className="flex items-center gap-2 text-cream/90 min-h-[36px]">
                         <Building2 className="w-4 h-4 text-sand shrink-0" aria-hidden="true" />
                         <span>Registered Office: Balangir, Odisha</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-cream/90 min-h-[36px]">
-                        <ShieldCheck className="w-4 h-4 text-sand shrink-0" aria-hidden="true" />
-                        <span>Darpan: {ORG.ids.darpan} • CSR-1: {ORG.ids.csr1}</span>
                       </div>
                     </div>
 
@@ -833,12 +828,12 @@ export function Header() {
                         )
                       )}
                       <Link
-                        href="/statutory-disclosures"
+                        href="/governance-transparency"
                         onClick={() => setOverlayOpen(false)}
                         className="p-2.5 bg-forest/80 border border-sand/20 rounded hover:border-sand hover:bg-forest transition-colors text-xs flex flex-col justify-center min-h-[44px]"
                       >
-                        <span className="font-semibold text-sand">Statutory Filings</span>
-                        <span className="text-[10px] text-cream/70">12A, 80G, CSR-1</span>
+                        <span className="font-semibold text-sand">Governance &amp; Transparency</span>
+                        <span className="text-[10px] text-cream/70">Official disclosures</span>
                       </Link>
                       <Link
                         href="/accessibility"

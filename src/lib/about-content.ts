@@ -59,9 +59,9 @@ export const ABOUT_CONTENT = {
           "All educational scholarship subsidies are remitted directly to accredited institutions via verified bank transfers under a strict zero-cash policy.",
       },
       {
-        title: "Section 80G Historical Approval & Compliance Notice",
+        title: "Tax & Statutory Compliance Notice",
         description:
-          `Historical Form 10AC approval (URN: ${ORG.ids.urn80G}, dated ${ORG.ids.taxOrderDate}) covered ${ORG.ids.taxOrderValidityPeriod} (FY 2023-24 to FY 2025-26). Current approval for Tax Year 2026-27 has not yet been established from the documentary records reviewed.`,
+          "Historical Form 10AC provisional orders covered AY 2024-25 to AY 2026-27. Current tax eligibility for FY 2026-27 remains subject to Chartered Accountant review. See Governance & Transparency for verified disclosures.",
       },
     ],
   },
@@ -164,7 +164,7 @@ export const ABOUT_CONTENT = {
         badge: "Inception",
         title: "Registration of Trust Deed in Balangir",
         description:
-          "Trust Deed executed 27 July 2013; registered 30 July 2013, Balangir Sub-Registrar (Doc No. 40311302194). PAN card issued (AADTM5474F).",
+          "Trust Deed executed 27 July 2013 and registered 30 July 2013 at Balangir Sub-Registrar, establishing MECT as an irrevocable public charitable trust.",
       },
       {
         year: "2014–2020",
@@ -183,9 +183,9 @@ export const ABOUT_CONTENT = {
       {
         year: "2024",
         badge: "Statutory",
-        title: "12A, 80G & National NGO Portal Accreditations",
+        title: "CSR-1 & National NGO Portal Accreditations",
         description:
-          "CBDT Form 10AC orders for 12A (URN: AADTM5474FE20231) and 80G (URN: AADTM5474FF20241), and NITI Aayog NGO Darpan listing (OR/2024/0466491).",
+          "Enrollment on NITI Aayog NGO Darpan, MoSJE e-Anudaan, and Ministry of Corporate Affairs CSR-1 registry for Schedule VII partnerships.",
       },
       {
         year: "2025–2026",

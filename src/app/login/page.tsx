@@ -81,24 +81,14 @@ function LoginContent() {
                 </p>
               </div>
 
-              {/* Statutory Credentials Badges */}
-              <div className="pt-4 border-t border-white/15 space-y-2.5 text-[11px] font-mono">
-                <div className="flex items-center justify-between text-cream/90">
-                  <span>Trust PAN:</span>
-                  <strong className="text-sand">AADTM5474F</strong>
-                </div>
-                <div className="flex items-center justify-between text-cream/90">
-                  <span>Section 12A URN:</span>
-                  <strong className="text-sand">AADTM5474FE20231</strong>
-                </div>
-                <div className="flex items-center justify-between text-cream/90">
-                  <span>Historical 80G URN:</span>
-                  <strong className="text-sand">AADTM5474FF20241</strong>
-                </div>
-                <div className="flex items-center justify-between text-cream/90">
-                  <span>CSR-1 Reg Number:</span>
-                  <strong className="text-sand">CSR00081063</strong>
-                </div>
+              {/* Institutional Disclosure Link */}
+              <div className="pt-4 border-t border-white/15 space-y-2 text-[11px] font-sans">
+                <p className="text-cream/85 leading-relaxed">
+                  Registered Public Charitable Trust (Balangir, Odisha). Official registrations and public governance disclosures are maintained in our dedicated register.
+                </p>
+                <Link href="/governance-transparency" className="inline-block text-sand underline font-semibold hover:text-white">
+                  Governance &amp; Transparency →
+                </Link>
               </div>
             </div>
 

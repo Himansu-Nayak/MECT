@@ -463,7 +463,11 @@ export default function CSRPartnershipsPage() {
                 </Button>
 
                 <p className="text-[11px] text-ink-sand text-center italic font-sans">
-                  Protected under Indian corporate privacy norms. CSR Reg: {TRUST_CONFIG.statutory.mcaCsrNumber}.
+                  Protected under Indian corporate privacy norms. View our{" "}
+                  <Link href="/governance-transparency" className="underline text-forest font-semibold">
+                    Governance &amp; Transparency
+                  </Link>{" "}
+                  register.
                 </p>
               </form>
             )}

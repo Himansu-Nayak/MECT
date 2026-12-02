@@ -23,14 +23,14 @@ export function StatutoryStrip({ className = "" }: StatutoryStripProps) {
               <span>Institutional Statutory Transparency</span>
             </div>
             <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
-              <strong className="text-forest font-semibold">{MECT_ORG.legalName}</strong> is an irrevocable public charitable trust registered under the Indian Trusts Act (PAN: {MECT_ORG.statutory.pan} | MCA CSR-1: {MECT_ORG.statutory.mcaCsrNumber} | NGO Darpan: {MECT_ORG.statutory.ngoDarpanId}). {MECT_ORG.taxNotice}
+              <strong className="text-forest font-semibold">{MECT_ORG.legalName}</strong> is an irrevocable public charitable trust registered in Odisha (Estd. {MECT_ORG.foundedYear}). Official registrations, public documents, and governance disclosures are maintained in one authoritative register.
             </p>
           </div>
           <Link
-            href="/statutory-disclosures"
+            href="/governance-transparency"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-forest text-cream text-xs sm:text-sm font-semibold hover:bg-forest-deep transition-colors whitespace-nowrap shadow-xs focus-visible:outline-2 focus-visible:outline-forest"
           >
-            <span>Verify Disclosures</span>
+            <span>Governance &amp; Transparency</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

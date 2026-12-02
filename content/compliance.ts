@@ -26,8 +26,8 @@ export const COMPLIANCE = {
     heading: "Tax & Registration Status Notice (FY 2026-27)",
     summary:
       "Tax treatment of contributions is subject to applicable law and confirmation of the Trust's current statutory eligibility. No current-year deduction is represented on this page.",
-    disclosuresLabel: "View Statutory Disclosures",
-    disclosuresHref: "/statutory-disclosures",
+    disclosuresLabel: "Governance & Transparency",
+    disclosuresHref: "/governance-transparency",
   },
 
   certificateTerm: "donation certificate",

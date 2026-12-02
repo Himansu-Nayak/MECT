@@ -122,11 +122,11 @@ export default function DonatePage() {
             <div className="bg-white border border-sand/30 rounded-xl p-5 space-y-2">
               <h3 className="font-serif font-bold text-forest text-sm">Tax Treatment Notice</h3>
               <p className="leading-relaxed">
-                {MECT_ORG.taxNotice} Historical registration orders (12A &amp; 80G, URN: {ORG.ids.urn80G}) are catalogued in the{" "}
-                <Link href="/statutory-disclosures" className="text-forest underline font-semibold">
-                  statutory disclosures vault
+                {MECT_ORG.taxNotice} Historical registration orders and institutional disclosures are catalogued in our{" "}
+                <Link href="/governance-transparency" className="text-forest underline font-semibold">
+                  Governance &amp; Transparency
                 </Link>{" "}
-                for factual review.
+                register for factual review.
               </p>
             </div>
           </div>
