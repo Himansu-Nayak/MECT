@@ -126,7 +126,7 @@ function LoginContent() {
                 </p>
                 <p className="text-[11px] text-ink-muted">
                   By signing in, you agree to MECT&apos;s{" "}
-                  <Link href="/terms-and-conditions" className="underline hover:text-forest">
+                  <Link href="/terms" className="underline hover:text-forest">
                     Terms of Service
                   </Link>{" "}
                   and{" "}

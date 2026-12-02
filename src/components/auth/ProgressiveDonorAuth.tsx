@@ -766,11 +766,11 @@ export function ProgressiveDonorAuth({
           {/* Terms & Privacy */}
           <p className="text-[11px] text-ink-muted leading-relaxed">
             By proceeding, you agree to MECT&apos;s{" "}
-            <Link href="/terms-and-conditions" target="_blank" className="text-terracotta-dark hover:underline font-semibold">
+            <Link href="/terms" target="_blank" className="text-terracotta-dark hover:underline font-semibold">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/privacy-policy" target="_blank" className="text-terracotta-dark hover:underline font-semibold">
+            <Link href="/privacy" target="_blank" className="text-terracotta-dark hover:underline font-semibold">
               Privacy Policy
             </Link>
             . We never sell your personal data or spam you.
