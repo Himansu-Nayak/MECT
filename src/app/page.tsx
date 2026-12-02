@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { createPageMetadata } from "@/lib/seo";
 import { CinematicHero } from "@/components/sections/CinematicHero";
 import { InstitutionalStorySection } from "@/components/sections/InstitutionalStorySection";
+import { EducationalInstitutionsSection } from "@/components/sections/EducationalInstitutionsSection";
 import { InterconnectedSafetyNetSection } from "@/components/sections/InterconnectedSafetyNetSection";
 
 // Dynamically load below-the-fold sections with SSR enabled to reduce initial client hydration TBT
@@ -52,6 +53,9 @@ export default function HomePage() {
 
       {/* SECTION 02: Why MECT Exists (Institutional Heritage & Honorary Trusteeship) */}
       <InstitutionalStorySection />
+
+      {/* SECTION 02B: Our Educational Institutions */}
+      <EducationalInstitutionsSection />
 
       {/* SECTION 03 & 04: The MECT Difference & Five Intervention Pillars (The Interconnected Model) */}
       <InterconnectedSafetyNetSection />
