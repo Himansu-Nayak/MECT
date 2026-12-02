@@ -222,9 +222,9 @@ export const TRUST_CONFIG = {
           description: "Overview of active, proposed, and cultural heritage campaigns.",
         },
         {
-          label: "The Grand Hanuman Murti Project",
+          label: "Hanuman Murti Project",
           href: "/campaigns/hanuman-murti",
-          description: "Proposed 80–100 ft cultural landmark in Puintala, Balangir (Architectural 3D Model).",
+          description: "Odisha’s Tallest Statue of Bajrangbali — Anilasari, Phitila, Balangir, Odisha (In Front of Mahaveer Vihar).",
           badge: "Cultural",
         },
         {
@@ -235,30 +235,25 @@ export const TRUST_CONFIG = {
       ],
     },
     {
-      label: "Governance & Official Documents",
-      href: "/governance",
-      description: "Registered Trust Deed, statutory filings, honorary board governance, and audited accounts.",
+      label: "Governance & Transparency",
+      href: "/governance-transparency",
+      description: "Authoritative institutional identity, statutory registrations, public documents, and governance disclosures.",
       children: [
+        {
+          label: "Governance & Transparency",
+          href: "/governance-transparency",
+          description: "Single authoritative register for verified Trust disclosures and public documents.",
+          badge: "Authoritative",
+        },
         {
           label: "Governance Charter & Board",
           href: "/governance",
           description: "Board composition, Er. Japabandhu Kampa leadership, and honorary service charter.",
         },
         {
-          label: "Statutory Disclosures & Orders",
-          href: "/statutory-disclosures",
-          description: "Registered Trust Deed, PAN, CSR-1, NGO Darpan, and historical 12A/80G filings.",
-          badge: "Verified",
-        },
-        {
           label: "Annual Reports & Financial Audits",
           href: "/reports",
           description: "Multi-year audited balance sheets and annual programmatic disclosures.",
-        },
-        {
-          label: "Public Documents Library",
-          href: "/reports#library",
-          description: "Downloadable institutional documents and disclosures archive.",
         },
       ],
     },

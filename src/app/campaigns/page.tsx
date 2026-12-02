@@ -23,7 +23,7 @@ import {
 
 export const metadata = createPageMetadata({
   title: "Campaigns & Initiatives",
-  description: `Explore institutional initiatives of ${ORG.legalName}, including the proposed Hanuman Murti project and higher education support.`,
+  description: `Explore institutional initiatives of ${ORG.legalName}, including the Hanuman Murti Project (Odisha’s Tallest Statue of Bajrangbali) and higher education support.`,
   path: "/campaigns",
   ogImage: "/images/og-default.png",
 });
@@ -52,20 +52,20 @@ export default function CampaignsDirectoryPage() {
             <Card padding="lg" className="h-full bg-white border-border-soft hover:border-terracotta/40 hover:shadow-md transition-all duration-300 space-y-5 flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Badge variant="gold">Proposed Monument • 80–100 Ft</Badge>
+                  <Badge variant="gold">Hanuman Murti Project</Badge>
                   <span className="text-[11px] font-mono text-ink-muted">Code: HANUMAN_MURTI</span>
                 </div>
                 <HanumanMurtiVisual variant="card" className="h-64" />
                 <div>
                   <h3 className="font-serif text-2xl font-bold text-forest">
-                    The Grand Hanuman Murti Project
+                    Odisha’s Tallest Statue of Bajrangbali
                   </h3>
                   <p className="text-xs sm:text-sm text-terracotta-dark font-semibold mt-0.5">
-                    A Monumental Vision of Faith, Devotion and Community Participation
+                    Anilasari, Phitila, Balangir, Odisha • Landmark: In Front of Mahaveer Vihar
                   </p>
                 </div>
                 <p className="text-xs sm:text-sm text-ink-sand leading-relaxed">
-                  A proposed 80 to 100-foot landmark celebrating Lord Hanuman as the supreme emblem of selfless service (Seva) and courage. Contributions are held in a strictly segregated project ledger.
+                  A monumental cultural landmark celebrating Lord Hanuman as the supreme emblem of selfless service (Seva) and courage. Contributions are isolated under Sub-Ledger HANUMAN_MURTI with a separate dedicated bank account.
                 </p>
               </div>
               <div className="pt-4 border-t border-border-soft flex items-center justify-between gap-3">

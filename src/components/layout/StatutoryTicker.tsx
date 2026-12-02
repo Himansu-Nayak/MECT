@@ -34,7 +34,7 @@ export const APPROVED_ANNOUNCEMENTS: TickerAnnouncement[] = [
   },
   {
     id: "ann-murti",
-    text: "Shri Hanuman Murti — Proposed 80–100-foot cultural landmark (feasibility stage).",
+    text: "Hanuman Murti Project — Odisha’s Tallest Statue of Bajrangbali (Anilasari, Phitila, Balangir, Odisha).",
     href: "/campaigns/hanuman-murti",
     isHighlight: true,
   },
@@ -154,7 +154,7 @@ export function StatutoryTicker() {
               className="text-sand font-bold hover:text-white transition-colors flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-sand"
             >
               <Sparkles className="w-3 h-3 text-sand" aria-hidden="true" />
-              <span>Hanuman Murti (80–100 Ft)</span>
+              <span>Hanuman Murti Project</span>
             </Link>
             <span className="text-white/30" aria-hidden="true">|</span>
             <Link

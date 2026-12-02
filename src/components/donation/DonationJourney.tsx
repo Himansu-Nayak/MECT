@@ -87,8 +87,8 @@ export const VERIFIED_DONATION_PROGRAMMES: DonationProgramme[] = [
   },
   {
     code: "HANUMAN_MURTI",
-    name: "Shri Hanuman Murti Cultural Initiative",
-    description: "Proposed 80–100-foot monumental landmark of selfless service (Seva) and regional cultural heritage.",
+    name: "Hanuman Murti Project — Odisha’s Tallest Statue of Bajrangbali",
+    description: "Cultural landmark at Anilasari, Phitila, Balangir, Odisha (In Front of Mahaveer Vihar). Strictly segregated Sub-Ledger HANUMAN_MURTI.",
     badge: "Cultural Project",
     iconName: "Sparkles"
   }
