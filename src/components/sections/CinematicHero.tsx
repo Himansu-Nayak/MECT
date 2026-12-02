@@ -76,6 +76,20 @@ const HERO_GALLERY_SLIDES: HeroGallerySlide[] = [
     location: "Community Centres, Odisha",
     catalogCode: "HLT-2024-PH",
   },
+  {
+    src: "/images/hero/mect-institutional-delegation-01.jpg",
+    alt: "MECT institutional trustees and delegates gathered at an official public engagement",
+    caption: "Institutional Leadership & Public Engagement",
+    location: "MECT Institutional Archive",
+    catalogCode: "INST-ARC-01",
+  },
+  {
+    src: "/images/hero/mect-institutional-reception-02.jpg",
+    alt: "MECT representatives welcoming dignitaries during an institutional reception",
+    caption: "Public Reception & Dignitary Interaction",
+    location: "MECT Institutional Archive",
+    catalogCode: "INST-ARC-02",
+  },
 ];
 
 /**
