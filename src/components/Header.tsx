@@ -82,6 +82,83 @@ const NAV_ODIA: Record<string, string> = {
   "Menu": "ମେନୁ",
 };
 
+const MOBILE_NAV_CATEGORIES: {
+  label: string;
+  items: { label: string; href: string }[];
+}[] = [
+  {
+    label: "ABOUT US",
+    items: [
+      { label: "About MECT", href: "/about" },
+      { label: "History & Heritage", href: "/about#heritage" },
+      { label: "Vision & Mission", href: "/about#mission" },
+      { label: "Trustees & Leadership", href: "/governance#trustees" },
+    ],
+  },
+  {
+    label: "OUR WORK",
+    items: [
+      { label: "Education & Remedial Coaching", href: "/programmes#education" },
+      { label: "Higher Education Scholarships", href: "/scholarships" },
+      { label: "Women's Vocational Development", href: "/programmes#livelihoods" },
+      { label: "Safe Drinking Water & Jal Seva", href: "/programmes#jal-seva" },
+      { label: "Food Relief & Jan Ahar", href: "/programmes#jan-ahar" },
+      { label: "Sports & Extracurricular Activities", href: "/programmes#sports" },
+      { label: "Community Welfare", href: "/programmes" },
+    ],
+  },
+  {
+    label: "CAMPAIGNS",
+    items: [
+      { label: "Free Education Initiative", href: "/campaigns#education" },
+      { label: "Higher Education Sponsorship", href: "/scholarships" },
+      { label: "Hanuman Murti Project", href: "/campaigns/hanuman-murti" },
+      { label: "Other Institutional Initiatives", href: "/campaigns" },
+      { label: "CSR Campaigns", href: "/csr-partnerships" },
+    ],
+  },
+  {
+    label: "GET INVOLVED",
+    items: [
+      { label: "Donate to MECT", href: "/donate" },
+      { label: "Volunteer & Mentorship", href: "/volunteer" },
+      { label: "Institutional Partnerships", href: "/csr-partnerships" },
+      { label: "Corporate CSR Partnerships", href: "/csr-partnerships#csr-proposal" },
+      { label: "In-Kind Contributions", href: "/donate#in-kind" },
+    ],
+  },
+  {
+    label: "IMPACT & TRANSPARENCY",
+    items: [
+      { label: "Community Impact", href: "/impact" },
+      { label: "Impact Records", href: "/impact#records" },
+      { label: "Governance & Official Documents", href: "/governance-transparency" },
+      { label: "Annual Reports & Audits", href: "/reports" },
+      { label: "Statutory Disclosures", href: "/statutory-disclosures" },
+      { label: "Financial Accountability", href: "/governance" },
+    ],
+  },
+  {
+    label: "MEDIA & RESOURCES",
+    items: [
+      { label: "Media Centre", href: "/stories" },
+      { label: "Field Stories", href: "/stories" },
+      { label: "Memories & Photo Gallery", href: "/memories-gallery" },
+      { label: "Public Records Library", href: "/reports" },
+      { label: "Frequently Asked Questions", href: "/faq" },
+      { label: "Policies & Accessibility", href: "/accessibility" },
+    ],
+  },
+  {
+    label: "CONTACT US",
+    items: [
+      { label: "Contact Secretariat", href: "/contact" },
+      { label: "General Inquiries", href: "/contact#inquiry" },
+      { label: "Partnership Inquiries", href: "/csr-partnerships" },
+    ],
+  },
+];
+
 export function Header() {
   const { isAuthenticated, dashboard, logout } = usePortalAuth();
   const { locale } = useLanguage();
@@ -89,10 +166,8 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [expandedMobileGroups, setExpandedMobileGroups] = useState<Record<string, boolean>>({
-    About: true,
-    "Our Work": true,
-  });
+  const [activeMobileCategory, setActiveMobileCategory] = useState<string | null>(null);
+  const [expandedMobileGroups, setExpandedMobileGroups] = useState<Record<string, boolean>>({});
 
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
@@ -204,15 +279,17 @@ export function Header() {
       <header
         className="sticky top-0 z-40 w-full"
       >
-        {/* Top Statutory Ticker Bar */}
-        <StatutoryTicker />
+        {/* Top Statutory Ticker Bar (Desktop) */}
+        <div className="hidden xl:block">
+          <StatutoryTicker />
+        </div>
 
         {/* Main Institutional Navigation Masthead */}
         <nav
           ref={navRef}
           className={`w-full transition-all duration-300 border-b ${isScrolled
-            ? "bg-cream/92 backdrop-blur-md border-border-warm/90 shadow-subtle py-2 sm:py-2.5"
-            : "bg-cream border-border-warm/75 py-3 sm:py-3.5"
+            ? "bg-white/95 xl:bg-cream/92 backdrop-blur-md border-border-warm/90 shadow-subtle py-2 sm:py-2.5"
+            : "bg-white xl:bg-cream border-border-warm/75 py-2.5 sm:py-3.5"
             }`}
           aria-label="Main Navigation"
         >
@@ -237,12 +314,16 @@ export function Header() {
                   />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-serif font-bold text-[11px] min-[360px]:text-xs sm:text-base xl:text-[13.5px] 2xl:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors line-clamp-2 sm:line-clamp-none sm:whitespace-nowrap">
+                  <span className="xl:hidden font-serif font-bold text-base sm:text-lg text-forest group-hover:text-terracotta-dark leading-none tracking-tight transition-colors whitespace-nowrap">
+                    <span className="sm:hidden">{ORG.shortName}</span>
+                    <span className="hidden sm:inline">Mahaveer Trust</span>
+                  </span>
+                  <span className="hidden xl:block font-serif font-bold xl:text-[13.5px] 2xl:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors whitespace-nowrap">
                     {ORG.name}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="hidden sm:block xl:hidden 2xl:block text-[9px] 2xl:text-[10px] font-mono tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
+                    className="hidden 2xl:block text-[10px] font-mono tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
                   >
                     Regd. Public Charitable Trust • Estd. 2013
                   </span>
@@ -517,38 +598,31 @@ export function Header() {
                 </Link>
               </div>
 
-              {/* Mobile / Tablet Header Controls */}
-              <div className="flex xl:hidden items-center space-x-1 sm:space-x-2 shrink-0">
-                <LanguageToggle />
-
+              {/* Mobile / Tablet Header Controls (Compact Single-Row) */}
+              <div className="flex xl:hidden items-center gap-2 shrink-0">
                 <Link
                   href="/donate"
-                  aria-label="Donate"
-                  className="min-h-[44px] min-w-[44px] px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark border border-terracotta hover:border-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center justify-center gap-1 sm:gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0"
+                  aria-label="Donate Now"
+                  className="min-h-[44px] px-3.5 py-2 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0 whitespace-nowrap"
                 >
                   <Heart className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
-                  <span className="hidden min-[360px]:inline">Donate</span>
+                  <span>Donate Now</span>
                 </Link>
 
                 <button
                   ref={mobileHamburgerRef}
                   type="button"
                   onClick={() => setOverlayOpen(!overlayOpen)}
-                  className="min-h-[44px] min-w-[44px] p-2 text-forest bg-sage/25 hover:bg-sage/50 border border-forest/20 rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta flex items-center justify-center transition-colors shrink-0"
+                  className="min-h-[44px] min-w-[44px] p-2 text-forest hover:bg-sand/40 border border-[#E7E0D5] rounded-xs focus-visible:outline-2 focus-visible:outline-terracotta flex items-center justify-center transition-colors shrink-0"
                   aria-expanded={overlayOpen}
                   aria-controls="fullscreen-editorial-overlay"
                   aria-label={overlayOpen ? "Close navigation menu" : "Open navigation menu"}
                 >
-                  <span
-                    className={`inline-flex transition-transform duration-200 ${overlayOpen ? "rotate-90" : "rotate-0"
-                      }`}
-                  >
-                    {overlayOpen ? (
-                      <X className="w-6 h-6" aria-hidden="true" />
-                    ) : (
-                      <Menu className="w-6 h-6" aria-hidden="true" />
-                    )}
-                  </span>
+                  {overlayOpen ? (
+                    <X className="w-6 h-6" aria-hidden="true" />
+                  ) : (
+                    <Menu className="w-6 h-6" aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
@@ -569,13 +643,149 @@ export function Header() {
               duration: shouldReduceMotion ? 0 : MOTION_DURATION.fast,
               ease: MOTION_EASING.institutional,
             }}
-            className="fixed inset-0 z-50 bg-forest-deep text-cream flex flex-col overflow-y-auto print:hidden"
+            className="fixed inset-0 z-50 bg-white xl:bg-forest-deep text-forest xl:text-cream flex flex-col overflow-y-auto print:hidden"
             role="dialog"
             aria-modal="true"
             aria-labelledby="institutional-nav-title"
           >
-            {/* Overlay Masthead Bar */}
-            <div className="w-full border-b border-sand/20 py-4 shrink-0 bg-forest-deep/95 backdrop-blur-md sticky top-0 z-20">
+            {/* Clean White Mobile Navigation Panel (< xl) */}
+            <div className="xl:hidden flex flex-col min-h-full bg-white text-forest pb-[env(safe-area-inset-bottom)]">
+              {/* Mobile Panel Header */}
+              <div className="sticky top-0 z-20 bg-white border-b border-[#E7E0D5] px-4 py-2.5 flex items-center justify-between gap-2">
+                <Link
+                  href="/"
+                  onClick={() => setOverlayOpen(false)}
+                  className="flex items-center gap-2 min-w-0"
+                >
+                  <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-terracotta/90 bg-white flex items-center justify-center shrink-0 aspect-square">
+                    <Image
+                      src={ORG.branding.logoPath}
+                      alt="MECT Emblem"
+                      width={36}
+                      height={36}
+                      className="w-full h-full object-cover scale-[1.06]"
+                    />
+                  </div>
+                  <span className="font-serif font-bold text-base text-forest tracking-tight">
+                    <span className="sm:hidden">{ORG.shortName}</span>
+                    <span className="hidden sm:inline">Mahaveer Trust</span>
+                  </span>
+                </Link>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    href="/donate"
+                    onClick={() => setOverlayOpen(false)}
+                    className="min-h-[44px] px-3.5 py-2 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark rounded-xs shadow-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                    <span>Donate Now</span>
+                  </Link>
+                  <button
+                    ref={closeButtonRef}
+                    type="button"
+                    onClick={() => setOverlayOpen(false)}
+                    className="min-h-[44px] min-w-[44px] p-2 text-forest hover:bg-sand/40 border border-[#E7E0D5] rounded-xs flex items-center justify-center focus-visible:outline-2 focus-visible:outline-terracotta"
+                    aria-label="Close navigation menu"
+                  >
+                    <X className="w-6 h-6" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              {/* 7 Streamlined Uppercase Accordion Categories */}
+              <nav aria-label="Mobile Institutional Navigation" className="flex-1 px-5 py-4 divide-y divide-[#E7E0D5]">
+                {MOBILE_NAV_CATEGORIES.map((category) => {
+                  const isOpen = activeMobileCategory === category.label;
+                  const panelId = `mobile-cat-${category.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+                  return (
+                    <div key={category.label} className="py-1">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setActiveMobileCategory(isOpen ? null : category.label)}
+                        className="w-full min-h-[48px] py-3 flex items-center justify-between text-left text-sm font-semibold uppercase tracking-wider text-forest hover:text-terracotta-dark transition-colors focus-visible:outline-2 focus-visible:outline-terracotta"
+                      >
+                        <span>{category.label}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-ink-muted transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-terracotta" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isOpen && (
+                        <ul id={panelId} className="pb-3 pl-3 space-y-1">
+                          {category.items.map((sub) => (
+                            <li key={sub.label}>
+                              <Link
+                                href={sub.href}
+                                onClick={() => setOverlayOpen(false)}
+                                className="flex items-center min-h-[44px] py-2 px-2 text-sm text-ink-secondary hover:text-terracotta-dark hover:bg-[#FAF7F2] rounded-xs transition-colors"
+                              >
+                                {sub.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </nav>
+
+              {/* Mobile Panel Utility Footer (Portal + Language) */}
+              <div className="px-5 py-4 border-t border-[#E7E0D5] bg-[#FAF7F2] space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium text-ink-muted">Language</span>
+                  <LanguageToggle />
+                </div>
+                {isDonorPortalEnabled() && (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {isAuthenticated ? (
+                      <>
+                        <Link
+                          href="/portal/dashboard"
+                          onClick={() => setOverlayOpen(false)}
+                          className="min-h-[44px] px-3 py-2 text-xs font-semibold text-forest bg-white border border-[#E7E0D5] rounded-xs flex items-center justify-center"
+                        >
+                          My Portal
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOverlayOpen(false);
+                            logout();
+                          }}
+                          className="min-h-[44px] px-3 py-2 text-xs font-semibold text-red-700 bg-white border border-red-200 rounded-xs flex items-center justify-center"
+                        >
+                          Sign Out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          href="/login"
+                          onClick={() => setOverlayOpen(false)}
+                          className="min-h-[44px] px-3 py-2 text-xs font-semibold text-forest bg-white border border-[#E7E0D5] rounded-xs flex items-center justify-center"
+                        >
+                          Sign In
+                        </Link>
+                        <Link
+                          href="/register"
+                          onClick={() => setOverlayOpen(false)}
+                          className="min-h-[44px] px-3 py-2 text-xs font-semibold text-terracotta-dark bg-white border border-[#E7E0D5] rounded-xs flex items-center justify-center"
+                        >
+                          Register
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Desktop Editorial Masthead Bar (xl+) */}
+            <div className="hidden xl:block w-full border-b border-sand/20 py-4 shrink-0 bg-forest-deep/95 backdrop-blur-md sticky top-0 z-20">
               <Container size="default">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -617,8 +827,8 @@ export function Header() {
               </Container>
             </div>
 
-            {/* Overlay Main Body Content */}
-            <div className="flex-1 py-8 sm:py-12">
+            {/* Overlay Main Body Content (Desktop xl+) */}
+            <div className="hidden xl:block flex-1 py-8 sm:py-12">
               <Container size="default">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
                   {/* Left Column: Institutional Charter & Quick Support Details (Desktop: 4 cols) */}

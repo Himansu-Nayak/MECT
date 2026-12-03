@@ -18,7 +18,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-forest text-cream border-t-2 border-terracotta pt-16 pb-12 transition-colors">
+    <footer className="bg-forest text-cream border-t-2 border-terracotta pt-12 pb-20 sm:pt-16 sm:pb-12 transition-colors">
       <Reveal direction="fade" tone="slow">
         <Container size="default" className="space-y-12">
           {/* Tier 1: Mandatory Statutory & Tax Status Notice Box */}
