@@ -5,6 +5,7 @@ import Link from "next/link";
 import { m, useReducedMotion } from "motion/react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { ORG } from "@content/org";
 import { Reveal, CountUpStat, StaggerGroup, StaggerItem, MOTION_EASING } from "@/components/ui/MotionPrimitives";
 import {
   GraduationCap,
@@ -18,6 +19,8 @@ import {
   Info,
   Scale,
   ExternalLink,
+  HeartHandshake,
+  Sparkles,
 } from "lucide-react";
 
 /**
@@ -29,11 +32,23 @@ import {
  * - Interactive audit register modal/citation view
  * - Complete adherence to factual definitions and reporting periods
  */
+interface TelemetryMetric {
+  value: string;
+  suffix?: string;
+  label: string;
+  metricType: string;
+  definition: string;
+  reportingPeriod: string;
+  auditDocket: string;
+  scalePercentage: number;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+}
+
 export function AuditedImpactTelemetrySection() {
   const shouldReduceMotion = useReducedMotion();
   const [inspectedMetric, setInspectedMetric] = useState<number | null>(null);
 
-  const verifiedMetrics = [
+  const verifiedMetrics: TelemetryMetric[] = [
     {
       value: "350+",
       label: "Student Participation Entries",
@@ -66,18 +81,6 @@ export function AuditedImpactTelemetrySection() {
       auditDocket: "LOG-RELIEF-2019-24 • Daily Kiosk Logged Registers",
       scalePercentage: 92,
       icon: Droplets,
-    },
-    {
-      value: "13+",
-      suffix: "Years",
-      label: "Continuous Statutory Tenure",
-      metricType: "Unbroken Public Trust Record",
-      definition:
-        "Continuous registered public charitable trust operations since execution of public Trust Deed on 27 July 2013 (Registered Doc No. 40311302194 at Balangir).",
-      reportingPeriod: "2013 – Present Continuous Record",
-      auditDocket: "DEED-40311302194 • Sub-Registrar Balangir Registry",
-      scalePercentage: 100,
-      icon: Landmark,
     },
   ];
 
@@ -188,6 +191,44 @@ export function AuditedImpactTelemetrySection() {
               </StaggerItem>
             );
           })}
+
+          {/* Editorial Short Story Card: A Journey Built on Compassion */}
+          <StaggerItem>
+            <div
+              className="p-6 sm:p-7 bg-[#FAF7F2] rounded-[2px] border border-terracotta/40 hover:border-terracotta transition-all flex flex-col justify-between space-y-6 h-full shadow-xs group"
+            >
+              <div className="space-y-4">
+                {/* Header Row: Heart/Compassion Icon + Editorial Label */}
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E7E0D5]/70">
+                  <div className="w-9 h-9 rounded-full bg-white border border-terracotta/30 flex items-center justify-center text-terracotta group-hover:bg-terracotta group-hover:text-white transition-colors">
+                    <HeartHandshake className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-terracotta font-semibold">
+                    Trust Philosophy
+                  </span>
+                </div>
+
+                {/* Story Headline */}
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-ink leading-snug">
+                  A Journey Built on Compassion
+                </h3>
+
+                {/* Narrative Body */}
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed font-sans italic border-l-2 border-terracotta/50 pl-3">
+                  &ldquo;Every small act of kindness creates an opportunity. Through education, community support, and care for those in need, MECT works toward a future where everyone has the opportunity to learn, grow, and live with dignity.&rdquo;
+                </p>
+              </div>
+
+              {/* Card Footer Tag */}
+              <div className="pt-3 border-t border-[#E7E0D5]/70 flex items-center justify-between text-[11px] font-mono text-terracotta font-semibold">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Serving Western Odisha</span>
+                </div>
+                <span className="text-ink-muted text-[10px]">Community Impact</span>
+              </div>
+            </div>
+          </StaggerItem>
         </StaggerGroup>
 
         {/* Audit & Legal Disclosure Ribbon */}

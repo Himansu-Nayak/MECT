@@ -30,19 +30,20 @@ public class JwtTokenProvider {
     private final SecureRandom secureRandom = new SecureRandom();
 
     public JwtTokenProvider(
-            @Value("${app.jwt.secret:mahavir-trust-institutional-secret-key-must-be-at-least-256-bits-long-2026}") String secret,
+            @Value("${app.jwt.secret:}") String secret,
             @Value("${app.jwt.access-token-validity-seconds:900}") long accessTokenValiditySeconds,
             @Value("${app.jwt.refresh-token-validity-seconds:604800}") long refreshTokenValiditySeconds) {
-        
-        // Ensure secret meets cryptographic length minimums (>= 32 bytes / 256 bits)
-        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
-        if (keyBytes.length < 32) {
-            byte[] padded = new byte[32];
-            System.arraycopy(keyBytes, 0, padded, 0, keyBytes.length);
-            this.signingKey = Keys.hmacShaKeyFor(padded);
-        } else {
-            this.signingKey = Keys.hmacShaKeyFor(keyBytes);
+
+        if (secret == null || secret.isBlank()
+                || secret.contains("mahavir-trust-institutional-secret-key")
+                || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException(
+                    "app.jwt.secret (JWT_SECRET) must be explicitly configured with at least 32 bytes."
+            );
         }
+
+        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+        this.signingKey = Keys.hmacShaKeyFor(keyBytes);
 
         this.accessTokenValiditySeconds = accessTokenValiditySeconds;
         this.refreshTokenValiditySeconds = refreshTokenValiditySeconds;

@@ -1,0 +1,191 @@
+{
+  "allViewportsPassed": true,
+  "viewportResults": [
+    {
+      "name": "desktop_1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "desktop_1440x900",
+      "width": 1440,
+      "height": 900,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "desktop_1366x768",
+      "width": 1366,
+      "height": 768,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "tablet_1024x768",
+      "width": 1024,
+      "height": 768,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "tablet_768x1024",
+      "width": 768,
+      "height": 1024,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "mobile_430x932",
+      "width": 430,
+      "height": 932,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "mobile_390x844",
+      "width": 390,
+      "height": 844,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "mobile_375x812",
+      "width": 375,
+      "height": 812,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    },
+    {
+      "name": "mobile_360x800",
+      "width": 360,
+      "height": 800,
+      "pass": true,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "docOverflow": 0,
+      "pageDuplicateIds": [],
+      "orderCorrect": true,
+      "sectionsPresent": true,
+      "institutionSections": 1,
+      "brokenImages": [],
+      "missingAlt": 0
+    }
+  ],
+  "axeSummary": {
+    "violationsCount": 0,
+    "violations": [],
+    "passesCount": 27
+  },
+  "seoAndPerf": {
+    "h1Count": 1,
+    "title": "Empowering Communities Across Odisha",
+    "metaDescLength": 154,
+    "canonical": "https://mect.org.in",
+    "ogTitle": "Empowering Communities Across Odisha | MECT",
+    "domContentLoadedMs": 1709,
+    "loadEventMs": 1869
+  },
+  "functional": {
+    "tickerPauseResume": true,
+    "desktopDropdownWorks": true,
+    "chatbotOpens": true,
+    "mobileDrawerOpens": true,
+    "mobileDrawerCloses": true
+  },
+  "routeChecks": [
+    {
+      "route": "/about",
+      "status": 200
+    },
+    {
+      "route": "/programmes",
+      "status": 200
+    },
+    {
+      "route": "/campaigns",
+      "status": 200
+    },
+    {
+      "route": "/campaigns/hanuman-murti",
+      "status": 200
+    },
+    {
+      "route": "/donate",
+      "status": 200
+    },
+    {
+      "route": "/governance-transparency",
+      "status": 200
+    },
+    {
+      "route": "/contact",
+      "status": 200
+    }
+  ]
+}

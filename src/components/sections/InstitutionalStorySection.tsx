@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { ORG } from "@content/org";
 import {
   Reveal,
   StaggerGroup,
@@ -19,7 +20,6 @@ import {
   CheckCircle2,
   Users,
   Building,
-  FileCheck,
   ChevronDown,
   Calendar,
 } from "lucide-react";
@@ -49,13 +49,6 @@ export function InstitutionalStorySection() {
       detail:
         "100% of educational grants are remitted directly from the Trust's verified bank account to accredited colleges and polytechnics. Funds never pass through intermediary hands or student cash disbursements.",
       badge: "Zero Intermediary Routing",
-    },
-    {
-      number: "03",
-      title: "13+ Years of Continuous Grassroots Tenure",
-      detail:
-        "Executed on 27 July 2013 (Registered Doc No. 40311302194 at Balangir), MECT has operated without interruption through severe heatwaves, droughts, and economic distress in Western Odisha.",
-      badge: "Continuous Registered Record",
     },
   ];
 
@@ -91,12 +84,6 @@ export function InstitutionalStorySection() {
             <blockquote className="font-serif text-lg sm:text-xl md:text-2xl text-ink leading-relaxed italic">
               &ldquo;In the agrarian villages of Western Odisha, where drought cycles and 45°C summer heatwaves chronically destabilize daily-wage families, vulnerability rarely comes from a single misfortune. A single medical emergency or crop loss triggers debt traps that force children out of school. MECT was established on 27 July 2013 to ensure rural families have an enduring, honest institutional safety net.&rdquo;
             </blockquote>
-            <div className="mt-4 pt-4 border-t border-[#E7E0D5]/70 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted font-sans">
-              <span className="font-mono uppercase tracking-wider text-terracotta font-semibold">
-                Balangir Registered Deed No. 40311302194
-              </span>
-              <span>Deed Book 4, Volume 45, Pages 32–48</span>
-            </div>
           </div>
         </Reveal>
 
@@ -106,7 +93,7 @@ export function InstitutionalStorySection() {
           <div className="lg:col-span-7 space-y-6">
             <Reveal direction="up" delay={0.12} className="space-y-5">
               <p className="text-sm sm:text-base text-ink-secondary leading-relaxed font-sans">
-                Unlike entities that rely on distant fundraising intermediaries, MECT was founded by local educators, legal advocates, and community elders who live and work directly in Balangir. Every programme is governed by three non-negotiable statutory principles:
+                Unlike entities that rely on distant fundraising intermediaries, MECT was founded by local educators, legal advocates, and community elders who live and work directly in Balangir. Every programme is governed by foundational statutory covenants:
               </p>
 
               {/* Staggered Ledger Principles */}
@@ -165,16 +152,16 @@ export function InstitutionalStorySection() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-ink-secondary font-mono">
                     <div className="p-2 bg-[#FAF7F2] rounded-[2px] border border-[#E7E0D5]">
-                      <span className="text-ink font-bold block">27 July 2013</span>
+                      <span className="text-ink font-bold block">{ORG.trustDeed.executedDateDisplay}</span>
                       <span className="text-[10px] text-ink-muted">Deed Execution by Settler Founder</span>
                     </div>
                     <div className="p-2 bg-[#FAF7F2] rounded-[2px] border border-[#E7E0D5]">
-                      <span className="text-ink font-bold block">30 July 2013</span>
-                      <span className="text-[10px] text-ink-muted">Official Registration (Doc 40311302194)</span>
+                      <span className="text-ink font-bold block">{ORG.trustDeed.registeredDateDisplay}</span>
+                      <span className="text-[10px] text-ink-muted">Official Registration (Doc {ORG.trustDeed.deedNumber})</span>
                     </div>
                     <div className="p-2 bg-[#FAF7F2] rounded-[2px] border border-[#E7E0D5]">
                       <span className="text-ink font-bold block">Book 4, Vol 45</span>
-                      <span className="text-[10px] text-ink-muted">Sub-Registrar Balangir Registry</span>
+                      <span className="text-[10px] text-ink-muted">{ORG.trustDeed.subRegistrar} Registry</span>
                     </div>
                   </div>
                 </div>
@@ -210,14 +197,6 @@ export function InstitutionalStorySection() {
                   </div>
                 </div>
               </ImageReveal>
-
-              {/* Physical Audit Ledger Plaque */}
-              <div className="mt-4 p-4 rounded-[2px] bg-white border border-[#E7E0D5] shadow-xs flex items-start gap-3">
-                <FileCheck className="w-5 h-5 text-terracotta shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="text-xs text-ink-secondary leading-snug font-sans">
-                  <strong className="text-ink font-semibold">Physical Public Registry Notice:</strong> Original Trust Deed, 12A/80G orders, and annual activity ledgers are maintained at our Balangir registered office and open for inspection during statutory hours.
-                </div>
-              </div>
             </Reveal>
           </div>
         </div>

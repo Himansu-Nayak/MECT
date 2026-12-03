@@ -136,7 +136,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Forward to Spring Boot backend
-    const backendUrl = process.env.BACKEND_API_URL || "http://127.0.0.1:8081";
+    const defaultBackend = (process.env.NEXT_PUBLIC_API_BASE_URL && process.env.NEXT_PUBLIC_API_BASE_URL.includes("staging"))
+      ? "http://mect-backend-staging:8080"
+      : "http://mect-backend:8080";
+    const backendUrl = process.env.BACKEND_API_URL || defaultBackend;
     let finalRef: string | number | null = null;
     let backendSuccess = false;
 
@@ -144,7 +147,7 @@ export async function POST(request: NextRequest) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      const backendRes = await fetch(`${backendUrl}/public/inquiries`, {
+      const backendRes = await fetch(`${backendUrl}/api/v1/public/inquiries`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,

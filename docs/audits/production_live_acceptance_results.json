@@ -1,0 +1,67 @@
+[
+  {
+    "probe": "1. Production Homepage (https://mect.org.in/)",
+    "passed": true,
+    "details": "HTTP 200, contains Lewis Plaza: True"
+  },
+  {
+    "probe": "2. Programmes Page (https://mect.org.in/programmes)",
+    "passed": true,
+    "details": "HTTP 200, contains Shiksha Setu & Swavalamban"
+  },
+  {
+    "probe": "3. Donate Page (https://mect.org.in/donate)",
+    "passed": true,
+    "details": "HTTP 200, contains SBI details"
+  },
+  {
+    "probe": "4. Backend Internal Health (127.0.0.1:8081/api/v1/actuator/health)",
+    "passed": true,
+    "details": "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}"
+  },
+  {
+    "probe": "5. Public API Active Programmes (/api/v1/public/programmes)",
+    "passed": true,
+    "details": "HTTP 200, 7 active programmes"
+  },
+  {
+    "probe": "6. Cashfree Order Creation (/api/v1/public/donations/initiate)",
+    "passed": true,
+    "details": "HTTP 201, ref: MECT-DON-2026-CF617F"
+  },
+  {
+    "probe": "7. Manual UTR Remittance Claim (/api/donations/claim)",
+    "passed": true,
+    "details": "HTTP 200, ref: MECT-UTR-2026-124F0B"
+  },
+  {
+    "probe": "8. Field Photo 1 WebP (Remedial Education)",
+    "passed": true,
+    "details": "HTTP 200, 73.3 KB, Content-Type: image/webp"
+  },
+  {
+    "probe": "9. Field Photo 8 WebP (Women Vocational Cohort)",
+    "passed": true,
+    "details": "HTTP 200, 107.4 KB, Content-Type: image/webp"
+  },
+  {
+    "probe": "10. Field Photo 3 WebP (Jal Seva Water Station)",
+    "passed": true,
+    "details": "HTTP 200, 98.7 KB, Content-Type: image/webp"
+  },
+  {
+    "probe": "11. Library Reading Room WebP",
+    "passed": true,
+    "details": "HTTP 200, 311.8 KB, Content-Type: image/webp"
+  },
+  {
+    "probe": "12. OHO Tech Coexistence (Ports 3000 & 8080)",
+    "passed": true,
+    "details": "HTTP/1.1 200 OK\r {\"success\":false,\"message\":\"Unauthorized: Full authentication is required to access this resource\",\"data\":null,\"timestamp\":[2026,11,28,7,39,24,751517124],\"path\":\"/actuator/health\"}"
+  },
+  {
+    "probe": "13. Production PostgreSQL Integrity (mect_db row counts)",
+    "passed": true,
+    "details": "Donations: 35, Claims: 8, Outbox: 56"
+  }
+]

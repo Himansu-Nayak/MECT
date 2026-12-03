@@ -1,0 +1,155 @@
+{
+  "nav7Categories": {
+    "ABOUT US": "true",
+    "OUR WORK": "true",
+    "CAMPAIGNS": "true",
+    "GET INVOLVED": "true",
+    "IMPACT & TRANSPARENCY": "true",
+    "MEDIA & RESOURCES": "true",
+    "CONTACT US": "true"
+  },
+  "escapeRestoredFocus": true,
+  "contactLinks": {
+    "found": true,
+    "hasWhatsApp": true,
+    "hasTel": true,
+    "hasMail": true
+  },
+  "donateCheck": {
+    "hasSbiOrUpi": true,
+    "overflow": false
+  },
+  "hanuman3DCheck": {
+    "mobilePreviewButtonVisible": true,
+    "canvasVisibleAfterClick": true
+  },
+  "routes": [
+    {
+      "path": "/programmes",
+      "status": 200,
+      "pageErrors": 0
+    },
+    {
+      "path": "/about",
+      "status": 200,
+      "pageErrors": 0
+    },
+    {
+      "path": "/governance",
+      "status": 200,
+      "pageErrors": 0
+    },
+    {
+      "path": "/statutory-disclosures",
+      "status": 200,
+      "pageErrors": 0
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "pageErrors": 0
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "pageErrors": 0
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "pageErrors": 0
+    }
+  ],
+  "widths": [
+    {
+      "width": 320,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 344,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 360,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 393,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 412,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 480,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1280,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1920,
+      "overflow": false,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    }
+  ],
+  "axeMobile": {
+    "violationsCount": 0
+  },
+  "axeDesktop": {
+    "violationsCount": 0
+  }
+}

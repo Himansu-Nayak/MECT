@@ -66,6 +66,8 @@ export async function POST(request: NextRequest) {
       programmeCode,
       transferDate,
       notes,
+      anonymous,
+      communicationConsent,
       whatsappConsent,
     } = body;
 
@@ -107,20 +109,31 @@ export async function POST(request: NextRequest) {
     }
 
     // Forward to Spring Boot backend
-    const backendUrl = process.env.BACKEND_API_URL || "http://127.0.0.1:8081";
+    const defaultBackend = (process.env.NEXT_PUBLIC_API_BASE_URL && process.env.NEXT_PUBLIC_API_BASE_URL.includes("staging"))
+      ? "http://mect-backend-staging:8080"
+      : "http://mect-backend:8080";
+    const backendUrl = process.env.BACKEND_API_URL || defaultBackend;
     let finalClaimRef: string | null = null;
     let backendSuccess = false;
+    let backendErrorMessage: string | null = null;
+    let backendStatus: number = 503;
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-      const backendRes = await fetch(`${backendUrl}/api/donations/sbi/submit-utr`, {
+      const authHeader = request.headers.get("authorization");
+      const backendHeaders: Record<string, string> = { "Content-Type": "application/json" };
+      if (authHeader) {
+        backendHeaders["Authorization"] = authHeader;
+      }
+
+      const backendRes = await fetch(`${backendUrl}/api/v1/public/donations/sbi/submit-utr`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: backendHeaders,
         signal: controller.signal,
         body: JSON.stringify({
-          programmeCode: programmeCode || "GENERAL",
+          programmeCode: programmeCode || "GENERAL_FUND",
           amount: numAmount,
           donorName: donorName.trim(),
           donorEmail: donorEmail.trim().toLowerCase(),
@@ -128,19 +141,22 @@ export async function POST(request: NextRequest) {
           donorPan: donorPan ? donorPan.trim().toUpperCase() : undefined,
           utrReference: utrReference.trim().toUpperCase(),
           transferDate: transferDate || new Date().toISOString().split("T")[0],
-          paymentModeNote: "SBI Transfer / UPI Manual Claim",
+          paymentModeNote: "Direct Bank Transfer / UPI Manual Claim",
           proofSummary: notes ? notes.trim() : "Submitted via mect.org.in/donate claim desk",
+          anonymous: Boolean(anonymous),
+          communicationConsent: communicationConsent ?? true,
           whatsappConsent: Boolean(whatsappConsent),
         }),
       });
       clearTimeout(timeoutId);
 
-      if (backendRes.ok) {
-        const backendData = await backendRes.json();
-        if (backendData?.claimReference) {
-          finalClaimRef = backendData.claimReference;
-          backendSuccess = true;
-        }
+      const backendData = await backendRes.json().catch(() => null);
+      if (backendRes.ok && backendData?.claimReference) {
+        finalClaimRef = backendData.claimReference;
+        backendSuccess = true;
+      } else if (backendData && (backendData.message || backendData.error)) {
+        backendErrorMessage = backendData.message || backendData.error;
+        backendStatus = backendRes.status;
       }
     } catch {
       // Backend offline, timed out, or connection refused
@@ -155,7 +171,14 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Local dev fallback: honoured ONLY when NODE_ENV !== "production" AND ALLOW_DEV_FALLBACK === "true"
+    if (backendErrorMessage) {
+      return NextResponse.json(
+        { error: backendErrorMessage },
+        { status: backendStatus }
+      );
+    }
+
+    // Local dev / test fallback: honoured ONLY in non-production when ALLOW_DEV_FALLBACK === "true"
     if (process.env.NODE_ENV !== "production" && process.env.ALLOW_DEV_FALLBACK === "true") {
       const timestamp = Date.now();
       const randomSuffix = Math.floor(1000 + Math.random() * 9000);

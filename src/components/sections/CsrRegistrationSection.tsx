@@ -46,33 +46,21 @@ export function CsrRegistrationSection() {
       highlight: true,
     },
     {
-      label: "Permanent Account Number (PAN)",
-      value: TRUST_CONFIG.statutory.pan,
-      sub: `Allotment Date: ${TRUST_CONFIG.statutory.panIssueDate} • Verified Official Document`,
+      label: "Registered Entity Status",
+      value: "Irrevocable Public Charitable Trust",
+      sub: "Established 27 July 2013 in Balangir, Odisha",
       highlight: false,
     },
     {
-      label: "Registered Trust Deed",
-      value: "Doc No. 40311302194",
-      sub: "Book 4, Vol 45 • Trust Deed executed 27 July 2013; registered 30 July 2013, Balangir Sub-Registrar",
+      label: "CSR Collaboration Scope",
+      value: "Schedule VII Initiatives",
+      sub: "Education, Women's Livelihoods, Safe Water & Nutrition in Western Odisha",
       highlight: false,
     },
     {
-      label: "Section 12A Registration URN",
-      value: TRUST_CONFIG.statutory.section12AUrn,
-      sub: `DIN: ${TRUST_CONFIG.statutory.section12ADin} (AY 2024-25 to 2026-27)`,
-      highlight: false,
-    },
-    {
-      label: "NITI Aayog NGO Darpan ID",
-      value: TRUST_CONFIG.statutory.ngoDarpanId,
-      sub: "Government of India Voluntary Sector Registry",
-      highlight: false,
-    },
-    {
-      label: "MoSJE e-Anudaan NGO ID",
-      value: TRUST_CONFIG.statutory.mosjeAnudaanId,
-      sub: "Ministry of Social Justice & Empowerment Portal",
+      label: "Full Statutory Register",
+      value: "Governance & Transparency",
+      sub: "Consolidated institutional identity, NGO Darpan & governance disclosures",
       highlight: false,
     },
   ];
@@ -191,10 +179,10 @@ export function CsrRegistrationSection() {
                     <span>CSR Partnerships &amp; Proposals</span>
                   </Button>
                 </Link>
-                <Link href="/statutory-disclosures">
+                <Link href="/governance-transparency">
                   <Button variant="outline" size="lg" className="font-semibold bg-white">
                     <ShieldCheck className="w-4 h-4 mr-1.5 text-terracotta-dark" aria-hidden="true" />
-                    <span>Statutory Vault</span>
+                    <span>Governance &amp; Transparency</span>
                     <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
                   </Button>
                 </Link>
@@ -214,11 +202,11 @@ export function CsrRegistrationSection() {
                   </span>
                 </div>
 
-                {/* Clean Bordered Document Thumbnail */}
+                {/* Clean Bordered Document Thumbnail (Sanitized Public Copy) */}
                 <GalleryReveal className="relative bg-white rounded-xs overflow-hidden border border-sand/50 aspect-[3/4] max-h-[340px] w-full mx-auto group">
                   <Image
-                    src="/documents/mect-csr1-certificate.png"
-                    alt="Official CSR Registration Approval Letter CSR00081063 for Mahaveer Educational & Charitable Trust"
+                    src="/documents/mect-csr1-certificate-public.png"
+                    alt="Official CSR Registration Approval Letter CSR00081063 for Mahaveer Educational & Charitable Trust (Sanitized Public Copy)"
                     fill
                     loading="lazy"
                     className="object-contain p-1 transition-transform duration-300 group-hover:scale-[1.015]"
@@ -227,7 +215,7 @@ export function CsrRegistrationSection() {
                 </GalleryReveal>
 
                 <p className="text-[11px] text-cream/90 leading-relaxed font-sans">
-                  Extracted from official trust records (Ref: SRN-N14617237, Dated 09-11-2024, ROC-DELHI, PAN: {TRUST_CONFIG.statutory.pan}).
+                  Sanitized public copy from official MCA records (Ref: SRN-N14617237, Dated 09-11-2024, ROC-DELHI). Sensitive tax identifier redacted.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -244,8 +232,8 @@ export function CsrRegistrationSection() {
                   </button>
 
                   <a
-                    href="/documents/mect-csr1-certificate.png"
-                    download="MECT-CSR1-Registration-CSR00081063.png"
+                    href="/documents/mect-csr1-certificate-public.png"
+                    download="MECT-CSR1-Registration-CSR00081063-Public.png"
                     className="min-h-[44px] px-3 py-2 rounded-xs bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-sand"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
@@ -277,7 +265,7 @@ export function CsrRegistrationSection() {
                   CSR Registration Approval Letter ({TRUST_CONFIG.statutory.mcaCsrNumber})
                 </h4>
                 <span className="text-[11px] text-cream font-sans">
-                  Dated 09-11-2024 • SRN-N14617237 • PAN: {TRUST_CONFIG.statutory.pan}
+                  Dated 09-11-2024 • SRN-N14617237 • Sanitized Public Copy
                 </span>
               </div>
               <button
@@ -291,8 +279,8 @@ export function CsrRegistrationSection() {
             </div>
             <div className="overflow-y-auto p-4 sm:p-6 bg-cream flex justify-center">
               <Image
-                src="/documents/mect-csr1-certificate.png"
-                alt="Official CSR Registration Approval Letter CSR00081063"
+                src="/documents/mect-csr1-certificate-public.png"
+                alt="Official CSR Registration Approval Letter CSR00081063 (Sanitized Public Copy)"
                 width={785}
                 height={1015}
                 loading="eager"
@@ -321,8 +309,8 @@ export function CsrRegistrationSection() {
               </button>
               <div className="flex items-center gap-2.5">
                 <a
-                  href="/documents/mect-csr1-certificate.png"
-                  download="MECT-CSR1-Registration-CSR00081063.png"
+                  href="/documents/mect-csr1-certificate-public.png"
+                  download="MECT-CSR1-Registration-CSR00081063-Public.png"
                   className="min-h-[40px] px-4 py-2 rounded-xs bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold inline-flex items-center gap-1.5"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />

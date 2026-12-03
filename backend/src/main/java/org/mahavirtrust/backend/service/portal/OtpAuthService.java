@@ -15,6 +15,7 @@ import org.mahavirtrust.backend.service.AuditLogService;
 import org.mahavirtrust.backend.service.notification.*;
 import org.mahavirtrust.backend.util.HmacCryptoUtil;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
@@ -48,6 +49,7 @@ public class OtpAuthService {
     private final NotificationOutboxService outboxService;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuditLogService auditLogService;
+    private final Environment environment;
 
     private final SecureRandom secureRandom = new SecureRandom();
     private final int expirySeconds;
@@ -56,6 +58,26 @@ public class OtpAuthService {
     private final String otpPepper;
     private final String fromNotifications;
     private final boolean schedulingEnabled;
+    private final boolean deterministicTestEnabled;
+    private final String deterministicTestCode;
+    private final String datasourceUrl;
+    private final String dbName;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.mahavirtrust.backend.service.notification.whatsapp.DonorMessagingPreferenceService messagingPreferenceService;
+
+    private static final Set<String> ALLOWLISTED_SYNTHETIC_TARGETS = Set.of(
+            "+919438200001",
+            "+919438200002",
+            "+919438200003",
+            "+919438200004",
+            "+919438200005",
+            "synthetic.donor@mect.org.in",
+            "synthetic.admin@mect.org.in",
+            "synthetic.reviewer@mect.org.in",
+            "synthetic.volunteer@mect.org.in",
+            "synthetic.inquiry@mect.org.in"
+    );
 
     public OtpAuthService(
             OtpVerificationRepository otpRepository,
@@ -71,12 +93,17 @@ public class OtpAuthService {
             NotificationOutboxService outboxService,
             JwtTokenProvider jwtTokenProvider,
             AuditLogService auditLogService,
+            Environment environment,
             @Value("${app.otp.expiry-seconds:600}") int expirySeconds,
             @Value("${app.otp.resend-cooldown-seconds:60}") int resendCooldownSeconds,
             @Value("${app.otp.max-attempts:5}") int maxAttempts,
-            @Value("${app.otp.pepper:mect-otp-default-dev-pepper}") String otpPepper,
+            @Value("${app.otp.pepper:}") String otpPepper,
             @Value("${app.resend.from-notifications:MECT Notifications <notifications@mect.org.in>}") String fromNotifications,
-            @Value("${app.scheduling.enabled:true}") boolean schedulingEnabled) {
+            @Value("${app.scheduling.enabled:true}") boolean schedulingEnabled,
+            @Value("${app.otp.deterministic-test-enabled:false}") boolean deterministicTestEnabled,
+            @Value("${app.otp.deterministic-test-code:}") String deterministicTestCode,
+            @Value("${spring.datasource.url:}") String datasourceUrl,
+            @Value("${DB_NAME:${app.datasource.name:}}") String dbName) {
         this.otpRepository = otpRepository;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -90,12 +117,68 @@ public class OtpAuthService {
         this.outboxService = outboxService;
         this.jwtTokenProvider = jwtTokenProvider;
         this.auditLogService = auditLogService;
+        this.environment = environment;
         this.expirySeconds = expirySeconds;
         this.resendCooldownSeconds = resendCooldownSeconds;
         this.maxAttempts = maxAttempts;
+        if (otpPepper == null || otpPepper.isBlank() || otpPepper.contains("mect-otp-default-dev-pepper")) {
+            throw new IllegalStateException("app.otp.pepper (OTP_HASH_PEPPER) must be explicitly configured.");
+        }
         this.otpPepper = otpPepper;
         this.fromNotifications = fromNotifications;
         this.schedulingEnabled = schedulingEnabled;
+        this.deterministicTestEnabled = deterministicTestEnabled;
+        this.deterministicTestCode = deterministicTestCode != null ? deterministicTestCode.trim() : "";
+        this.datasourceUrl = datasourceUrl != null ? datasourceUrl.trim() : "";
+        this.dbName = dbName != null ? dbName.trim() : "";
+    }
+
+    public boolean isDeterministicTestAllowed(String normalizedTarget) {
+        if (!deterministicTestEnabled || deterministicTestCode.isBlank() || deterministicTestCode.length() < 6) {
+            return false;
+        }
+        if (environment == null) {
+            return false;
+        }
+        String[] activeProfiles = environment.getActiveProfiles();
+        // Positive requirement 1: Exactly one profile must be active
+        if (activeProfiles == null || activeProfiles.length != 1) {
+            return false;
+        }
+        String singleProfile = activeProfiles[0].trim().toLowerCase(Locale.ROOT);
+        // Positive requirement 2: That single active profile must be exactly "staging"
+        if (!"staging".equals(singleProfile)) {
+            if ("prod".equals(singleProfile) || "production".equals(singleProfile)) {
+                log.error("SECURITY ALERT: Deterministic test OTP attempted in production profile! Enforcing strict fail-closed rejection.");
+            }
+            return false;
+        }
+        // Positive requirement 3: Must be connected to isolated staging database
+        if (!isStagingDatabase()) {
+            log.error("SECURITY ALERT: Deterministic test OTP attempted against non-staging database! Enforcing strict fail-closed rejection.");
+            return false;
+        }
+        // Positive requirement 4: Target must be in synthetic allowlist
+        if (normalizedTarget == null || normalizedTarget.isBlank()) {
+            return false;
+        }
+        return ALLOWLISTED_SYNTHETIC_TARGETS.contains(normalizedTarget.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private boolean isStagingDatabase() {
+        if (datasourceUrl.contains("prod") || datasourceUrl.contains("production") || datasourceUrl.contains("mect_db")) {
+            return false;
+        }
+        if (dbName.contains("prod") || dbName.contains("production") || dbName.contains("mect_db")) {
+            return false;
+        }
+        if (dbName.toLowerCase(Locale.ROOT).contains("staging")) {
+            return true;
+        }
+        if (datasourceUrl.toLowerCase(Locale.ROOT).contains("staging") || datasourceUrl.toLowerCase(Locale.ROOT).contains("testdb")) {
+            return true;
+        }
+        return false;
     }
 
     @Transactional
@@ -149,7 +232,13 @@ public class OtpAuthService {
             }
         });
 
-        String rawOtp = String.format("%06d", secureRandom.nextInt(1_000_000));
+        String rawOtp;
+        if (isDeterministicTestAllowed(normalizedTarget)) {
+            rawOtp = deterministicTestCode;
+            log.info("DISPATCHED Deterministic Staging Test OTP to synthetic target [{}]", HmacCryptoUtil.sha256Hex(normalizedTarget).substring(0, 12));
+        } else {
+            rawOtp = String.format("%06d", secureRandom.nextInt(1_000_000));
+        }
         String otpHash = hashOtp(channel, purpose, normalizedTarget, rawOtp);
 
         OtpVerification otp = new OtpVerification();
@@ -260,6 +349,19 @@ public class OtpAuthService {
             pref.setPortalUser(user);
             preferenceRepository.save(pref);
             contactRepository.save(new PortalVerifiedContact(user, channel, normalizedTarget, true));
+
+            if (request.fullName() != null && !request.fullName().isBlank()) {
+                PortalUserProfile profile = new PortalUserProfile();
+                profile.setPortalUser(user);
+                profile.setFullName(request.fullName().trim());
+                profile.setCity(request.city() != null && !request.city().isBlank() ? request.city().trim() : "Balangir");
+                profile.setState("Odisha");
+                profile.setCountry("India");
+                profile.setPinCode("767001");
+                profile.setAddressLine("Contact Verified via " + ("EMAIL".equals(channel) ? "Email OTP" : "Mobile OTP"));
+                profile.setPreferredLanguage("en");
+                profileRepository.save(profile);
+            }
         } else {
             if (!"ACTIVE".equals(user.getStatus())) {
                 throw new BadCredentialsException("This portal account is currently inactive. Please contact MECT support.");
@@ -267,6 +369,27 @@ public class OtpAuthService {
             if (!contactRepository.existsByContactTypeAndContactValueIgnoreCase(channel, normalizedTarget)) {
                 contactRepository.save(new PortalVerifiedContact(user, channel, normalizedTarget, false));
             }
+            if (request.fullName() != null && !request.fullName().isBlank() && profileRepository.findByPortalUserId(user.getId()).isEmpty()) {
+                PortalUserProfile profile = new PortalUserProfile();
+                profile.setPortalUser(user);
+                profile.setFullName(request.fullName().trim());
+                profile.setCity(request.city() != null && !request.city().isBlank() ? request.city().trim() : "Balangir");
+                profile.setState("Odisha");
+                profile.setCountry("India");
+                profile.setPinCode("767001");
+                profile.setAddressLine("Contact Verified via " + ("EMAIL".equals(channel) ? "Email OTP" : "Mobile OTP"));
+                profile.setPreferredLanguage("en");
+                profileRepository.save(profile);
+            }
+        }
+
+        if ("PHONE".equals(channel) && Boolean.TRUE.equals(request.whatsappConsent()) && messagingPreferenceService != null) {
+            messagingPreferenceService.saveOrUpdateWhatsAppConsent(
+                    normalizedTarget,
+                    true,
+                    clientIp,
+                    "PORTAL_OTP_AUTH"
+            );
         }
 
         List<String> roles = roleRepository.findByPortalUserId(user.getId()).stream()
@@ -308,6 +431,22 @@ public class OtpAuthService {
                     user.getPrimaryEmail(),
                     false,
                     emailRenderer.renderWelcomeEmail(fullName != null ? fullName : "Supporter"),
+                    null,
+                    Map.of("userUuid", user.getUserUuid())
+            );
+        } else if (!isNewUser && user.getPrimaryEmail() != null) {
+            outboxService.enqueueEmail(
+                    "LOGIN_NOTICE:" + user.getId() + ":" + System.currentTimeMillis(),
+                    "LOGIN_NOTICE",
+                    user.getId(),
+                    null,
+                    user.getPrimaryEmail(),
+                    false,
+                    emailRenderer.renderLoginNotificationEmail(
+                            fullName != null ? fullName : "Supporter",
+                            clientIp,
+                            java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME.format(java.time.ZonedDateTime.now())
+                    ),
                     null,
                     Map.of("userUuid", user.getUserUuid())
             );
@@ -395,6 +534,15 @@ public class OtpAuthService {
 
         tokenEntity.setRevoked(true);
         refreshTokenRepository.save(tokenEntity);
+
+        if ("PHONE".equals(channel) && Boolean.TRUE.equals(request.whatsappConsent()) && messagingPreferenceService != null) {
+            messagingPreferenceService.saveOrUpdateWhatsAppConsent(
+                    normalizedTarget,
+                    true,
+                    clientIp,
+                    "PORTAL_OTP_AUTH"
+            );
+        }
 
         List<String> roles = roleRepository.findByPortalUserId(user.getId()).stream()
                 .map(r -> r.getRoleName().name())

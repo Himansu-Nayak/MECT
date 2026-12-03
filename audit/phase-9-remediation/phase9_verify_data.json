@@ -1,0 +1,174 @@
+{
+  "viewports": [
+    {
+      "name": "desktop_1920x1080",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "desktop_1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "desktop_1366x768",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "tablet_1024x768",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "tablet_768x1024",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "mobile_430x932",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "mobile_390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "mobile_375x812",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    },
+    {
+      "name": "mobile_360x800",
+      "overflow": false,
+      "brokenImgs": 0,
+      "dupIdsCount": 0,
+      "hasRoot": true,
+      "hasHss": true,
+      "hasMed": true,
+      "hasDeg": true,
+      "hasWiilm": true,
+      "hasArts256": true,
+      "hasSci128": true,
+      "hasCom64": true,
+      "pageErrorsCount": 0
+    }
+  ],
+  "axe": {
+    "violationsCount": 0,
+    "violations": []
+  },
+  "termsAudit": [
+    {
+      "path": "/login",
+      "status": 404,
+      "failed404": [
+        "http://127.0.0.1:3102/login"
+      ]
+    },
+    {
+      "path": "/register",
+      "status": 404,
+      "failed404": [
+        "http://127.0.0.1:3102/register"
+      ]
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "failed404": []
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "failed404": []
+    },
+    {
+      "path": "/admin/login",
+      "status": 200,
+      "failed404": []
+    }
+  ]
+}

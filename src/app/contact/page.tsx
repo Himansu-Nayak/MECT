@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
-import { TRUST_CONFIG } from "@/lib/config";
 import {
   MapPin,
   Mail,
@@ -35,6 +34,7 @@ import {
 } from "lucide-react";
 import { submitInquiry } from "@/lib/api";
 import { MECT_ORG } from "@/config/org";
+import { ORG } from "@content/org";
 
 const INQUIRY_CATEGORIES: SelectOption[] = [
   { value: "General", label: "General" },
@@ -171,10 +171,10 @@ export default function ContactPage() {
                     Direct Email
                   </span>
                   <a
-                    href="mailto:mect220@gmail.com"
+                    href="mailto:mectbbsr13@gmail.com"
                     className="text-terracotta-dark font-medium underline hover:text-forest break-all block"
                   >
-                    mect220@gmail.com
+                    mectbbsr13@gmail.com
                   </a>
                 </div>
               </div>
@@ -203,15 +203,18 @@ export default function ContactPage() {
                     Direct Email
                   </span>
                   <a
-                    href="mailto:mect220@gmail.com"
+                    href="mailto:mectbbsr13@gmail.com"
                     className="text-terracotta-dark font-medium underline hover:text-forest break-all block"
                   >
-                    mect220@gmail.com
+                    mectbbsr13@gmail.com
                   </a>
                 </div>
               </div>
               <div className="pt-3 border-t border-border-warm text-[11px] text-ink bg-sand-light p-2.5 rounded-xs">
-                <span className="font-semibold text-forest">MCA CSR Reg:</span> CSR00081063 (ROC Delhi)
+                <span className="font-semibold text-forest">CSR Collaboration:</span>{" "}
+                <Link href="/governance-transparency" className="underline text-terracotta-dark font-semibold">
+                  View Governance &amp; Transparency
+                </Link>
               </div>
             </Card>
 
@@ -228,17 +231,17 @@ export default function ContactPage() {
                   </h3>
                 </div>
                 <p className="text-xs text-ink-sand leading-relaxed">
-                  Remedial learning study centers in rural Balangir, women&apos;s vocational tailoring cohorts, seasonal Jal Seva kiosks, and volunteer participation.
+                  Remedial learning study centers in rural Odisha, women&apos;s vocational tailoring cohorts, seasonal Jal Seva kiosks, and volunteer participation.
                 </p>
                 <div className="pt-2 border-t border-border-warm text-xs space-y-1.5">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-forest block">
                     Contact Line
                   </span>
                   <a
-                    href={TRUST_CONFIG.contact.phones.helplineHref}
+                    href={ORG.helpline.href}
                     className="text-terracotta-dark font-medium underline hover:text-forest block"
                   >
-                    {TRUST_CONFIG.contact.phones.helpline}
+                    {ORG.helpline.display}
                   </a>
                 </div>
               </div>
@@ -260,22 +263,22 @@ export default function ContactPage() {
                   </h3>
                 </div>
                 <p className="text-xs text-ink-sand leading-relaxed">
-                  Registered Trust Deed verification, PAN records, public inspection disclosures, and official institutional correspondence.
+                  Registered Trust Deed verification, public inspection disclosures, and official institutional correspondence.
                 </p>
                 <div className="pt-2 border-t border-border-warm text-xs space-y-1.5">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-forest block">
                     General Email
                   </span>
                   <a
-                    href={`mailto:${TRUST_CONFIG.contact.officialEmails.general}`}
+                    href={`mailto:${ORG.emails.general}`}
                     className="text-terracotta-dark font-medium underline hover:text-forest break-all block"
                   >
-                    {TRUST_CONFIG.contact.officialEmails.general}
+                    {ORG.emails.general}
                   </a>
                 </div>
               </div>
               <div className="pt-3 border-t border-border-warm text-[11px] text-ink bg-sand-light p-2.5 rounded-xs">
-                <span className="font-semibold text-forest">Trust Deed:</span> Doc No. 40311302194 (Balangir)
+                <span className="font-semibold text-forest">Institutional Status:</span> Registered Public Charitable Trust (Govt. of Odisha)
               </div>
             </Card>
           </div>
@@ -287,107 +290,69 @@ export default function ContactPage() {
         <Container size="default">
           <SectionHeader
             badge="Institutional Administration"
-            title="Institutional Governance & Operational Offices"
-            subtitle="Mahaveer Educational & Charitable Trust (MECT) conducts its registered charitable activities from Balangir with administrative liaison coordination in Bhubaneswar."
+            title="Institutional Headquarters & Secretariat"
+            subtitle="Mahaveer Educational & Charitable Trust (MECT) operates its primary office and administrative secretariat in Bhubaneswar, Odisha."
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* Office 1: Registered Office Balangir */}
-            <Card variant="elevated" className="p-8 space-y-4 border-t-4 border-t-terracotta">
-              <div className="flex items-start justify-between">
-                <div className="w-12 h-12 rounded-xs bg-cream flex items-center justify-center text-terracotta-dark">
-                  <Building2 className="w-6 h-6 text-terracotta-dark" />
+          <div className="max-w-3xl mx-auto">
+            {/* Primary Office: Bhubaneswar Headquarters */}
+            <Card variant="elevated" className="p-8 sm:p-10 space-y-6 border-t-4 border-t-terracotta">
+              <div className="flex items-start justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xs bg-cream flex items-center justify-center text-terracotta-dark">
+                    <Building2 className="w-6 h-6 text-terracotta-dark" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-terracotta-dark">
+                      MECT Headquarters &amp; Secretariat
+                    </h3>
+                    <span className="text-xs text-ink-sand block mt-0.5">
+                      Official Public Charitable Trust Headquarters &amp; State Coordination
+                    </span>
+                  </div>
                 </div>
-                <Badge variant="forest">Registered Office</Badge>
+                <Badge variant="forest">Official Office</Badge>
               </div>
 
-              <div>
-                <h3 className="font-serif text-xl font-bold text-terracotta-dark">
-                  Balangir Operational Headquarters
-                </h3>
-                <span className="text-xs text-ink-sand block mt-0.5">
-                  Registered Public Charitable Trust Secretariat &amp; Field Coordination
-                </span>
-              </div>
-
-              <div className="text-xs text-ink-sand space-y-3 pt-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="font-semibold text-forest">Jurisdiction:</span>
-                  <span>Balangir, Western Odisha, India</span>
+              <div className="text-xs sm:text-sm text-ink-sand space-y-3 pt-2">
+                <div className="flex items-start gap-2.5">
+                  <span className="font-semibold text-forest shrink-0">Official Address:</span>
+                  <span className="text-forest font-medium">
+                    A1, 3rd Floor, Plot No. 387, Lewis Plaza, Lewis Road, BJB Nagar, Bhubaneswar, Odisha – 751014, India
+                  </span>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <span className="font-semibold text-forest">Primary Channel:</span>
-                  <span>Official Inquiry Desk or Scheduled Appointment</span>
-                </div>
-                <div className="pt-1">
+                  <span className="font-semibold text-forest shrink-0">Primary Email:</span>
                   <a
-                    href={MECT_ORG.addresses.registered.googleMapsUrl}
+                    href="mailto:mectbbsr13@gmail.com"
+                    className="text-terracotta-dark font-mono font-semibold underline hover:text-forest"
+                  >
+                    mectbbsr13@gmail.com
+                  </a>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="font-semibold text-forest shrink-0">Working Hours:</span>
+                  <span>Monday – Saturday, 10:00 – 17:30 IST</span>
+                </div>
+                <div className="pt-2">
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Plot+No.+387,+Lewis+Plaza,+Lewis+Road,+BJB+Nagar,+Bhubaneswar,+Odisha+751014"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-cream border border-border-warm rounded-xs text-xs font-semibold text-terracotta-dark hover:bg-sand/40 transition-colors shadow-xs"
                   >
-                    <span>View Balangir Location on Google Maps</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <span>View Location on Google Maps (Lewis Plaza, Bhubaneswar)</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-border-warm text-xs text-ink bg-cream/70 p-3 rounded-xs space-y-1">
+              <div className="pt-4 border-t border-border-warm text-xs text-ink bg-cream/70 p-4 rounded-xs space-y-1.5">
                 <div>
-                  <strong className="text-forest">Deed Jurisdiction:</strong> Sub-Registrar Balangir (Doc No. 40311302194)
-                </div>
-                <div>
-                  <strong className="text-forest">Field Coverage:</strong> Remedial study centers, free education initiatives, and community relief across Balangir district.
-                </div>
-              </div>
-            </Card>
-
-            {/* Office 2: Administrative Office Bhubaneswar */}
-            <Card variant="elevated" className="p-8 space-y-4 border-t-4 border-t-terracotta">
-              <div className="flex items-start justify-between">
-                <div className="w-12 h-12 rounded-xs bg-sand-light flex items-center justify-center text-terracotta-dark">
-                  <Building2 className="w-6 h-6 text-terracotta-dark" />
-                </div>
-                <Badge variant="gold">Administrative Office</Badge>
-              </div>
-
-              <div>
-                <h3 className="font-serif text-xl font-bold text-terracotta-dark">
-                  Bhubaneswar Administrative Office
-                </h3>
-                <span className="text-xs text-ink-sand block mt-0.5">
-                  State Coordination &amp; Institutional Liaison Desk
-                </span>
-              </div>
-
-              <div className="text-xs text-ink-sand space-y-3 pt-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="font-semibold text-forest">Location:</span>
-                  <span>Bhubaneswar, Khordha, Odisha, India</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <span className="font-semibold text-forest">In-Person Coordination:</span>
-                  <span>Available strictly by advance appointment for CSR &amp; academic partners</span>
-                </div>
-                <div className="pt-1">
-                  <a
-                    href={MECT_ORG.addresses.administrative.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
-                  >
-                    <span>View Bhubaneswar Office on Google Maps</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-border-warm text-xs text-ink bg-cream/70 p-3 rounded-xs space-y-1">
-                <div>
-                  <strong className="text-forest">Purpose:</strong> Corporate CSR partnerships, higher education institution liaison &amp; statutory compliance.
+                  <strong className="text-forest">Field Operations &amp; Outreach:</strong> Education study centers, women&apos;s vocational cohorts, safe water kiosks, and rural welfare initiatives across Odisha.
                 </div>
                 <div>
-                  <strong className="text-forest">Public Appointments:</strong> Scheduled through the official Secretariat Inquiry Form below.
+                  <strong className="text-forest">Public Appointments:</strong> Institutional, academic, and CSR partner meetings may be scheduled through the Secretariat Inquiry Desk below.
                 </div>
               </div>
             </Card>
@@ -410,14 +375,14 @@ export default function ContactPage() {
                 <p className="font-semibold text-forest">JavaScript is disabled in your browser.</p>
                 <p>
                   You can reach the Secretariat directly by email at{" "}
-                  <a href={`mailto:${MECT_ORG.contact.generalEmail}`} className="underline font-semibold text-terracotta-dark">
-                    {MECT_ORG.contact.generalEmail}
+                  <a href={`mailto:${ORG.emails.general}`} className="underline font-semibold text-terracotta-dark">
+                    {ORG.emails.general}
                   </a>{" "}
                   or call our official registered line{" "}
-                  <a href={MECT_ORG.contact.phoneHref} className="underline font-semibold text-terracotta-dark">
-                    {MECT_ORG.contact.primaryPhone}
+                  <a href={ORG.helpline.href} className="underline font-semibold text-terracotta-dark">
+                    {ORG.helpline.display}
                   </a>{" "}
-                  ({MECT_ORG.contact.officeHours}, {MECT_ORG.contact.workingDays}).
+                  ({ORG.helpline.hours}, {MECT_ORG.contact.workingDays}).
                 </p>
               </div>
             </noscript>
@@ -643,7 +608,7 @@ export default function ContactPage() {
                 Secretariat &amp; Functional Routing
               </h3>
               <p className="text-xs text-ink-sand leading-relaxed">
-                Inquiries are reviewed by the Secretariat and routed to the designated desk: Scholarship Committee, Donation Accounts, Balangir Field Team, or Governance Administration.
+                Inquiries are reviewed by the Secretariat and routed to the designated desk: Scholarship Committee, Donation Accounts, Community Field Team, or Governance Administration.
               </p>
               <div className="text-[11px] text-forest pt-2 border-t border-border-warm font-medium">
                 Standard: Directly examined by responsible programme coordinators.
@@ -660,7 +625,7 @@ export default function ContactPage() {
                 Direct Trust Follow-Up
               </h3>
               <p className="text-xs text-ink-sand leading-relaxed">
-                Responses are communicated directly through verified Trust email (<code>{MECT_ORG.contact.generalEmail}</code>) or registered office telephone lines (<code>{MECT_ORG.contact.primaryPhone}</code>). No third parties or touts are engaged.
+                Responses are communicated directly through verified Trust email (<code>{ORG.emails.general}</code>) or registered office telephone lines (<code>{ORG.helpline.display}</code>). No third parties or touts are engaged.
               </p>
               <div className="text-[11px] text-forest pt-2 border-t border-border-warm font-medium">
                 Standard: Authentic institutional channels without middlemen.
@@ -678,33 +643,12 @@ export default function ContactPage() {
                 Zero-Tolerance Notice: No Intermediaries or Processing Fees
               </h4>
               <p className="text-xs text-white/90 leading-relaxed">
-                Mahaveer Educational &amp; Charitable Trust (MECT) charges <strong>zero fees</strong> at any stage of inquiry, scholarship application, or volunteer registration. We never employ third-party touts or commission brokers. If any individual or entity solicits money claiming to expedite your scholarship or request, report it immediately to <code className="text-cream font-mono underline">{TRUST_CONFIG.contact.officialEmails.general}</code> or our helpline <code className="text-cream font-mono underline">{TRUST_CONFIG.contact.phones.helpline}</code>.
+                Mahaveer Educational &amp; Charitable Trust (MECT) charges <strong>zero fees</strong> at any stage of inquiry, scholarship application, or volunteer registration. We never employ third-party touts or commission brokers. If any individual or entity solicits money claiming to expedite your scholarship or request, report it immediately to <code className="text-cream font-mono underline">{ORG.emails.general}</code> or our helpline <code className="text-cream font-mono underline">{ORG.helpline.display}</code>.
               </p>
-            </div>
-          </div>
-
-          {/* Quick Statutory Reference */}
-          <div className="mt-8 p-4 bg-sand-light border border-border-warm rounded-xs flex flex-wrap items-center justify-between gap-4 text-xs text-ink-sand">
-            <div className="flex items-center gap-2">
-              <Compass className="w-4 h-4 text-terracotta shrink-0" />
-              <span>
-                <strong>Deed:</strong> Balangir Sub-Registrar Doc No. 40311302194 | <strong>PAN:</strong> AADTM5474F | <strong>MCA CSR:</strong> CSR00081063
-              </span>
-            </div>
-            <div className="flex items-center gap-4 text-terracotta-dark font-semibold">
-              <Link href="/statutory-disclosures" className="hover:text-forest underline">
-                Statutory Disclosures
-              </Link>
-              <Link href="/governance" className="hover:text-forest underline">
-                Governance Charter
-              </Link>
             </div>
           </div>
         </Container>
       </section>
-
-      {/* Statutory Disclosures & Transparency Strip */}
-      
     </div>
   );
 }

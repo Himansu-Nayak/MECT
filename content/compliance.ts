@@ -15,7 +15,7 @@ export const COMPLIANCE = {
   showTaxEstimator: ELIGIBILITY_FY2026_27 === "confirmed",
 
   trustDeedWording:
-    "Trust Deed executed 27 July 2013; registered 30 July 2013, Balangir Sub-Registrar",
+    "Trust Deed executed 27 July 2013; registered under the Indian Trusts Act",
   panAllotmentConfirmation: "Allotment Date: 09-08-2023",
 
   historicalOrderSummary: `Order dated ${ORG.ids.taxOrderDate}, covering ${ORG.ids.taxOrderValidityPeriod}`,
@@ -26,8 +26,8 @@ export const COMPLIANCE = {
     heading: "Tax & Registration Status Notice (FY 2026-27)",
     summary:
       "Tax treatment of contributions is subject to applicable law and confirmation of the Trust's current statutory eligibility. No current-year deduction is represented on this page.",
-    disclosuresLabel: "View Statutory Disclosures",
-    disclosuresHref: "/statutory-disclosures",
+    disclosuresLabel: "Governance & Transparency",
+    disclosuresHref: "/governance-transparency",
   },
 
   certificateTerm: "donation certificate",

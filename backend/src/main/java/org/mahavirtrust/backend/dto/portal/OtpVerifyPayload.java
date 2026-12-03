@@ -18,6 +18,18 @@ public record OtpVerifyPayload(
         String otpCode,
 
         @Pattern(regexp = "LOGIN|CONTACT_CHANGE", message = "Invalid OTP purpose")
-        String purpose
-) {}
+        String purpose,
+
+        String fullName,
+        String city,
+        Boolean whatsappConsent
+) {
+    public OtpVerifyPayload(String channel, String target, String otpCode, String purpose) {
+        this(channel, target, otpCode, purpose, null, null, null);
+    }
+
+    public OtpVerifyPayload(String channel, String target, String otpCode, String purpose, String fullName, String city) {
+        this(channel, target, otpCode, purpose, fullName, city, null);
+    }
+}
 

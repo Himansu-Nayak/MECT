@@ -10,6 +10,7 @@ import { Accordion } from "@/components/Accordion";
 import { HanumanMurtiVisual } from "@/components/campaigns/HanumanMurtiVisual";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/ui/MotionPrimitives";
 import { createPageMetadata } from "@/lib/seo";
+import { ORG } from "@content/org";
 import {
   Sparkles,
   Heart,
@@ -25,12 +26,12 @@ import {
   HelpCircle,
   Calendar,
   Users,
+  MapPin,
 } from "lucide-react";
 
 export const metadata = createPageMetadata({
-  title: "Grand Hanuman Murti Project",
-  description:
-    "Proposed 80–100-foot Hanuman Murti initiative in Western Odisha by Mahaveer Educational & Charitable Trust with transparent, dedicated project accounting.",
+  title: "Odisha’s Tallest Statue of Bajrangbali | Hanuman Murti Project",
+  description: `Hanuman Murti Project — Odisha’s Tallest Statue of Bajrangbali at Anilasari, Phitila, Balangir, Odisha (In Front of Mahaveer Vihar) by ${ORG.legalName} with transparent, dedicated project accounting.`,
   path: "/campaigns/hanuman-murti",
   ogImage: "/images/og-default.png",
 });
@@ -44,7 +45,7 @@ export default function HanumanMurtiCampaignPage() {
       title: "Conceptual Vision & Community Outline",
       status: "ACTIVE",
       description:
-        "The proposed vision for an 80–100-foot Hanuman Murti initiative was outlined to serve as a regional landmark of devotion, service, and moral inspiration. Public consultations and initial concept discussions are underway.",
+        "The Hanuman Murti Project — Odisha’s Tallest Statue of Bajrangbali at Anilasari, Phitila, Balangir, Odisha — was outlined to serve as a regional cultural landmark of devotion, service, and moral inspiration.",
     },
     {
       date: "Planning & Feasibility",
@@ -58,7 +59,7 @@ export default function HanumanMurtiCampaignPage() {
       title: "Dedicated Project Sub-Ledger Segregation",
       status: "ACTIVE",
       description:
-        "Voluntary contributions for this proposed initiative are accounted under a strictly segregated project sub-ledger (HANUMAN_MURTI) with zero educational or general fund commingling.",
+        "Voluntary contributions for this cultural landmark are accounted under a strictly segregated project sub-ledger (HANUMAN_MURTI) with a separate dedicated bank account and zero educational or general fund commingling.",
     },
     {
       date: "Future Roadmap",
@@ -71,12 +72,12 @@ export default function HanumanMurtiCampaignPage() {
 
   const FAQS = [
     {
-      q: "What is the primary objective of the Grand Hanuman Murti Project?",
-      a: "The project represents a community-inspired initiative by Mahaveer Educational & Charitable Trust to erect an 80–100-foot monument of Lord Hanuman in Odisha. It aims to create an enduring symbol of selfless service, devotion, strength, and communal harmony, complemented by planned community learning and cultural spaces.",
+      q: "What is the primary objective of the Hanuman Murti Project?",
+      a: `The Hanuman Murti Project — Odisha’s Tallest Statue of Bajrangbali at Anilasari, Phitila, Balangir, Odisha (In Front of Mahaveer Vihar) — is a cultural landmark initiative by ${ORG.legalName} to create an enduring symbol of selfless service, devotion, strength, and communal harmony.`,
     },
     {
-      q: "What is the proposed height and design of the monument?",
-      a: "The conceptual design specifies an approximate elevation of 80 to 100 feet from ground level, mounted upon a reinforced stepped architectural pedestal reflecting traditional Kalinga and Nagara heritage. Final dimensions will be published upon conclusion of soil bearing and structural tests.",
+      q: "What is the architectural concept and structural approach?",
+      a: "The architectural design envisions a monumental statue of Lord Hanuman mounted upon a reinforced stepped architectural pedestal reflecting traditional Kalinga and Nagara heritage. Final engineering specifications will be published upon conclusion of soil bearing and structural assessments.",
     },
     {
       q: "Is the project currently under construction?",
@@ -84,7 +85,7 @@ export default function HanumanMurtiCampaignPage() {
     },
     {
       q: "How are campaign donations managed and accounted for?",
-      a: "All contributions to this initiative are credited under a strictly segregated project ledger (code: HANUMAN_MURTI). Funds are never commingled with MECT's general educational grants or scholarship budgets. Detailed financial audits will be published in annual public reports.",
+      a: `All contributions to this initiative are credited under a strictly segregated project ledger (code: HANUMAN_MURTI). Funds are never commingled with ${ORG.shortName}'s general educational grants or scholarship budgets. Detailed financial audits will be published in annual public reports.`,
     },
     {
       q: "Will I receive an official receipt for my contribution?",
@@ -100,8 +101,8 @@ export default function HanumanMurtiCampaignPage() {
     <div className="bg-cream min-h-screen pb-16">
       {/* 1. Page Hero */}
       <PageHero
-        title="The Grand Hanuman Murti Project"
-        description="A Monumental Vision of Faith, Devotion and Community Participation. Join Mahaveer Educational & Charitable Trust in supporting this proposed 80–100-foot spiritual and cultural landmark."
+        title="Odisha’s Tallest Statue of Bajrangbali"
+        description={`Hanuman Murti Project at Anilasari, Phitila, Balangir, Odisha (In Front of Mahaveer Vihar). A monumental vision of faith, devotion, and community participation by ${ORG.legalName}.`}
         breadcrumbs={[
           { label: "Campaigns", href: "/campaigns" },
           { label: "Hanuman Murti Project" },
@@ -133,9 +134,9 @@ export default function HanumanMurtiCampaignPage() {
         <section id="project-overview" className="scroll-mt-24 space-y-8">
           <Reveal direction="up">
             <SectionHeader
-              badge="Institutional Initiative"
-              title="A Monument of Devotion, Harmony & Resilience"
-              subtitle="Proposed 80–100-Foot Landmark by Mahaveer Educational & Charitable Trust"
+              badge="Hanuman Murti Project"
+              title="Odisha’s Tallest Statue of Bajrangbali"
+              subtitle={`Anilasari, Phitila, Balangir, Odisha • Landmark: In Front of Mahaveer Vihar`}
             />
           </Reveal>
 
@@ -159,16 +160,39 @@ export default function HanumanMurtiCampaignPage() {
                   An Enduring Spiritual Horizon Rooted in Community Service
                 </h2>
 
+                <div className="p-4 rounded-[3px] bg-[#0F1A15] text-[#F7F3EA] border border-[#C4924A]/35 flex items-start gap-3 text-xs shadow-2xs">
+                  <MapPin className="w-4 h-4 text-[#C4924A] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="space-y-1 min-w-0">
+                    <div className="leading-snug">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#C4924A] mr-1.5">
+                        Location:
+                      </span>
+                      <span className="font-semibold text-[#F7F3EA]">
+                        Anilasari, Phitila, Balangir, Odisha
+                      </span>
+                    </div>
+                    <div className="leading-snug">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#C4924A] mr-1.5">
+                        Landmark:
+                      </span>
+                      <span className="text-[#E5C499]">In Front of Mahaveer Vihar</span>
+                    </div>
+                    <div className="text-[#E5C499]/90 font-mono text-[11px] pt-1 border-t border-white/10">
+                      Sub-Ledger: HANUMAN_MURTI • Separate Dedicated Bank Account
+                    </div>
+                  </div>
+                </div>
+
                 <p className="text-sm text-ink-sand leading-relaxed">
-                  Mahaveer Educational &amp; Charitable Trust (MECT) was established under its 2013 registered charter to serve society through education, health, and moral upliftment. In alignment with this mission, the Trust is championing the <strong>Grand Hanuman Murti Project</strong>: a proposed 80 to 100-foot monumental manifestation of Lord Hanuman, the supreme emblem of selfless service (<em>Seva</em>), moral strength, and boundless compassion.
+                  {ORG.legalName} was established under its {ORG.foundedYear} registered charitable charter to serve society through grassroots education, community welfare, and moral upliftment. In alignment with this mission, the Trust is championing the <strong>Hanuman Murti Project</strong> — <strong>Odisha’s Tallest Statue of Bajrangbali</strong>, a monumental manifestation of Lord Hanuman, the supreme emblem of selfless service (<em>Seva</em>), moral strength, and boundless compassion.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div className="p-4 bg-white border border-border-soft rounded-xs space-y-1 shadow-2xs hover:border-terracotta/40 transition-colors">
                     <div className="text-xs font-bold uppercase tracking-wider text-terracotta-dark">
-                      Proposed Height
+                      Project Identity
                     </div>
-                    <div className="font-serif text-xl font-bold text-forest">80–100 Feet</div>
+                    <div className="font-serif text-xl font-bold text-forest">Odisha’s Tallest Statue</div>
                     <p className="text-[11px] text-ink-muted">
                       Elevated on an earthquake-resistant multi-tiered architectural plinth.
                     </p>
@@ -186,7 +210,7 @@ export default function HanumanMurtiCampaignPage() {
                 </div>
 
                 <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-xs text-xs text-amber-950 space-y-1">
-                  <strong>Honesty &amp; Transparency in Disclosures:</strong> This project is currently in the conceptual design, land appraisal, and architectural feasibility phase. Civil construction has not yet commenced. MECT makes no unverified claims regarding height superlatives and operates strictly within documented institutional milestones.
+                  <strong>Honesty &amp; Transparency in Disclosures:</strong> This project is currently in the conceptual design, land appraisal, and architectural feasibility phase. Civil construction has not yet commenced. {ORG.shortName} makes no unverified claims regarding height superlatives and operates strictly within documented institutional milestones.
                 </div>
               </Reveal>
             </div>

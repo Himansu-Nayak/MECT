@@ -1,0 +1,13 @@
+# PHASE 13.3A — SECURITY REMEDIATION REPORT
+
+## 1. Authentication, Authorization & Identity Hardening
+- **Fail-Closed Google OIDC Audience Check (`DefaultGoogleTokenVerifier.java`)**: Rejected all Google ID tokens with `BadCredentialsException` if `app.google.client-id` is blank.
+- **Google Identity Services Client Flow (`ProgressiveDonorAuth.tsx`)**: Removed `window.prompt(...)` and `"dummy-google-token-not-verified"` fallback; integrated `window.google.accounts.id` with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and clean fallback to Mobile/Email OTP when GSI is unconfigured.
+- **Open Redirect Prevention (`ProgressiveDonorAuth.tsx`, `login/page.tsx`, `register/page.tsx`)**: Enforced `trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")` before `router.replace(...)`.
+- **Legacy V21 Seeded Admin Credential Revocation (`V22__revoke_default_seeded_admin_hash.sql`, `AuthService.java`)**: Preserved V21 Flyway checksum integrity while adding forward-only `V22` to remove any unrotated V21 bootstrap row (`Admin` / `admin@mect.org.in` with the committed BCrypt hash) and blocking that hash in `AuthService.login(...)`.
+- **Staging Deterministic OTP Removal (`compose.staging.yaml`, `application.yml`, `OtpAuthService.java`)**: Removed hardcoded `OTP_DETERMINISTIC_TEST_ENABLED=true` and `123456` default; deterministic test OTP now requires explicit non-blank configuration (`>= 6` chars) and remains strictly gated to single-profile `staging` + non-production DB + synthetic allowlist.
+
+## 2. Consent, API Hygiene & Infrastructure Security
+- **Channel-Specific Consent Separation (`DonorMessagingPreferenceService.java`, `WhatsAppWebhookService.java`, `OtpVerifyPayload.java`, `OtpAuthService.java`)**: Added `saveOrUpdateWhatsAppConsent(...)` to preserve existing `smsConsent` on WhatsApp `START` opt-in, and wired `whatsappConsent` from `ProgressiveDonorAuth` through `verifyPortalOtp` for `PHONE` OTP logins.
+- **Error Sanitization (`GlobalExceptionHandler.java`)**: `HttpMessageNotReadableException` now returns `"Invalid or malformed JSON request payload."` without leaking Jackson parser class names or field internals.
+- **SSH Host-Key Verification & Secret Redaction (`scripts/*.py`)**: Replaced `paramiko.AutoAddPolicy()` with `load_system_host_keys()` + `paramiko.RejectPolicy()` in `deploy_staging.py`, `deploy_production.py`, `update_backend_production.py`, `check_payment_config.py`, and `get_admin_hash.py`; redacted secret/hash output to boolean `*_present` indicators; removed hardcoded password from `e2e_synthetic_verification.py` in favor of `MECT_E2E_ADMIN_PASSWORD`.

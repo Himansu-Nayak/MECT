@@ -33,6 +33,10 @@ export function HanumanMurti3DExperience({
   const shouldReduceMotion = useReducedMotion();
 
   const [isRotating, setIsRotating] = useState(!shouldReduceMotion);
+  const [is3DActivated, setIs3DActivated] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth >= 768;
+  });
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0.12);
   const [isDragging, setIsDragging] = useState(false);
@@ -53,7 +57,7 @@ export function HanumanMurti3DExperience({
 
   // Monitor visibility to pause RAF when offscreen (battery preservation)
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !is3DActivated) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsInView(entry.isIntersecting);
@@ -62,7 +66,7 @@ export function HanumanMurti3DExperience({
     );
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [is3DActivated]);
 
   // Reset orientation
   const handleReset = useCallback(() => {
@@ -99,7 +103,7 @@ export function HanumanMurti3DExperience({
 
   // 3D Canvas Rendering Loop
   useEffect(() => {
-    if (!webglSupported || shouldReduceMotion) return;
+    if (!is3DActivated || !webglSupported || shouldReduceMotion) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d", { alpha: true });
@@ -422,31 +426,23 @@ export function HanumanMurti3DExperience({
       isRunning = false;
       cancelAnimationFrame(animFrameId.current);
     };
-  }, [isRotating, isDragging, yaw, pitch, webglSupported, shouldReduceMotion, isInView]);
+  }, [is3DActivated, isRotating, isDragging, yaw, pitch, webglSupported, shouldReduceMotion, isInView]);
 
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-xs bg-gradient-to-b from-[#18211D] via-[#24312A] to-[#121815] border border-sand/35 shadow-elevated flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none ${className}`}
-      aria-label="Interactive 3D Conceptual Architectural Visualization of the Proposed 80 to 100-Foot Grand Hanuman Murti Project"
+      className={`relative overflow-hidden rounded-[4px] bg-gradient-to-b from-[#13201A] via-[#1B2B23] to-[#0E1814] border border-[#C4924A]/30 shadow-elevated flex flex-col items-center justify-center p-4 sm:p-5 text-center select-none ${className}`}
+      aria-label="Interactive 3D Architectural Visualization of Odisha's Tallest Statue of Bajrangbali (Hanuman Murti Project)"
     >
       {/* Top Credentials & Badges (Rendered for hero and full variants; omitted in card variant to avoid parent container collision) */}
       {variant !== "card" && (
-        <>
-          <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
-            <Badge variant="forest">Proposed Monument • 80–100 Ft</Badge>
-            <span className="hidden sm:inline-flex text-[10px] font-mono text-sand/80 px-2 py-0.5 rounded-xs bg-forest-deep/80 border border-sand/25">
-              Segregated Ledger: HANUMAN_MURTI
-            </span>
-          </div>
-
-          <div className="absolute top-3 right-3 z-20">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-amber-950/80 border border-amber-500/40 text-[9px] font-mono uppercase tracking-wider text-amber-200">
-              <Sparkles className="w-2.5 h-2.5 text-amber-300" aria-hidden="true" />
-              <span>Interactive 3D Preview</span>
-            </span>
-          </div>
-        </>
+        <div className="relative z-20 w-full flex flex-wrap items-center justify-between gap-2 pb-3 mb-2 border-b border-white/10">
+          <Badge variant="forest">ODISHA&apos;S TALLEST STATUE OF BAJRANGBALI</Badge>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] bg-[#16261F] border border-[#C4924A]/35 text-[9.5px] font-mono uppercase tracking-wider text-[#E5C499]">
+            <Sparkles className="w-2.5 h-2.5 text-[#C4924A]" aria-hidden="true" />
+            <span>Interactive 3D Preview</span>
+          </span>
+        </div>
       )}
 
       {/* 3D Canvas / Static Vector Progressive Enhancement Fallback */}
@@ -457,13 +453,13 @@ export function HanumanMurti3DExperience({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        {webglSupported && !shouldReduceMotion ? (
+        {is3DActivated && webglSupported && !shouldReduceMotion ? (
           <canvas
             ref={canvasRef}
             className="w-full h-full drop-shadow-[0_12px_30px_rgba(217,119,6,0.3)]"
           />
         ) : (
-          /* Static SVG Fallback for Reduced-Motion & Non-Canvas Environments */
+          /* Static SVG Preview / Progressive Enhancement Fallback */
           <div className="w-full h-full flex flex-col items-center justify-center p-4">
             <svg
               viewBox="0 0 320 400"
@@ -491,18 +487,30 @@ export function HanumanMurti3DExperience({
           </div>
         )}
 
-        {/* 80-100 FT Dimension Scale Ruler (Right Side) */}
+        {/* Architectural Elevation Scale Ruler (Right Side) */}
         <div className="absolute right-2 sm:right-4 top-12 bottom-12 flex flex-col items-center justify-between pointer-events-none text-[10px] font-mono text-sand/80">
           <span className="border-t border-sand/60 w-3" />
           <div className="flex items-center gap-1 -rotate-90 whitespace-nowrap tracking-wider text-[9px] font-bold text-sand">
-            <span>80–100 FT ELEVATION</span>
+            <span>MONUMENTAL ELEVATION</span>
           </div>
           <span className="border-b border-sand/60 w-3" />
         </div>
       </div>
 
       {/* Interactive Controls Strip */}
-      {showControls && webglSupported && !shouldReduceMotion && (
+      {!is3DActivated && webglSupported && !shouldReduceMotion && (
+        <div className="relative z-20 mt-3 pt-3 border-t border-sand/20 w-full max-w-sm flex justify-center">
+          <button
+            type="button"
+            onClick={() => setIs3DActivated(true)}
+            className="min-h-[44px] px-4 py-2 rounded-xs text-xs font-semibold bg-terracotta hover:bg-terracotta-dark text-white border border-sand/40 transition-colors inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-sand"
+          >
+            <Eye className="w-4 h-4" aria-hidden="true" />
+            <span>Load Interactive 3D View</span>
+          </button>
+        </div>
+      )}
+      {is3DActivated && showControls && webglSupported && !shouldReduceMotion && (
         <div className="relative z-20 mt-3 pt-3 border-t border-sand/20 w-full max-w-sm flex items-center justify-between gap-2 text-xs font-mono">
           <div className="flex items-center gap-1.5 text-[11px] text-cream/70">
             <Compass className="w-3.5 h-3.5 text-sand" aria-hidden="true" />
@@ -540,13 +548,13 @@ export function HanumanMurti3DExperience({
       {variant !== "card" && (
         <div className="relative z-20 mt-3 space-y-1 text-center">
           <h3 className="font-serif font-bold text-base sm:text-lg text-sand tracking-wide">
-            The Grand Hanuman Murti Project
+            Odisha’s Tallest Statue of Bajrangbali
           </h3>
           <p className="text-[11px] font-sans text-cream/80 max-w-sm mx-auto">
-            Proposed 80–100-Foot Monument of Faith, Devotion &amp; Community Participation
+            Hanuman Murti Project • Anilasari, Phitila, Balangir, Odisha
           </p>
           <p className="text-[10px] font-mono text-sand/70 pt-0.5">
-            Conceptual Architectural Visualization — Proposed Initiative • Strict Project Sub-Ledger Segregation
+            Architectural Visualization • Strict Project Sub-Ledger Segregation (HANUMAN_MURTI)
           </p>
         </div>
       )}

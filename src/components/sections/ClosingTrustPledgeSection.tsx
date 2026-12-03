@@ -86,6 +86,17 @@ export function ClosingTrustPledgeSection() {
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </Link>
+          <Link href="/governance-transparency">
+            <Button
+              variant="dark-outline"
+              size="md"
+              className="!border-[#C4924A]/50 !text-[#E5C499] hover:!border-[#C4924A] hover:!bg-[#16221D]/80 px-6 h-12 text-sm font-semibold"
+            >
+              <ShieldCheck className="w-4 h-4 mr-2 text-[#C4924A]" aria-hidden="true" />
+              <span>Governance &amp; Transparency</span>
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
           <Link href="/contact">
             <Button
               variant="dark-outline"

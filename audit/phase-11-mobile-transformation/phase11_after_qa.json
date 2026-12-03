@@ -1,0 +1,128 @@
+{
+  "widths": [
+    {
+      "width": 320,
+      "overflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 344,
+      "overflow": false,
+      "scrollWidth": 344,
+      "innerWidth": 344,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 360,
+      "overflow": false,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 393,
+      "overflow": false,
+      "scrollWidth": 393,
+      "innerWidth": 393,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 412,
+      "overflow": false,
+      "scrollWidth": 412,
+      "innerWidth": 412,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 480,
+      "overflow": false,
+      "scrollWidth": 480,
+      "innerWidth": 480,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1280,
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    },
+    {
+      "width": 1920,
+      "overflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "brokenImgs": 0,
+      "pageErrors": 0
+    }
+  ],
+  "axeMobile": {
+    "violationsCount": 0,
+    "violations": []
+  },
+  "axeDesktop": {
+    "violationsCount": 0,
+    "violations": []
+  },
+  "navInteraction": {
+    "closedOnEscape": true,
+    "floatingContactVisible": true
+  }
+}

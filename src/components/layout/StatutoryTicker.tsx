@@ -19,7 +19,7 @@ export interface TickerAnnouncement {
 export const APPROVED_ANNOUNCEMENTS: TickerAnnouncement[] = [
   {
     id: "ann-edu",
-    text: "Education & Learning — Remedial tuition hubs and study materials for rural Balangir students.",
+    text: "Education & Learning — Remedial tuition hubs and study materials for rural Odisha students.",
     href: "/programmes#education",
   },
   {
@@ -34,7 +34,7 @@ export const APPROVED_ANNOUNCEMENTS: TickerAnnouncement[] = [
   },
   {
     id: "ann-murti",
-    text: "Shri Hanuman Murti — Proposed 80–100-foot cultural landmark (feasibility stage).",
+    text: "Hanuman Murti Project — Odisha’s Tallest Statue of Bajrangbali (Anilasari, Phitila, Balangir, Odisha).",
     href: "/campaigns/hanuman-murti",
     isHighlight: true,
   },
@@ -140,7 +140,6 @@ export function StatutoryTicker() {
 
             <Link
               href="/campaigns/hanuman-murti"
-              aria-label="View Hanuman Murti Campaign"
               className="lg:hidden shrink-0 inline-flex items-center gap-1 px-2 py-1 min-h-[28px] rounded-xs border border-sand/40 text-[10px] font-semibold text-sand hover:bg-forest transition-colors whitespace-nowrap"
             >
               <Sparkles className="w-3 h-3" aria-hidden="true" />
@@ -148,22 +147,14 @@ export function StatutoryTicker() {
             </Link>
           </div>
 
-          {/* Right: Direct Campaign & Donation Shortcuts */}
+          {/* Right: Direct Campaign & Statutory Shortcuts */}
           <div className="hidden lg:flex items-center space-x-3.5 shrink-0 text-[11px] font-sans">
             <Link
               href="/campaigns/hanuman-murti"
               className="text-sand font-bold hover:text-white transition-colors flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-sand"
             >
               <Sparkles className="w-3 h-3 text-sand" aria-hidden="true" />
-              <span>Hanuman Murti (80–100 Ft)</span>
-            </Link>
-            <span className="text-white/30" aria-hidden="true">|</span>
-            <Link
-              href="/donate"
-              className="text-white font-semibold hover:text-sand transition-colors flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-sand"
-            >
-              <Heart className="w-3 h-3 text-sand fill-current" aria-hidden="true" />
-              <span>Donate Now</span>
+              <span>Hanuman Murti Project</span>
             </Link>
             <span className="text-white/30" aria-hidden="true">|</span>
             <Link

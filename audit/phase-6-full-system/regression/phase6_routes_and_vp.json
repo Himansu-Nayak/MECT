@@ -1,0 +1,244 @@
+{
+  "allRoutesOk": false,
+  "routeCount": 29,
+  "routeResults": [
+    {
+      "route": "/",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/programmes",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/campaigns",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/campaigns/hanuman-murti",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/donate",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/governance",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/governance-transparency",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/statutory-disclosures",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/impact",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/memories-gallery",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/reports",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/stories",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/faq",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/volunteer",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/csr-partnerships",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/scholarships",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/scholarships/apply",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/scholarships/track",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/privacy",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/terms",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/accessibility",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/login",
+      "status": 404,
+      "overflow": 0,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "route": "/register",
+      "status": 404,
+      "overflow": 0,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "route": "/portal/login",
+      "status": 404,
+      "overflow": 0,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "route": "/admin/login",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "route": "/portal/dashboard",
+      "status": 404,
+      "overflow": 0,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "route": "/admin",
+      "status": 200,
+      "overflow": 0,
+      "consoleErrors": []
+    }
+  ],
+  "vpResults": [
+    {
+      "name": "desktop_1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0
+    },
+    {
+      "name": "desktop_1440x900",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "desktop_1366x768",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "tablet_1024x768",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "tablet_768x1024",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0
+    },
+    {
+      "name": "mobile_430x932",
+      "width": 430,
+      "height": 932,
+      "overflow": 0
+    },
+    {
+      "name": "mobile_390x844",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "mobile_375x812",
+      "width": 375,
+      "height": 812,
+      "overflow": 0
+    },
+    {
+      "name": "mobile_360x800",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    }
+  ]
+}
