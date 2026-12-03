@@ -42,6 +42,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "spring.datasource.password=",
                 "app.otp.deterministic-test-enabled=true",
                 "app.otp.deterministic-test-code=123456",
+                "app.otp.pepper=test-staging-otp-pepper-only-for-tests",
+                "app.jwt.secret=test-staging-jwt-secret-key-at-least-256-bits-long-only-for-tests",
                 "app.sms.provider=MOCK",
                 "DB_NAME=mect_staging_db"
 })
@@ -374,9 +376,10 @@ public class StagingOtpHardeningAndSafetyTests {
                 donation.setCurrency("INR");
                 donation.setPaymentMethod("UPI");
                 donation.setDonorEmail("synthetic.donor@mect.org.in");
+                donation.setCreatedAt(java.time.Instant.now());
                 donation.setConfirmedAt(java.time.Instant.now());
 
-                org.mahavirtrust.backend.entity.DonationProgramme prog = new org.mahavirtrust.backend.entity.DonationProgramme();
+                org.mahavirtrust.backend.entity.Programme prog = new org.mahavirtrust.backend.entity.Programme();
                 prog.setName("Tribal Youth Education");
                 donation.setProgramme(prog);
 
@@ -398,26 +401,25 @@ public class StagingOtpHardeningAndSafetyTests {
                 assertThat(pdfBytes.length).isGreaterThan(1000);
         }
 
-    @Test
-    @DisplayName("STAGING-SAFEGUARD-18: ResendEmailService with MOCK apiKey performs safe local dispatch without external API calls")
-    void test18_resendEmailService_mockApiKey_performsSafeLocalDispatch() {
-        org.mahavirtrust.backend.service.notification.ResendEmailService mockService =
-                new org.mahavirtrust.backend.service.notification.ResendEmailService("MOCK", "https://api.resend.com", "", objectMapper);
+        @Test
+        @DisplayName("STAGING-SAFEGUARD-18: ResendEmailService with MOCK apiKey performs safe local dispatch without external API calls")
+        void test18_resendEmailService_mockApiKey_performsSafeLocalDispatch() {
+                org.mahavirtrust.backend.service.notification.ResendEmailService mockService = new org.mahavirtrust.backend.service.notification.ResendEmailService(
+                                "MOCK", "https://api.resend.com", "", objectMapper);
 
-        assertThat(mockService.isConfigured()).isTrue();
-        assertThat(mockService.getProviderName()).isEqualTo("RESEND");
+                assertThat(mockService.isConfigured()).isTrue();
+                assertThat(mockService.getProviderName()).isEqualTo("RESEND");
 
-        org.mahavirtrust.backend.service.notification.ProviderDispatchResult result = mockService.sendEmail(
-                "notifications@mect.org.in",
-                "synthetic.donor@mect.org.in",
-                "Test Staging Notification",
-                "<p>Test Safe Body</p>",
-                null,
-                null,
-                java.util.Map.of()
-        );
+                org.mahavirtrust.backend.service.notification.ProviderDispatchResult result = mockService.sendEmail(
+                                "notifications@mect.org.in",
+                                "synthetic.donor@mect.org.in",
+                                "Test Staging Notification",
+                                "<p>Test Safe Body</p>",
+                                null,
+                                null,
+                                java.util.Map.of());
 
-        assertThat(result.status()).isEqualTo("SENT");
-        assertThat(result.providerMessageId()).startsWith("mock_email_dispatch_");
-    }
+                assertThat(result.status()).isEqualTo("SENT");
+                assertThat(result.providerMessageId()).startsWith("mock_email_dispatch_");
+        }
 }

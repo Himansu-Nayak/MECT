@@ -340,8 +340,7 @@ public class CashfreePaymentGatewayService implements PaymentGatewayProvider {
     }
 
     public boolean verifyWebhookSignature(String timestampHeader, String payload, String signatureHeader) {
-        String effectiveSecret = hasText(webhookSecret) ? webhookSecret : secretKey;
-        if (!hasText(effectiveSecret) || !hasText(timestampHeader) || payload == null || !hasText(signatureHeader)) {
+        if (!hasText(webhookSecret) || !hasText(timestampHeader) || payload == null || !hasText(signatureHeader)) {
             return false;
         }
         if (!isTimestampWithinTolerance(timestampHeader.trim())) {
@@ -349,7 +348,7 @@ public class CashfreePaymentGatewayService implements PaymentGatewayProvider {
             return false;
         }
         String signedPayload = timestampHeader.trim() + payload;
-        String expected = HmacCryptoUtil.hmacSha256Base64(effectiveSecret.getBytes(StandardCharsets.UTF_8), signedPayload);
+        String expected = HmacCryptoUtil.hmacSha256Base64(webhookSecret.getBytes(StandardCharsets.UTF_8), signedPayload);
         return MessageDigest.isEqual(
                 expected.getBytes(StandardCharsets.UTF_8),
                 signatureHeader.trim().getBytes(StandardCharsets.UTF_8)

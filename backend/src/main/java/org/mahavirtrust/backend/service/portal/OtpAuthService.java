@@ -94,7 +94,7 @@ public class OtpAuthService {
             @Value("${app.otp.expiry-seconds:600}") int expirySeconds,
             @Value("${app.otp.resend-cooldown-seconds:60}") int resendCooldownSeconds,
             @Value("${app.otp.max-attempts:5}") int maxAttempts,
-            @Value("${app.otp.pepper:mect-otp-default-dev-pepper}") String otpPepper,
+            @Value("${app.otp.pepper:}") String otpPepper,
             @Value("${app.resend.from-notifications:MECT Notifications <notifications@mect.org.in>}") String fromNotifications,
             @Value("${app.scheduling.enabled:true}") boolean schedulingEnabled,
             @Value("${app.otp.deterministic-test-enabled:false}") boolean deterministicTestEnabled,
@@ -118,6 +118,9 @@ public class OtpAuthService {
         this.expirySeconds = expirySeconds;
         this.resendCooldownSeconds = resendCooldownSeconds;
         this.maxAttempts = maxAttempts;
+        if (otpPepper == null || otpPepper.isBlank() || otpPepper.contains("mect-otp-default-dev-pepper")) {
+            throw new IllegalStateException("app.otp.pepper (OTP_HASH_PEPPER) must be explicitly configured.");
+        }
         this.otpPepper = otpPepper;
         this.fromNotifications = fromNotifications;
         this.schedulingEnabled = schedulingEnabled;

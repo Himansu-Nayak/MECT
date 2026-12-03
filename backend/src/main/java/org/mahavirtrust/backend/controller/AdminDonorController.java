@@ -78,6 +78,7 @@ public class AdminDonorController {
     }
 
     @GetMapping("/donors")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'FINANCE_OFFICER', 'DONATION_VERIFICATION_OFFICER')")
     @Transactional(readOnly = true)
     public ResponseEntity<Map<String, Object>> listDonorsAndUsers(
             @RequestParam(defaultValue = "") String search,
@@ -133,6 +134,7 @@ public class AdminDonorController {
     }
 
     @GetMapping("/donations")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'FINANCE_OFFICER', 'DONATION_VERIFICATION_OFFICER')")
     @Transactional(readOnly = true)
     public ResponseEntity<Map<String, Object>> listDonations(
             @RequestParam(defaultValue = "ALL") String status,
@@ -304,6 +306,7 @@ public class AdminDonorController {
     }
 
     @GetMapping("/outbox")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'FINANCE_OFFICER', 'DONATION_VERIFICATION_OFFICER')")
     public ResponseEntity<Page<NotificationOutbox>> listOutbox(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
