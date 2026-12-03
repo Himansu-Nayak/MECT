@@ -19,14 +19,21 @@ function RegisterContent() {
   const emailParam = searchParams.get("email");
   const channelParam = searchParams.get("channel");
 
-  const initialChannel: "PHONE" | "EMAIL" = channelParam?.toUpperCase() === "EMAIL" ? "EMAIL" : "PHONE";
+  const initialChannel: "PHONE" | "EMAIL" =
+    channelParam?.toUpperCase() === "EMAIL" || (!channelParam && !!emailParam && !phoneParam)
+      ? "EMAIL"
+      : "PHONE";
 
   const { isAuthenticated, isLoading } = usePortalAuth();
 
   // Redirect if already logged in
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      const safeNext = nextParam && nextParam.startsWith("/") ? nextParam : "/portal/dashboard";
+      const trimmed = nextParam?.trim() || "";
+      const safeNext =
+        trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")
+          ? trimmed
+          : "/portal/dashboard";
       router.replace(safeNext);
     }
   }, [isLoading, isAuthenticated, nextParam, router]);

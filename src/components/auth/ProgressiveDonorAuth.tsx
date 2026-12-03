@@ -137,46 +137,79 @@ export function ProgressiveDonorAuth({
     if (onSuccess) {
       onSuccess(auth);
     } else if (redirectOnSuccess) {
-      const safeNext = nextUrl && nextUrl.startsWith("/") ? nextUrl : "/portal/dashboard";
+      const trimmed = nextUrl?.trim() || "";
+      const safeNext =
+        trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")
+          ? trimmed
+          : "/portal/dashboard";
       router.replace(safeNext);
     }
   };
 
-  // Google Sign-In Handler
+  // Google Sign-In Handler (Google Identity Services — never prompts for raw tokens)
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setStatusMsg(null);
-    setGoogleLoading(true);
 
-    try {
-      // Check if Google GSI is available in window
-      if (typeof window !== "undefined" && (window as unknown as { google?: { accounts?: { id?: { prompt?: () => void } } } }).google?.accounts?.id) {
-        // GSI is loaded
-        setStatusMsg("Opening Google Sign-In...");
-      }
-
-      // Prompt or simulated fallback for environments without interactive popup
-      const promptToken = prompt(
-        "Enter Google ID Token (or leave blank to proceed with standard Google test authentication):"
+    const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
+    if (!googleClientId) {
+      setErrorMsg(
+        "Google Sign-In is currently unavailable. Please continue with Mobile OTP or Email OTP below."
       );
+      return;
+    }
 
-      const targetToken =
-        promptToken && promptToken.trim().length > 10
-          ? promptToken.trim()
-          : "dummy-google-token-not-verified";
+    type GoogleGsi = {
+      accounts?: {
+        id?: {
+          initialize: (cfg: {
+            client_id: string;
+            callback: (res: { credential?: string }) => void;
+          }) => void;
+          prompt: () => void;
+        };
+      };
+    };
 
-      const auth = await loginWithGoogle({
-        idToken: targetToken,
-        clientIntent: initialIntent,
-        proposedName: fullName.trim() || undefined,
-        proposedCity: city.trim() || undefined,
+    const gsi = (window as unknown as { google?: GoogleGsi }).google?.accounts?.id;
+    if (!gsi) {
+      setErrorMsg(
+        "Google Sign-In script is not loaded yet. Please use Mobile OTP or Email OTP below."
+      );
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      setStatusMsg("Opening Google Sign-In...");
+      gsi.initialize({
+        client_id: googleClientId,
+        callback: async (response: { credential?: string }) => {
+          if (!response?.credential) {
+            setErrorMsg("Google Sign-In did not return a credential. Please use Mobile or Email OTP.");
+            setGoogleLoading(false);
+            return;
+          }
+          try {
+            const auth = await loginWithGoogle({
+              idToken: response.credential,
+              clientIntent: initialIntent,
+              proposedName: fullName.trim() || undefined,
+              proposedCity: city.trim() || undefined,
+            });
+            await handleAuthSuccess(auth);
+          } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : "Google Sign-In failed.";
+            setErrorMsg(msg + " Please use Mobile OTP or Email OTP verification below.");
+          } finally {
+            setGoogleLoading(false);
+          }
+        },
       });
-
-      await handleAuthSuccess(auth);
+      gsi.prompt();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Google Sign-In failed.";
       setErrorMsg(msg + " Please use Mobile OTP or Email OTP verification below.");
-    } finally {
       setGoogleLoading(false);
     }
   };
@@ -322,6 +355,7 @@ export function ProgressiveDonorAuth({
         purpose: "LOGIN",
         fullName: fullName.trim() || undefined,
         city: city.trim() || undefined,
+        whatsappConsent: channel === "PHONE" ? whatsappConsent : undefined,
       });
 
       setStatusMsg("Verification successful! Loading donor portal...");

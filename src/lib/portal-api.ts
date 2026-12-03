@@ -298,6 +298,7 @@ export async function verifyPortalOtp(payload: {
   purpose: "LOGIN" | "CONTACT_CHANGE";
   fullName?: string;
   city?: string;
+  whatsappConsent?: boolean;
 }): Promise<PortalAuthResponse> {
   const res = await fetch(`${API_BASE_URL}/portal/auth/verify-otp`, {
     method: "POST",

@@ -87,6 +87,7 @@ export default function CampaignsDirectoryPage() {
 
           {/* Campaign 2: Free Education for 200 Students */}
           <StaggerItem>
+            <div id="free-education-200" className="scroll-mt-24 h-full">
             <Card padding="lg" className="h-full bg-white border-border-soft hover:border-terracotta/40 hover:shadow-md transition-all duration-300 space-y-5 flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -139,6 +140,7 @@ export default function CampaignsDirectoryPage() {
                 </Link>
               </div>
             </Card>
+            </div>
           </StaggerItem>
         </StaggerGroup>
       </Container>

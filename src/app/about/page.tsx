@@ -126,7 +126,8 @@ export default function AboutPage() {
 
         {/* SECTION 2: Foundational Philosophy & Structural Problem */}
         <section
-          className="py-20 md:py-28 bg-cream"
+          id="heritage"
+          className="py-20 md:py-28 bg-cream scroll-mt-20"
           aria-label="Foundational Narrative & Structural Problem"
         >
           <Container size="default">
@@ -168,7 +169,7 @@ export default function AboutPage() {
 
               {/* Vision & Mission Cards Right (Section 3 Integration) */}
               <Reveal direction="right" delay={0.08} className="lg:col-span-5 bg-sand-light p-8 sm:p-10 rounded-xs border border-border-warm shadow-sm space-y-6">
-                <div className="space-y-1">
+                <div id="mission" className="space-y-1 scroll-mt-20">
                   <span className="text-[10px] uppercase font-bold tracking-widest text-forest block">
                     {visionMission.badge}
                   </span>
