@@ -21,10 +21,15 @@ public record OtpVerifyPayload(
         String purpose,
 
         String fullName,
-        String city
+        String city,
+        Boolean whatsappConsent
 ) {
     public OtpVerifyPayload(String channel, String target, String otpCode, String purpose) {
-        this(channel, target, otpCode, purpose, null, null);
+        this(channel, target, otpCode, purpose, null, null, null);
+    }
+
+    public OtpVerifyPayload(String channel, String target, String otpCode, String purpose, String fullName, String city) {
+        this(channel, target, otpCode, purpose, fullName, city, null);
     }
 }
 

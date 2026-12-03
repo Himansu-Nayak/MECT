@@ -197,7 +197,7 @@ public class GlobalExceptionHandler {
         ApiErrorResponse response = new ApiErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
-                "Invalid or malformed JSON request payload: " + (ex.getRootCause() != null ? ex.getRootCause().getMessage() : ex.getMessage()),
+                "Invalid or malformed JSON request payload.",
                 request.getRequestURI(),
                 Instant.now(),
                 List.of()

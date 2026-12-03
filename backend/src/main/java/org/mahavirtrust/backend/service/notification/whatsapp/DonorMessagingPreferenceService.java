@@ -87,4 +87,19 @@ public class DonorMessagingPreferenceService {
 
         return preferenceRepository.save(pref);
     }
+
+    /**
+     * Updates WhatsApp consent independently while preserving the donor's existing SMS consent preference.
+     */
+    @Transactional
+    public DonorMessagingPreference saveOrUpdateWhatsAppConsent(
+            String rawPhone,
+            boolean whatsappConsent,
+            String clientIp,
+            String source) {
+        boolean existingSmsConsent = getPreference(rawPhone)
+                .map(DonorMessagingPreference::isSmsConsent)
+                .orElse(false);
+        return saveOrUpdateConsent(rawPhone, null, null, whatsappConsent, existingSmsConsent, clientIp, source);
+    }
 }

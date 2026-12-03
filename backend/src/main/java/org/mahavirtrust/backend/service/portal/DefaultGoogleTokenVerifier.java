@@ -130,18 +130,19 @@ public class DefaultGoogleTokenVerifier implements GoogleTokenVerifier {
             throw new BadCredentialsException("Invalid Google ID token issuer: " + iss);
         }
 
-        // 5. Validate Audience
-        if (!configuredClientId.isBlank()) {
-            Set<String> audiences = claims.getAudience();
-            boolean audMatch = audiences != null && audiences.contains(configuredClientId);
-            if (!audMatch) {
-                // Also check single string representation
-                Object rawAud = claims.get("aud");
-                audMatch = configuredClientId.equals(rawAud);
-            }
-            if (!audMatch) {
-                throw new BadCredentialsException("Audience mismatch for Google ID token.");
-            }
+        // 5. Validate Audience (fail-closed if GOOGLE_CLIENT_ID is not configured)
+        if (configuredClientId.isBlank()) {
+            throw new BadCredentialsException("Google Sign-In is not configured on this server.");
+        }
+        Set<String> audiences = claims.getAudience();
+        boolean audMatch = audiences != null && audiences.contains(configuredClientId);
+        if (!audMatch) {
+            // Also check single string representation
+            Object rawAud = claims.get("aud");
+            audMatch = configuredClientId.equals(rawAud);
+        }
+        if (!audMatch) {
+            throw new BadCredentialsException("Audience mismatch for Google ID token.");
         }
 
         // 6. Validate Subject

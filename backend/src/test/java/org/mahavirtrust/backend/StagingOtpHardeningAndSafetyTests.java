@@ -376,10 +376,9 @@ public class StagingOtpHardeningAndSafetyTests {
                 donation.setCurrency("INR");
                 donation.setPaymentMethod("UPI");
                 donation.setDonorEmail("synthetic.donor@mect.org.in");
-                donation.setCreatedAt(java.time.Instant.now());
                 donation.setConfirmedAt(java.time.Instant.now());
 
-                org.mahavirtrust.backend.entity.Programme prog = new org.mahavirtrust.backend.entity.Programme();
+                org.mahavirtrust.backend.entity.DonationProgramme prog = new org.mahavirtrust.backend.entity.DonationProgramme();
                 prog.setName("Tribal Youth Education");
                 donation.setProgramme(prog);
 

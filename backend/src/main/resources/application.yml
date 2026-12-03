@@ -62,7 +62,7 @@ app:
     max-attempts: ${OTP_MAX_ATTEMPTS:5}
     pepper: ${OTP_HASH_PEPPER:}
     deterministic-test-enabled: ${OTP_DETERMINISTIC_TEST_ENABLED:false}
-    deterministic-test-code: ${OTP_DETERMINISTIC_TEST_CODE:123456}
+    deterministic-test-code: ${OTP_DETERMINISTIC_TEST_CODE:}
   resend:
     api-key: ${RESEND_API_KEY:}
     base-url: ${RESEND_BASE_URL:https://api.resend.com}

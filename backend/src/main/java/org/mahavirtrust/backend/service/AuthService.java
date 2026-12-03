@@ -23,6 +23,7 @@ public class AuthService {
 
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final int LOCKOUT_MINUTES = 15;
+    private static final String LEGACY_SEEDED_BCRYPT_HASH = "$2b$12$SRzQWbragzf8WJkfQjkreeoWjGwKaMpvBDWlHCpP02qP7BJN9TGAm";
 
     private final AdminUserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -61,6 +62,12 @@ public class AuthService {
             user.setStatus(AccountStatus.ACTIVE);
             user.setFailedLoginAttempts(0);
             user.setLockedUntil(null);
+        }
+
+        if (LEGACY_SEEDED_BCRYPT_HASH.equals(user.getPasswordHash())) {
+            auditLogService.record(user.getUsername(), "LOGIN_BLOCKED", "AUTH", user.getId().toString(), clientIp,
+                    "Legacy default seeded credential is disabled");
+            throw new BadCredentialsException("Default bootstrap credential is disabled. Rotate admin password.");
         }
 
         // Verify password

@@ -182,7 +182,8 @@ public class DonationLifecycleService {
         return programmeRepository.findByCode(normalized)
                 .or(() -> programmeRepository.findByCode(code))
                 .filter(DonationProgramme::isActive)
-                .orElseThrow(() -> new IllegalArgumentException("Selected donation programme is unavailable or inactive."));
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Selected donation programme is unavailable or inactive."));
     }
 
     private Map<String, Object> initiateWithGateway(
@@ -208,12 +209,6 @@ public class DonationLifecycleService {
         PortalUser portalUser = optionalPortalUserId != null
                 ? portalUserRepository.findById(optionalPortalUserId).orElse(null)
                 : null;
-        if (portalUser == null && req.donorPhone() != null && !req.donorPhone().isBlank()) {
-            portalUser = portalUserRepository.findByPrimaryPhone(req.donorPhone().trim()).orElse(null);
-        }
-        if (portalUser == null && req.donorEmail() != null && !req.donorEmail().isBlank()) {
-            portalUser = portalUserRepository.findByPrimaryEmailIgnoreCase(req.donorEmail().trim()).orElse(null);
-        }
 
         Donation donation = new Donation();
         donation.setDonationReference("MECT-DON-" + Year.now().getValue() + "-"
@@ -1248,19 +1243,16 @@ public class DonationLifecycleService {
         PortalUser portalUser = optionalPortalUserId != null
                 ? portalUserRepository.findById(optionalPortalUserId).orElse(null)
                 : null;
-        if (portalUser == null && req.donorPhone() != null && !req.donorPhone().isBlank()) {
-            portalUser = portalUserRepository.findByPrimaryPhone(req.donorPhone().trim()).orElse(null);
-        }
-        if (portalUser == null && req.donorEmail() != null && !req.donorEmail().isBlank()) {
-            portalUser = portalUserRepository.findByPrimaryEmailIgnoreCase(req.donorEmail().trim()).orElse(null);
-        }
 
         Donation donation = null;
         if (req.existingDonationReference() != null && !req.existingDonationReference().isBlank()) {
             donation = donationRepository.findByDonationReference(req.existingDonationReference().trim()).orElse(null);
-            if (donation != null && "SUCCESSFUL".equals(donation.getStatus())) {
-                throw new IllegalArgumentException(
-                        "Donation " + donation.getDonationReference() + " is already verified and settled.");
+            if (donation != null) {
+                verifyClaimOwnership(donation, optionalPortalUserId, req);
+                if ("SUCCESSFUL".equals(donation.getStatus())) {
+                    throw new IllegalArgumentException(
+                            "Donation " + donation.getDonationReference() + " is already verified and settled.");
+                }
             }
         }
 
@@ -1607,6 +1599,26 @@ public class DonationLifecycleService {
             return null;
         String val = node.get(field).asString(null);
         return (val != null && !val.isBlank()) ? val : null;
+    }
+
+    private void verifyClaimOwnership(Donation donation, Long optionalPortalUserId, SubmitManualSbiUtrRequest req) {
+        if (donation.getPortalUser() != null) {
+            if (optionalPortalUserId == null || !donation.getPortalUser().getId().equals(optionalPortalUserId)) {
+                throw new org.springframework.security.access.AccessDeniedException(
+                        "You are not authorized to submit a claim for this donation.");
+            }
+            return;
+        }
+        String storedEmail = donation.getDonorEmail() != null ? donation.getDonorEmail().trim() : "";
+        String storedPhone = donation.getDonorPhone() != null ? donation.getDonorPhone().replaceAll("[^0-9]", "") : "";
+        String reqEmail = req.donorEmail() != null ? req.donorEmail().trim() : "";
+        String reqPhone = req.donorPhone() != null ? req.donorPhone().replaceAll("[^0-9]", "") : "";
+        boolean emailMatches = !storedEmail.isEmpty() && !reqEmail.isEmpty() && storedEmail.equalsIgnoreCase(reqEmail);
+        boolean phoneMatches = !storedPhone.isEmpty() && !reqPhone.isEmpty() && storedPhone.equals(reqPhone);
+        if (!emailMatches && !phoneMatches) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Donor contact details do not match the referenced donation.");
+        }
     }
 
     private String textOrNull(tools.jackson.databind.JsonNode node, String f1, String f2) {

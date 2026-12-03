@@ -63,6 +63,9 @@ public class OtpAuthService {
     private final String datasourceUrl;
     private final String dbName;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.mahavirtrust.backend.service.notification.whatsapp.DonorMessagingPreferenceService messagingPreferenceService;
+
     private static final Set<String> ALLOWLISTED_SYNTHETIC_TARGETS = Set.of(
             "+919438200001",
             "+919438200002",
@@ -98,7 +101,7 @@ public class OtpAuthService {
             @Value("${app.resend.from-notifications:MECT Notifications <notifications@mect.org.in>}") String fromNotifications,
             @Value("${app.scheduling.enabled:true}") boolean schedulingEnabled,
             @Value("${app.otp.deterministic-test-enabled:false}") boolean deterministicTestEnabled,
-            @Value("${app.otp.deterministic-test-code:123456}") String deterministicTestCode,
+            @Value("${app.otp.deterministic-test-code:}") String deterministicTestCode,
             @Value("${spring.datasource.url:}") String datasourceUrl,
             @Value("${DB_NAME:${app.datasource.name:}}") String dbName) {
         this.otpRepository = otpRepository;
@@ -125,13 +128,13 @@ public class OtpAuthService {
         this.fromNotifications = fromNotifications;
         this.schedulingEnabled = schedulingEnabled;
         this.deterministicTestEnabled = deterministicTestEnabled;
-        this.deterministicTestCode = deterministicTestCode != null && !deterministicTestCode.isBlank() ? deterministicTestCode.trim() : "123456";
+        this.deterministicTestCode = deterministicTestCode != null ? deterministicTestCode.trim() : "";
         this.datasourceUrl = datasourceUrl != null ? datasourceUrl.trim() : "";
         this.dbName = dbName != null ? dbName.trim() : "";
     }
 
     public boolean isDeterministicTestAllowed(String normalizedTarget) {
-        if (!deterministicTestEnabled) {
+        if (!deterministicTestEnabled || deterministicTestCode.isBlank() || deterministicTestCode.length() < 6) {
             return false;
         }
         if (environment == null) {
@@ -380,6 +383,15 @@ public class OtpAuthService {
             }
         }
 
+        if ("PHONE".equals(channel) && Boolean.TRUE.equals(request.whatsappConsent()) && messagingPreferenceService != null) {
+            messagingPreferenceService.saveOrUpdateWhatsAppConsent(
+                    normalizedTarget,
+                    true,
+                    clientIp,
+                    "PORTAL_OTP_AUTH"
+            );
+        }
+
         List<String> roles = roleRepository.findByPortalUserId(user.getId()).stream()
                 .map(r -> r.getRoleName().name())
                 .toList();
@@ -522,6 +534,15 @@ public class OtpAuthService {
 
         tokenEntity.setRevoked(true);
         refreshTokenRepository.save(tokenEntity);
+
+        if ("PHONE".equals(channel) && Boolean.TRUE.equals(request.whatsappConsent()) && messagingPreferenceService != null) {
+            messagingPreferenceService.saveOrUpdateWhatsAppConsent(
+                    normalizedTarget,
+                    true,
+                    clientIp,
+                    "PORTAL_OTP_AUTH"
+            );
+        }
 
         List<String> roles = roleRepository.findByPortalUserId(user.getId()).stream()
                 .map(r -> r.getRoleName().name())

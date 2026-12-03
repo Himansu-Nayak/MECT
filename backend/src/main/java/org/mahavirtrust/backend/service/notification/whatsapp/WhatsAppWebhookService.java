@@ -161,13 +161,10 @@ public class WhatsAppWebhookService {
                                             "INBOUND_WEBHOOK_STOP"
                                     );
                                 } else if (OPT_IN_KEYWORDS.contains(cleanUpper)) {
-                                    log.info("Opt-in / resume request received via WhatsApp from {}. Restoring consent.",
+                                    log.info("Opt-in / resume request received via WhatsApp from {}. Restoring WhatsApp consent.",
                                             fromPhone.replaceAll("\\d(?=\\d{4})", "*"));
-                                    consentService.saveOrUpdateConsent(
+                                    consentService.saveOrUpdateWhatsAppConsent(
                                             fromPhone,
-                                            null,
-                                            null,
-                                            true,
                                             true,
                                             "WHATSAPP_INBOUND_START",
                                             "INBOUND_WEBHOOK_START"
