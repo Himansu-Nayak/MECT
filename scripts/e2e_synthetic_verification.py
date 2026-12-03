@@ -82,9 +82,13 @@ def run_e2e():
 
     # 4. Admin Login
     print(f"\n[3] Authenticating as Super Administrator...")
+    admin_username = os.environ.get("MECT_E2E_ADMIN_USERNAME", "superadmin@mect.org.in")
+    admin_password = os.environ.get("MECT_E2E_ADMIN_PASSWORD")
+    if not admin_password:
+        raise RuntimeError("MECT_E2E_ADMIN_PASSWORD environment variable is required for E2E verification.")
     status, admin_auth_res = post(f"{API_URL}/auth/login", {
-        "username": "superadmin@mect.org.in",
-        "password": "DefaultStagingPassword123!"
+        "username": admin_username,
+        "password": admin_password
     })
     admin_token = admin_auth_res["accessToken"]
     admin_auth = f"Bearer {admin_token}"

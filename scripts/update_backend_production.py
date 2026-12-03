@@ -1,13 +1,21 @@
+import os
+import sys
 import paramiko
 
+
 def update_backend():
+    host = os.environ.get("MECT_VPS_HOST", "200.97.161.128")
     print("==================================================================", flush=True)
-    print("UPDATING MECT BACKEND ON PRODUCTION VPS (200.97.161.128)", flush=True)
+    print(f"UPDATING MECT BACKEND ON PRODUCTION VPS ({host})", flush=True)
     print("==================================================================", flush=True)
 
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect("200.97.161.128", username="root", timeout=30)
+    client.load_system_host_keys()
+    known_hosts = os.environ.get("MECT_SSH_KNOWN_HOSTS")
+    if known_hosts:
+        client.load_host_keys(known_hosts)
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
+    client.connect(host, username="root", timeout=30)
 
     commands = [
         ("cd /opt/mect-staging && git fetch origin feat/complete-website-redefinition-and-deduplication && git reset --hard origin/feat/complete-website-redefinition-and-deduplication && git log -1 --oneline",
@@ -33,9 +41,10 @@ def update_backend():
         if err: print("[STDERR] " + err.strip()[:300], flush=True)
         code = stdout.channel.recv_exit_status()
         print(f"EXIT CODE: {code}", flush=True)
-        if code != 0 and ("mvn" in cmd or "docker build" in cmd):
-            print("ERROR in build. Halting.", flush=True)
-            break
+        if code != 0:
+            print(f"ERROR: Step '{desc}' failed with exit code {code}. Halting.", flush=True)
+            client.close()
+            sys.exit(code)
 
     client.close()
     print("\nBackend update completed.", flush=True)

@@ -1,11 +1,18 @@
+import os
 import paramiko
 import sys
 
+
 def deploy_staging():
-    print("Connecting to VPS 200.97.161.128...")
+    host = os.environ.get("MECT_VPS_HOST", "200.97.161.128")
+    print(f"Connecting to VPS {host} with strict host-key verification...")
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect("200.97.161.128", username="root")
+    client.load_system_host_keys()
+    known_hosts = os.environ.get("MECT_SSH_KNOWN_HOSTS")
+    if known_hosts:
+        client.load_host_keys(known_hosts)
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
+    client.connect(host, username="root", timeout=30)
 
     commands = [
         # 1. Inspect current staging git status
@@ -48,9 +55,10 @@ def deploy_staging():
             print(f"[STDERR]\n{err.strip()}", flush=True)
         exit_status = stdout.channel.recv_exit_status()
         print(f"EXIT CODE: {exit_status}", flush=True)
-        if exit_status != 0 and "nginx -t" in cmd:
-            print("CRITICAL ERROR: Nginx test failed! Aborting.")
-            break
+        if exit_status != 0:
+            print(f"CRITICAL ERROR: Step '{desc}' failed with exit code {exit_status}. Aborting.", flush=True)
+            client.close()
+            sys.exit(exit_status)
 
     client.close()
 

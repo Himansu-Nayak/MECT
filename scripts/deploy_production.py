@@ -1,15 +1,23 @@
+import os
+import sys
 import paramiko
 import time
 
+
 def deploy_production():
+    host = os.environ.get("MECT_VPS_HOST", "200.97.161.128")
     print("==================================================================", flush=True)
     print("MECT PHASE 3.2 — PRODUCTION DEPLOYMENT TO HTTPS://MECT.ORG.IN", flush=True)
-    print("Target VPS: 200.97.161.128", flush=True)
+    print(f"Target VPS: {host}", flush=True)
     print("==================================================================", flush=True)
 
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect("200.97.161.128", username="root")
+    client.load_system_host_keys()
+    known_hosts = os.environ.get("MECT_SSH_KNOWN_HOSTS")
+    if known_hosts:
+        client.load_host_keys(known_hosts)
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
+    client.connect(host, username="root", timeout=30)
 
     ts = int(time.time())
     backup_file = f"/opt/mect/backups/mect_prod_backup_pre_phase32_{ts}.sql"
@@ -68,9 +76,10 @@ def deploy_production():
         if err: print(f"[STDERR]\n{err.strip()}", flush=True)
         code = stdout.channel.recv_exit_status()
         print(f"EXIT CODE: {code}", flush=True)
-        if code != 0 and "nginx -t" in cmd:
-            print("CRITICAL: Nginx test failed! Aborting.", flush=True)
-            break
+        if code != 0:
+            print(f"CRITICAL: Step '{desc}' failed with exit code {code}! Aborting.", flush=True)
+            client.close()
+            sys.exit(code)
 
     client.close()
     print("\nProduction deployment script execution completed.", flush=True)
