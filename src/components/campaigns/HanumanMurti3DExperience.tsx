@@ -33,6 +33,10 @@ export function HanumanMurti3DExperience({
   const shouldReduceMotion = useReducedMotion();
 
   const [isRotating, setIsRotating] = useState(!shouldReduceMotion);
+  const [is3DActivated, setIs3DActivated] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth >= 768;
+  });
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0.12);
   const [isDragging, setIsDragging] = useState(false);
@@ -53,7 +57,7 @@ export function HanumanMurti3DExperience({
 
   // Monitor visibility to pause RAF when offscreen (battery preservation)
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !is3DActivated) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsInView(entry.isIntersecting);
@@ -62,7 +66,7 @@ export function HanumanMurti3DExperience({
     );
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [is3DActivated]);
 
   // Reset orientation
   const handleReset = useCallback(() => {
@@ -99,7 +103,7 @@ export function HanumanMurti3DExperience({
 
   // 3D Canvas Rendering Loop
   useEffect(() => {
-    if (!webglSupported || shouldReduceMotion) return;
+    if (!is3DActivated || !webglSupported || shouldReduceMotion) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d", { alpha: true });
@@ -422,7 +426,7 @@ export function HanumanMurti3DExperience({
       isRunning = false;
       cancelAnimationFrame(animFrameId.current);
     };
-  }, [isRotating, isDragging, yaw, pitch, webglSupported, shouldReduceMotion, isInView]);
+  }, [is3DActivated, isRotating, isDragging, yaw, pitch, webglSupported, shouldReduceMotion, isInView]);
 
   return (
     <div
@@ -449,13 +453,13 @@ export function HanumanMurti3DExperience({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        {webglSupported && !shouldReduceMotion ? (
+        {is3DActivated && webglSupported && !shouldReduceMotion ? (
           <canvas
             ref={canvasRef}
             className="w-full h-full drop-shadow-[0_12px_30px_rgba(217,119,6,0.3)]"
           />
         ) : (
-          /* Static SVG Fallback for Reduced-Motion & Non-Canvas Environments */
+          /* Static SVG Preview / Progressive Enhancement Fallback */
           <div className="w-full h-full flex flex-col items-center justify-center p-4">
             <svg
               viewBox="0 0 320 400"
@@ -494,7 +498,19 @@ export function HanumanMurti3DExperience({
       </div>
 
       {/* Interactive Controls Strip */}
-      {showControls && webglSupported && !shouldReduceMotion && (
+      {!is3DActivated && webglSupported && !shouldReduceMotion && (
+        <div className="relative z-20 mt-3 pt-3 border-t border-sand/20 w-full max-w-sm flex justify-center">
+          <button
+            type="button"
+            onClick={() => setIs3DActivated(true)}
+            className="min-h-[44px] px-4 py-2 rounded-xs text-xs font-semibold bg-terracotta hover:bg-terracotta-dark text-white border border-sand/40 transition-colors inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-sand"
+          >
+            <Eye className="w-4 h-4" aria-hidden="true" />
+            <span>Load Interactive 3D View</span>
+          </button>
+        </div>
+      )}
+      {is3DActivated && showControls && webglSupported && !shouldReduceMotion && (
         <div className="relative z-20 mt-3 pt-3 border-t border-sand/20 w-full max-w-sm flex items-center justify-between gap-2 text-xs font-mono">
           <div className="flex items-center gap-1.5 text-[11px] text-cream/70">
             <Compass className="w-3.5 h-3.5 text-sand" aria-hidden="true" />
