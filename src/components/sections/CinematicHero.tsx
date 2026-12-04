@@ -347,11 +347,11 @@ export function CinematicHero() {
         <div className="mt-12 sm:mt-16 flex flex-col items-center justify-center gap-1 text-center text-cream/60">
           <Link
             href="#why-mect-exists"
-            aria-label="Section 02 • Institutional Heritage — Scroll to Section 02"
+            aria-label="Our History & Founding — Scroll to next section"
             className="group inline-flex flex-col items-center gap-1 focus-visible:outline-2 focus-visible:outline-[#C4924A] rounded-xs p-1"
           >
             <span className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-cream/70 group-hover:text-[#E5C499] transition-colors">
-              Section 02 • Institutional Heritage
+              Our History &amp; Founding
             </span>
             <ChevronDown
               className="w-4 h-4 text-[#C4924A] transition-transform duration-300 group-hover:translate-y-1"

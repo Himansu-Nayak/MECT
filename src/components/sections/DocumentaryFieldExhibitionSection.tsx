@@ -150,13 +150,13 @@ export function DocumentaryFieldExhibitionSection() {
           <Reveal direction="up" className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xs bg-terracotta/10 text-terracotta-dark text-[11px] font-mono uppercase tracking-[0.14em]">
               <Camera className="w-3.5 h-3.5 text-terracotta-dark" aria-hidden="true" />
-              <span>Section 06 • Real Stories, Real People</span>
+              <span>Field Photography</span>
             </div>
             <h2
               id="exhibition-title"
               className="font-serif text-[clamp(1.9rem,3.2vw,3rem)] font-bold text-ink tracking-tight leading-[1.14]"
             >
-              Documentary Field Exhibition: Authentic Chronicles from Western Odisha
+              Stories from Our Work in Western Odisha
             </h2>
             <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed font-sans max-w-xl">
               Photographic field documentation of MECT&apos;s educational remedial coaching, women&apos;s vocational cohorts, clean water relief, and community welfare assemblies.

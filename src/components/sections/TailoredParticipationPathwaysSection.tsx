@@ -43,7 +43,7 @@ export function TailoredParticipationPathwaysSection() {
           <Reveal direction="up">
             <div className="inline-flex items-center gap-2 rounded-xs border border-terracotta/30 bg-terracotta/10 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] text-terracotta-dark shadow-xs">
               <Handshake className="w-3.5 h-3.5 text-terracotta-dark shrink-0" aria-hidden="true" />
-              <span>Section 09 • Meaningful Participation Pathways</span>
+              <span>Get Involved</span>
             </div>
           </Reveal>
 
@@ -52,7 +52,7 @@ export function TailoredParticipationPathwaysSection() {
               id="participate-heading"
               className="font-serif text-[clamp(1.9rem,3.2vw,3rem)] font-bold text-ink tracking-tight leading-[1.14] [text-wrap:balance]"
             >
-              Participate in the Mission: Tailored Channels of Engagement
+              Ways to Support Our Work
             </h2>
           </Reveal>
 
@@ -71,7 +71,7 @@ export function TailoredParticipationPathwaysSection() {
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E7E0D5]">
                   <span className="font-mono text-xs uppercase tracking-wider text-terracotta font-bold">
-                    Pathway 01 • Individual Philanthropy
+                    Individual Support
                   </span>
                   <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-terracotta/10 text-terracotta-dark font-semibold">
                     Verified Public Trust
@@ -135,7 +135,7 @@ export function TailoredParticipationPathwaysSection() {
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
                   <span className="font-mono text-xs uppercase tracking-wider text-[#C4924A] font-bold">
-                    Pathway 02 • Corporate Social Responsibility
+                    Corporate CSR Partnerships
                   </span>
                   <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-[#C4924A]/20 text-[#E5C499] border border-[#C4924A]/40 font-semibold">
                     Schedule VII Eligible

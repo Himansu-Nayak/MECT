@@ -495,7 +495,7 @@ export function DonationJourney() {
           <div className="pt-4 flex items-center justify-between border-t border-sand/30">
             <span className="text-xs text-ink-muted flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-forest" />
-              <span>Tax exemption under Section 80G catalogued</span>
+              <span>Official serialized receipt issued upon verification</span>
             </span>
             <Button
               variant="primary"

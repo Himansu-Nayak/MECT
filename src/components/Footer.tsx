@@ -6,7 +6,6 @@ import { COMPLIANCE } from "@content/compliance";
 import { TaxStatusNotice } from "@/components/compliance/TaxStatusNotice";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
-import { Reveal } from "@/components/motion";
 import { isDonorPortalEnabled } from "@/config/portal";
 import {
   ShieldCheck,
@@ -19,7 +18,6 @@ export function Footer() {
 
   return (
     <footer className="bg-forest text-cream border-t-2 border-terracotta pt-12 pb-20 sm:pt-16 sm:pb-12 transition-colors">
-      <Reveal direction="fade" tone="slow">
         <Container size="default" className="space-y-12">
           {/* Tier 1: Mandatory Statutory & Tax Status Notice Box */}
           {COMPLIANCE.isTaxEligibilityConfirmed ? (
@@ -413,7 +411,6 @@ export function Footer() {
             Documentary and field photography &copy; Mahaveer Educational &amp; Charitable Trust archive. Illustrative creative commons imagery licensed under CC BY 4.0 / CC BY-SA 4.0. Complete photographic asset register retained in institutional documentation.
           </div>
         </Container>
-      </Reveal>
     </footer>
   );
 }

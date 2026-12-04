@@ -70,9 +70,9 @@ function RegisterContent() {
                   <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-sand block">
                     Donor Community
                   </span>
-                  <h2 className="font-serif font-bold text-lg text-white leading-tight">
+                  <span className="font-serif font-bold text-lg text-white leading-tight block">
                     Mahaveer Trust
-                  </h2>
+                  </span>
                 </div>
               </div>
 
@@ -80,9 +80,9 @@ function RegisterContent() {
                 <span className="text-xs font-mono uppercase tracking-wider text-sand block">
                   Registered Public Charitable Trust · Estd. 2013
                 </span>
-                <p className="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
+                <h1 className="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
                   Join our Community of Dedicated Donors &amp; Patrons.
-                </p>
+                </h1>
                 <p className="text-xs text-cream/80 leading-relaxed font-sans">
                   Register with your mobile number to view all your contributions in one place, claim historical SBI bank remittances, and download official 80G tax receipts.
                 </p>

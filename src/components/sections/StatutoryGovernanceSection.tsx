@@ -101,7 +101,7 @@ export function StatutoryGovernanceSection() {
           <Reveal direction="up">
             <div className="inline-flex items-center gap-2 rounded-xs border border-forest/30 bg-[#16221D]/10 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] text-ink shadow-xs">
               <ShieldCheck className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
-              <span>Section 08 • Transparency, Governance &amp; Statutory Docket</span>
+              <span>Governance &amp; Compliance</span>
             </div>
           </Reveal>
 
@@ -110,13 +110,13 @@ export function StatutoryGovernanceSection() {
               id="statutory-heading"
               className="font-serif text-[clamp(1.9rem,3.2vw,3rem)] font-bold text-ink tracking-tight leading-[1.14] [text-wrap:balance]"
             >
-              Statutory Transparency: Verifiable Sovereign Registrations
+              Public Registrations &amp; Official Records
             </h2>
           </Reveal>
 
           <Reveal direction="up" delay={0.12}>
             <p className="text-sm sm:text-base text-ink-secondary leading-relaxed font-sans">
-              MECT operates with total statutory rigor. All sovereign registrations, Ministry certifications, and statutory registration orders are catalogued below with official government reference numbers for independent verification.
+              MECT maintains complete statutory transparency. All official registrations, Ministry certifications, and government filings are listed below with reference numbers for public inspection.
             </p>
           </Reveal>
         </div>

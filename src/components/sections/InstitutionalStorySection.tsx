@@ -64,7 +64,7 @@ export function InstitutionalStorySection() {
           <Reveal direction="up">
             <div className="inline-flex items-center gap-2 rounded-xs border border-terracotta/30 bg-terracotta/10 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] text-terracotta-dark shadow-xs">
               <Landmark className="w-3.5 h-3.5 text-terracotta-dark shrink-0" aria-hidden="true" />
-              <span>Section 02 • Institutional Heritage &amp; Founding Values</span>
+              <span>Our History &amp; Values</span>
             </div>
           </Reveal>
 
@@ -73,7 +73,7 @@ export function InstitutionalStorySection() {
               id="story-section-title"
               className="font-serif text-[clamp(1.9rem,3.2vw,3rem)] font-bold text-ink tracking-tight leading-[1.14] [text-wrap:balance]"
             >
-              Why MECT Exists: Building a Permanent Institutional Buffer in Western Odisha
+              Why MECT Was Founded in Western Odisha
             </h2>
           </Reveal>
         </div>

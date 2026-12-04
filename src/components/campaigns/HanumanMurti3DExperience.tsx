@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 import { RotateCw, RotateCcw, Compass, Sparkles, Eye, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -32,24 +32,29 @@ export function HanumanMurti3DExperience({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const [isRotating, setIsRotating] = useState(!shouldReduceMotion);
-  const [is3DActivated, setIs3DActivated] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.innerWidth >= 768;
-  });
+  const [manual3DOverride, setManual3DOverride] = useState<boolean | null>(null);
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0.12);
   const [isDragging, setIsDragging] = useState(false);
-  const [webglSupported] = useState(() => {
-    if (typeof window === "undefined") return true;
-    try {
-      const testCanvas = document.createElement("canvas");
-      return !!testCanvas.getContext("2d");
-    } catch {
-      return false;
-    }
-  });
   const [isInView, setIsInView] = useState(true);
+
+  const webglSupported = !isClient
+    ? true
+    : (() => {
+        try {
+          return !!document.createElement("canvas").getContext("2d");
+        } catch {
+          return false;
+        }
+      })();
+  const is3DActivated =
+    manual3DOverride !== null ? manual3DOverride : isClient && window.innerWidth >= 768;
 
   const lastPointerPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const animFrameId = useRef<number>(0);
@@ -502,7 +507,7 @@ export function HanumanMurti3DExperience({
         <div className="relative z-20 mt-3 pt-3 border-t border-sand/20 w-full max-w-sm flex justify-center">
           <button
             type="button"
-            onClick={() => setIs3DActivated(true)}
+            onClick={() => setManual3DOverride(true)}
             className="min-h-[44px] px-4 py-2 rounded-xs text-xs font-semibold bg-terracotta hover:bg-terracotta-dark text-white border border-sand/40 transition-colors inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-sand"
           >
             <Eye className="w-4 h-4" aria-hidden="true" />

@@ -36,6 +36,10 @@ export function PageHero({
   breadcrumbs,
   actions,
 }: PageHeroProps) {
+  const normalizedBreadcrumbs = breadcrumbs.filter(
+    (item, idx) => !(idx === 0 && item.label.trim().toLowerCase() === "home")
+  );
+
   const breadcrumbListJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -46,7 +50,7 @@ export function PageHero({
         name: "Home",
         item: "https://mect.org.in",
       },
-      ...breadcrumbs.map((item, index) => ({
+      ...normalizedBreadcrumbs.map((item, index) => ({
         "@type": "ListItem",
         position: index + 2,
         name: item.label,
@@ -102,7 +106,7 @@ export function PageHero({
                 <meta itemProp="position" content="1" />
               </li>
 
-              {breadcrumbs.map((item, index) => {
+              {normalizedBreadcrumbs.map((item, index) => {
                 const position = index + 2;
                 return (
                   <li

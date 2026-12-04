@@ -96,7 +96,7 @@ export function AuditedImpactTelemetrySection() {
           <Reveal direction="up">
             <div className="inline-flex items-center gap-2 rounded-xs border border-forest/30 bg-[#16221D]/10 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] text-ink shadow-xs">
               <FileCheck2 className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
-              <span>Section 05 • Audited Telemetry &amp; Field Registers</span>
+              <span>Field Records</span>
             </div>
           </Reveal>
 
@@ -105,7 +105,7 @@ export function AuditedImpactTelemetrySection() {
               id="impact-evidence-heading"
               className="font-serif text-[clamp(1.9rem,3.2vw,3rem)] font-bold text-ink tracking-tight leading-[1.14] [text-wrap:balance]"
             >
-              Evidence of Impact: Factual Field Records with Rigorous Qualifications
+              Documented Work &amp; Verified Figures
             </h2>
           </Reveal>
 

@@ -166,7 +166,7 @@ export function InterconnectedSafetyNetSection() {
           <Reveal direction="up">
             <div className="inline-flex items-center gap-2 rounded-xs border border-[#C4924A]/40 bg-[#C4924A]/10 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] text-ink shadow-xs">
               <Network className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
-              <span>Section 03 &amp; 04 • The Interconnected Safety Net Model</span>
+              <span>Connected Community Programmes</span>
             </div>
           </Reveal>
 
@@ -175,7 +175,7 @@ export function InterconnectedSafetyNetSection() {
               id="safety-net-heading"
               className="font-serif text-[clamp(1.9rem,3.2vw,3rem)] font-bold text-ink tracking-tight leading-[1.14] [text-wrap:balance]"
             >
-              Why Single-Issue Charity Fails: The Interconnected Architecture
+              How Our Five Programmes Work Together
             </h2>
           </Reveal>
 
@@ -340,11 +340,11 @@ export function InterconnectedSafetyNetSection() {
               <div className="space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-xs border border-[#C4924A]/40 bg-[#16221D] px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] text-[#E5C499]">
                   <Link2 className="w-3.5 h-3.5 text-[#C4924A]" aria-hidden="true" />
-                  <span>Causal Multiplier Architecture</span>
+                  <span>Connected Support</span>
                 </div>
 
                 <h4 className="font-serif text-xl sm:text-2xl font-bold text-white tracking-tight">
-                  How Pillar {activePillar.number} Protects the Entire Ecosystem
+                  How {activePillar.title} Supports Families
                 </h4>
 
                 <div className="space-y-4 pt-2">

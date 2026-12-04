@@ -39,7 +39,7 @@ const ClosingTrustPledgeSection = dynamic(() =>
  * 9. SECTION 10 — The Closing Message: Earned trusteeship pledge, registered office in Balangir, canonical phone +91 94382 95223 & email mectbbsr13@gmail.com
  */
 export const metadata: Metadata = createPageMetadata({
-  title: "Empowering Communities Across Odisha",
+  title: "Education, Relief & Community Welfare in Odisha",
   description:
     "Mahaveer Educational & Charitable Trust (MECT) is a public charitable trust dedicated to education, women's livelihoods, safe drinking water, and welfare.",
   path: "/",

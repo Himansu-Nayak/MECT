@@ -355,7 +355,7 @@ export default function CSRPartnershipsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <Input
                     id="csr-company"
-                    label="Company / Enterprise Legal Name *"
+                    label="Company / Enterprise Legal Name"
                     required
                     value={formData.companyName}
                     onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
@@ -363,7 +363,7 @@ export default function CSRPartnershipsPage() {
                   />
                   <Input
                     id="csr-contact"
-                    label="Contact Executive Full Name *"
+                    label="Contact Executive Full Name"
                     required
                     value={formData.contactName}
                     onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
@@ -374,7 +374,7 @@ export default function CSRPartnershipsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <Input
                     id="csr-designation"
-                    label="Executive Designation *"
+                    label="Executive Designation"
                     required
                     value={formData.designation}
                     onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
@@ -383,7 +383,7 @@ export default function CSRPartnershipsPage() {
                   <Input
                     id="csr-email"
                     type="email"
-                    label="Official Corporate Email *"
+                    label="Official Corporate Email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -395,7 +395,7 @@ export default function CSRPartnershipsPage() {
                   <Input
                     id="csr-phone"
                     type="tel"
-                    label="Phone / Mobile *"
+                    label="Phone / Mobile"
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}

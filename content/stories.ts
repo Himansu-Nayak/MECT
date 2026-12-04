@@ -190,7 +190,7 @@ export const FIELD_DISPATCHES: readonly FieldDispatch[] = [
     fullNarrative: [
       "Summer temperatures across the Western Odisha plateau routinely climb above 42°C during April, May, and June. In urban Balangir and along peri-urban transit corridors, daily-wage laborers, long-distance bus commuters, and rural families attending the District Headquarters Hospital face acute risks of heat exhaustion and dehydration.",
       "To address immediate public health needs, MECT initiates seasonal Jal Seva kiosks at critical transit hubs. These stations feature traditional earthenware matkas for natural evaporative cooling alongside clean, filtered water containers, single-use sanitary paper cups, and WHO-standard oral rehydration salts (ORS) sachets.",
-      "Volunteer teams oversee replenishment twice daily, ensuring water sources remain shaded, hygienic, and accessible to all citizens regardless of community background. Over 10,000 documented hydration and relief instances are logged each season, representing a frontline civic buffer during the most punishing climatic periods.",
+      "Volunteer teams oversee replenishment twice daily, ensuring water sources remain shaded, hygienic, and accessible to all citizens regardless of community background. Over 10,000 documented hydration and relief instances are logged each season, providing dependable drinking water during peak summer heat.",
     ],
     highlights: [
       "Earthen-pot and filtered hydration kiosks deployed across Balangir transit nodes.",

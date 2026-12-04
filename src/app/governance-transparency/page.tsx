@@ -50,7 +50,7 @@ export default function GovernanceTransparencyPage() {
       >
         <Container size="default" className="space-y-8">
           <SectionHeader
-            badge="01 • Institutional Identity"
+            badge="Trust Identity"
             title="Legal Constitution &amp; Verified Offices"
             subtitle="Core entity details as recorded in the founding Trust Deed and official correspondence."
           />
@@ -118,7 +118,7 @@ export default function GovernanceTransparencyPage() {
       >
         <Container size="default" className="space-y-8">
           <SectionHeader
-            badge="02 • Statutory Registrations"
+            badge="Statutory Registrations"
             title="Verified Public Sector &amp; CSR Registrations"
             subtitle="Active public registrations supported by inspected government enrollment records."
           />
@@ -165,7 +165,7 @@ export default function GovernanceTransparencyPage() {
       >
         <Container size="default" className="space-y-8">
           <SectionHeader
-            badge="03 • Official Documents"
+            badge="Official Documents"
             title="Public Document Previews &amp; Archival Records"
             subtitle="Approved public copies with sensitive identifiers redacted prior to public release."
           />
@@ -181,7 +181,7 @@ export default function GovernanceTransparencyPage() {
       >
         <Container size="default" className="space-y-8">
           <SectionHeader
-            badge="04 • Governance Disclosures"
+            badge="Governance Disclosures"
             title="Fiduciary Covenants &amp; Statutory Notices"
             subtitle="Documented governance rules, tax eligibility caveats, and financial accountability practices."
           />

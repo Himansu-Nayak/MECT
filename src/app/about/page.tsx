@@ -281,6 +281,7 @@ export default function AboutPage() {
                   alt={`${ORG.chairman.name}, ${ORG.chairman.fullTitle}`}
                   fill
                   sizes="(max-width: 640px) 112px, 128px"
+                  loading="eager"
                   className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
               </div>

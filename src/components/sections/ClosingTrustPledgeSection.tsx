@@ -57,7 +57,7 @@ export function ClosingTrustPledgeSection() {
           {/* Trusteeship Seal Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[2px] bg-[#16221D] border border-[#C4924A]/40 text-[#E5C499] text-[11px] font-mono uppercase tracking-[0.14em] mx-auto shadow-xs">
             <ShieldCheck className="w-4 h-4 text-[#C4924A]" aria-hidden="true" />
-            <span>Section 10 • Institutional Trusteeship Covenant</span>
+            <span>Our Commitment</span>
           </div>
 
           {/* Literary Headline */}

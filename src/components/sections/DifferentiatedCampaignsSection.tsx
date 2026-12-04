@@ -58,7 +58,7 @@ export function DifferentiatedCampaignsSection() {
           <Reveal direction="up">
             <div className="inline-flex items-center gap-2 rounded-xs border border-terracotta/30 bg-terracotta/10 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.14em] text-terracotta-dark shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-terracotta-dark shrink-0" aria-hidden="true" />
-              <span>Section 07 • Differentiated Campaigns &amp; Initiatives</span>
+              <span>Special Initiatives</span>
             </div>
           </Reveal>
 
@@ -67,7 +67,7 @@ export function DifferentiatedCampaignsSection() {
               id="campaigns-heading"
               className="font-serif text-[clamp(1.9rem,3.2vw,3rem)] font-bold text-ink tracking-tight leading-[1.14] [text-wrap:balance]"
             >
-              Differentiated Priorities: Educational Opportunity vs. Cultural Landmark
+              Education Sponsorship &amp; Cultural Projects
             </h2>
           </Reveal>
 

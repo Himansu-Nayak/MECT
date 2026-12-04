@@ -280,7 +280,7 @@ export function Header() {
         className="sticky top-0 z-40 w-full"
       >
         {/* Top Statutory Ticker Bar (Desktop) */}
-        <div className="hidden xl:block">
+        <div className="hidden lg:block">
           <StatutoryTicker />
         </div>
 
@@ -288,17 +288,17 @@ export function Header() {
         <nav
           ref={navRef}
           className={`w-full transition-all duration-300 border-b ${isScrolled
-            ? "bg-white/95 xl:bg-cream/92 backdrop-blur-md border-border-warm/90 shadow-subtle py-2 sm:py-2.5"
-            : "bg-white xl:bg-cream border-border-warm/75 py-2.5 sm:py-3.5"
+            ? "bg-white/95 lg:bg-cream/92 backdrop-blur-md border-border-warm/90 shadow-subtle py-2 sm:py-2.5"
+            : "bg-white lg:bg-cream border-border-warm/75 py-2.5 sm:py-3.5"
             }`}
           aria-label="Main Navigation"
         >
-          <Container size="wide" className="max-w-[1600px]">
-            <div className="flex items-center justify-between gap-1.5 sm:gap-4 min-w-0 w-full">
+          <Container size="wide" className="max-w-[1760px] px-4 sm:px-6 min-[1440px]:px-6 min-[1600px]:px-8">
+            <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0 w-full">
               {/* Institutional Brand / Official Emblem */}
               <Link
                 href="/"
-                className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 group focus-visible:outline-2 focus-visible:outline-terracotta rounded-xs min-w-0"
+                className="flex items-center gap-2 sm:gap-3 group focus-visible:outline-2 focus-visible:outline-terracotta rounded-xs shrink-0"
               >
                 <div
                   className={`rounded-full overflow-hidden border-2 border-terracotta/90 bg-white flex items-center justify-center shadow-xs shrink-0 aspect-square transition-all duration-300 ${isScrolled ? "w-8 h-8 sm:w-10 sm:h-10" : "w-9 h-9 sm:w-11 sm:h-11"
@@ -313,25 +313,30 @@ export function Header() {
                     priority
                   />
                 </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="xl:hidden font-serif font-bold text-base sm:text-lg text-forest group-hover:text-terracotta-dark leading-none tracking-tight transition-colors whitespace-nowrap">
+                <div className="flex flex-col shrink-0">
+                  {/* Mobile / Tablet (< 1024px) */}
+                  <span className="lg:hidden font-serif font-bold text-base sm:text-lg text-forest group-hover:text-terracotta-dark leading-none tracking-tight transition-colors whitespace-nowrap">
                     <span className="sm:hidden">{ORG.shortName}</span>
                     <span className="hidden sm:inline">Mahaveer Trust</span>
                   </span>
-                  <span className="hidden xl:block font-serif font-bold xl:text-[13.5px] 2xl:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors whitespace-nowrap">
-                    {ORG.name}
+                  {/* Compact Desktop (1024px–1439px) & Wide Desktop (>= 1700px): Full Name; Standard Desktop (1440px–1699px): Balanced Title */}
+                  <span className="hidden lg:block font-serif font-bold text-[15px] min-[1700px]:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors whitespace-nowrap">
+                    <span className="min-[1440px]:hidden">{ORG.name}</span>
+                    <span className="hidden min-[1440px]:inline min-[1700px]:hidden">Mahaveer Trust</span>
+                    <span className="hidden min-[1700px]:inline">{ORG.name}</span>
                   </span>
                   <span
                     aria-hidden="true"
-                    className="hidden 2xl:block text-[10px] font-mono tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
+                    className="hidden lg:block text-[10px] font-mono tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
                   >
-                    Regd. Public Charitable Trust • Estd. 2013
+                    <span className="min-[1440px]:hidden min-[1700px]:inline">Regd. Public Charitable Trust • Estd. 2013</span>
+                    <span className="hidden min-[1440px]:inline min-[1700px]:hidden">Regd. Trust • Estd. 2013</span>
                   </span>
                 </div>
               </Link>
 
-              {/* Desktop Primary Navigation Links with Restrained Active Indicator */}
-              <div className="hidden xl:flex items-center space-x-0 2xl:space-x-1 shrink-0">
+              {/* Desktop Primary Navigation Links (>= 1440px) */}
+              <div className="hidden min-[1440px]:flex items-center gap-0.5 min-[1600px]:gap-1 shrink-0">
                 {TRUST_CONFIG.navigation.map((item) => {
                   const hasChildren = item.children && item.children.length > 0;
                   const isActive =
@@ -366,7 +371,7 @@ export function Header() {
                         <Link
                           href={item.href}
                           aria-current={isActive ? "page" : undefined}
-                          className={`relative whitespace-nowrap px-1.5 2xl:px-2.5 py-1.5 text-[11px] 2xl:text-[13px] font-semibold rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${isActive
+                          className={`relative whitespace-nowrap px-1.5 min-[1700px]:px-2.5 py-1.5 text-[12px] min-[1700px]:text-[13px] font-semibold rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${isActive
                             ? "text-terracotta-dark font-bold bg-sand/40"
                             : "text-forest hover:text-forest-deep hover:bg-sage/40"
                             }`}
@@ -471,8 +476,8 @@ export function Header() {
                 })}
               </div>
 
-              {/* Desktop Direct Action Buttons & Editorial Menu Trigger */}
-              <div className="hidden xl:flex items-center space-x-1 2xl:space-x-2 shrink-0">
+              {/* Desktop & Compact-Desktop Direct Action Buttons (1024px+) */}
+              <div className="hidden lg:flex items-center gap-1.5 min-[1600px]:gap-2 shrink-0">
                 <LanguageToggle />
 
                 {isDonorPortalEnabled() && (
@@ -485,7 +490,7 @@ export function Header() {
                       <Link
                         href="/portal/dashboard"
                         aria-label="Donor Portal Dashboard"
-                        className="flex whitespace-nowrap px-2 2xl:px-3 py-1.5 text-xs font-semibold text-forest bg-sand/50 border border-terracotta/40 hover:bg-sand/80 rounded-xs transition-colors items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                        className="flex whitespace-nowrap px-2.5 min-[1600px]:px-3 py-1.5 text-xs font-semibold text-forest bg-sand/50 border border-terracotta/40 hover:bg-sand/80 rounded-xs transition-colors items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
                       >
                         <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true" />
                         <span>{dashboard?.account?.profile?.fullName?.split(" ")[0] || "My Portal"}</span>
@@ -552,19 +557,19 @@ export function Header() {
                       </AnimatePresence>
                     </div>
                   ) : (
-                    <div className="flex items-center space-x-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <Link
                         href="/login"
                         aria-label="Sign in to Donor Portal"
-                        className="flex whitespace-nowrap px-2 2xl:px-2.5 py-1.5 text-xs font-semibold text-forest border border-forest/30 hover:bg-sage/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                        className="flex whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-forest border border-forest/30 hover:bg-sage/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
                       >
                         <UserCheck className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
                         <span>Sign In</span>
                       </Link>
                       <Link
                         href="/register"
-                        aria-label="Create Donor Account"
-                        className="hidden 2xl:flex whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-terracotta-dark border border-terracotta/30 hover:bg-sand/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                        aria-label="Register — Create Donor Account"
+                        className="flex whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-terracotta-dark border border-terracotta/30 hover:bg-sand/40 rounded-xs transition-colors items-center gap-1 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
                       >
                         <UserPlus className="w-3.5 h-3.5 text-terracotta shrink-0" aria-hidden="true" />
                         <span>Register</span>
@@ -578,7 +583,7 @@ export function Header() {
                   ref={menuTriggerRef}
                   type="button"
                   onClick={() => setOverlayOpen(true)}
-                  className="whitespace-nowrap px-2 2xl:px-3 py-1.5 text-xs font-semibold text-forest bg-sage/35 hover:bg-forest hover:text-cream border border-forest/25 rounded-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                  className="whitespace-nowrap px-2.5 min-[1600px]:px-3 py-1.5 text-xs font-semibold text-forest bg-sage/35 hover:bg-forest hover:text-cream border border-forest/25 rounded-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
                   aria-haspopup="dialog"
                   aria-expanded={overlayOpen}
                   aria-controls="fullscreen-editorial-overlay"
@@ -591,15 +596,15 @@ export function Header() {
                 {/* Primary Donation Action */}
                 <Link
                   href="/donate"
-                  className="whitespace-nowrap px-2.5 2xl:px-4 py-1.5 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark border border-terracotta hover:border-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0"
+                  className="whitespace-nowrap px-3 min-[1600px]:px-4 py-1.5 text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark border border-terracotta hover:border-terracotta-dark rounded-xs shadow-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-forest shrink-0"
                 >
                   <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                   <span>Donate Now</span>
                 </Link>
               </div>
 
-              {/* Mobile / Tablet Header Controls (Compact Single-Row) */}
-              <div className="flex xl:hidden items-center gap-2 shrink-0">
+              {/* Mobile / Tablet Header Controls (< 1024px) */}
+              <div className="flex lg:hidden items-center gap-2 shrink-0">
                 <Link
                   href="/donate"
                   aria-label="Donate Now"

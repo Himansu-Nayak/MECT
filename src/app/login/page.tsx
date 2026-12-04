@@ -70,9 +70,9 @@ function LoginContent() {
                   <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-sand block">
                     Institutional Portal
                   </span>
-                  <h2 className="font-serif font-bold text-lg text-white leading-tight">
+                  <span className="font-serif font-bold text-lg text-white leading-tight block">
                     Mahaveer Trust
-                  </h2>
+                  </span>
                 </div>
               </div>
 
@@ -80,9 +80,9 @@ function LoginContent() {
                 <span className="text-xs font-mono uppercase tracking-wider text-sand block">
                   Registered Public Charitable Trust · Estd. 2013
                 </span>
-                <p className="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
+                <h1 className="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
                   Transparent Governance. Ground-Level Impact.
-                </p>
+                </h1>
                 <p className="text-xs text-cream/80 leading-relaxed font-sans">
                   Access your verified donor dashboard, download serialized numbered official donation payment receipts, track manual SBI transfers, and monitor your direct contribution impact.
                 </p>
