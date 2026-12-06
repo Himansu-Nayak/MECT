@@ -535,15 +535,6 @@ public class OtpAuthService {
         tokenEntity.setRevoked(true);
         refreshTokenRepository.save(tokenEntity);
 
-        if ("PHONE".equals(channel) && Boolean.TRUE.equals(request.whatsappConsent()) && messagingPreferenceService != null) {
-            messagingPreferenceService.saveOrUpdateWhatsAppConsent(
-                    normalizedTarget,
-                    true,
-                    clientIp,
-                    "PORTAL_OTP_AUTH"
-            );
-        }
-
         List<String> roles = roleRepository.findByPortalUserId(user.getId()).stream()
                 .map(r -> r.getRoleName().name())
                 .toList();
