@@ -578,12 +578,12 @@ export function Header() {
                   )
                 )}
 
-                {/* Editorial Fullscreen Navigation Trigger */}
+                {/* Compact-Desktop Navigation Trigger (1024px–1439px only; hidden on >=1440px where inline nav is shown) */}
                 <button
                   ref={menuTriggerRef}
                   type="button"
                   onClick={() => setOverlayOpen(true)}
-                  className="whitespace-nowrap px-2.5 min-[1600px]:px-3 py-1.5 text-xs font-semibold text-forest bg-sage/35 hover:bg-forest hover:text-cream border border-forest/25 rounded-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
+                  className="min-[1440px]:hidden whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold text-forest bg-sage/35 hover:bg-forest hover:text-cream border border-forest/25 rounded-xs transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-terracotta shrink-0"
                   aria-haspopup="dialog"
                   aria-expanded={overlayOpen}
                   aria-controls="fullscreen-editorial-overlay"

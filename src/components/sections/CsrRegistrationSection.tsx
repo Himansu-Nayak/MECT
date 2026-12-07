@@ -75,13 +75,13 @@ export function CsrRegistrationSection() {
         {/* Main Institutional Header */}
         <div className="max-w-3xl mx-auto text-center space-y-3">
           <Badge variant="contrast-gold" size="md">
-            Schedule VII Eligible Entity • Verified Records
+            MCA CSR-1 Registered Entity
           </Badge>
           <h2
             id="csr-registration-heading"
             className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-forest tracking-tight leading-[1.14]"
           >
-            CSR REGISTRATION &amp; ORGANISATIONAL DETAILS
+            CSR Registration &amp; Organisational Details
           </h2>
           <p className="text-sm sm:text-base text-ink-secondary leading-relaxed font-sans max-w-2xl mx-auto">
             Mahaveer Educational &amp; Charitable Trust (MECT) maintains registered statutory credentials under Section 135 of the Companies Act, 2013 for transparent CSR collaboration across Odisha.

@@ -268,7 +268,7 @@ export default function AboutPage() {
           <Container size="default" className="space-y-14">
             <SectionHeader
               badge="Trustee Governance Structure"
-              title="Organizational & Oversight Architecture"
+              title="Organizational & Oversight Structure"
               subtitle="Mahaveer Educational & Charitable Trust (MECT) operates under a multi-tier governance model designed to prevent conflict of interest, eliminate administrative bias, and guarantee institutional accountability."
               align="center"
             />

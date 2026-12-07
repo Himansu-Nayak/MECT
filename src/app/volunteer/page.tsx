@@ -315,8 +315,8 @@ export default function VolunteerPage() {
       <PageHero
         badge="Community Participation Registry"
         badgeVariant="forest-dark"
-        title="Bring Your Time. Share Your Skills. Strengthen a Community."
-        description="Participation takes many forms. Whether through teaching, community support, professional knowledge or practical assistance, your interest can help MECT understand how people would like to contribute to its charitable programmes."
+        title="Volunteer & Community Participation"
+        description="Contribute through teaching, community support, or professional guidance across MECT's educational and charitable programmes in Odisha."
         breadcrumbs={[{ label: "Get Involved", href: "/#participate-in-mission" }, { label: "Volunteer Registry" }]}
         actions={
           <>

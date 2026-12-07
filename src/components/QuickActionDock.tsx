@@ -4,10 +4,6 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
-  Heart,
-  Briefcase,
-  Users,
-  ShieldCheck,
   PhoneCall,
   Mail,
   MessageCircle,
@@ -94,84 +90,8 @@ export function QuickActionDock() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  const quickLinks = [
-    {
-      href: "/donate",
-      label: "Donate Now",
-      subtext: "SBI • Direct Transfer",
-      icon: Heart,
-      iconColor: "text-white",
-      highlight: true,
-    },
-    {
-      href: "/csr-partnerships",
-      label: "CSR Partnerships",
-      subtext: "Schedule VII Projects",
-      icon: Briefcase,
-      iconColor: "text-cream",
-    },
-    {
-      href: "/statutory-disclosures",
-      label: "Statutory Vault",
-      subtext: "12A, 80G, Darpan",
-      icon: ShieldCheck,
-      iconColor: "text-cream",
-    },
-    {
-      href: "/volunteer",
-      label: "Join as Volunteer",
-      subtext: "Mentor & Support",
-      icon: Users,
-      iconColor: "text-cream",
-    },
-    {
-      href: ORG.helpline.href,
-      label: "Secretariat Desk",
-      subtext: ORG.helpline.display,
-      icon: PhoneCall,
-      iconColor: "text-cream",
-    },
-  ];
-
   return (
     <>
-      {/* Desktop Floating Right Ribbon Dock (print:hidden) */}
-      <aside
-        className="group/dock fixed right-0 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col w-[52px] hover:w-[228px] focus-within:w-[228px] bg-forest border-l border-y border-sand/35 rounded-l-md shadow-2xl overflow-hidden py-1 transition-all duration-200 print:hidden"
-        aria-label="Institutional Quick Actions Dock"
-      >
-        {quickLinks.map((item, idx) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={idx}
-              href={item.href}
-              className={`flex items-center gap-3 px-2.5 py-2.5 text-white hover:text-cream hover:bg-terracotta/40 transition-colors group relative border-b border-white/10 last:border-b-0 focus-visible:outline-2 focus-visible:outline-sand whitespace-nowrap ${
-                item.highlight ? "bg-terracotta hover:bg-terracotta-dark" : ""
-              }`}
-              title={`${item.label} — ${item.subtext}`}
-              aria-label={`${item.label} — ${item.subtext}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-xs ${
-                  item.highlight ? "bg-terracotta-dark border-sand/50" : "bg-forest-deep border-sand/30"
-                } border flex items-center justify-center ${item.iconColor} group-hover:scale-105 transition-transform shrink-0`}
-              >
-                <Icon className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="hidden group-hover/dock:flex group-focus-within/dock:flex flex-col pr-2">
-                <span className="text-xs font-semibold tracking-wide leading-tight text-white group-hover:text-sand">
-                  {item.label}
-                </span>
-                <span className="text-[10px] text-cream/85 font-sans">
-                  {item.subtext}
-                </span>
-              </div>
-            </Link>
-          );
-        })}
-      </aside>
-
       {/* Compact Mobile Floating Contact Shortcuts: WhatsApp, Call, Email (print:hidden) */}
       <div className="xl:hidden print:hidden">
         {showMobileDock && !isNearFooter && (
