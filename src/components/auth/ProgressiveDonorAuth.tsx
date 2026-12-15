@@ -469,7 +469,7 @@ export function ProgressiveDonorAuth({
                 : "Institutional Donor Portal"}
             </Badge>
             <h2 className="text-xl sm:text-2xl font-serif font-bold text-forest">
-              {headingOverride || "Welcome to Mahaveer Trust"}
+              {headingOverride || "Welcome to Mahaveer Educational & Charitable Trust"}
             </h2>
             <p className="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed">
               {subheadingOverride ||

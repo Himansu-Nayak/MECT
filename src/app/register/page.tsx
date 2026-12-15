@@ -71,7 +71,7 @@ function RegisterContent() {
                     Donor Community
                   </span>
                   <span className="font-serif font-bold text-lg text-white leading-tight block">
-                    Mahaveer Trust
+                    Mahaveer Educational &amp; Charitable Trust
                   </span>
                 </div>
               </div>

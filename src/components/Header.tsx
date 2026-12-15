@@ -315,22 +315,19 @@ export function Header() {
                 </div>
                 <div className="flex flex-col shrink-0">
                   {/* Mobile / Tablet (< 1024px) */}
-                  <span className="lg:hidden font-serif font-bold text-base sm:text-lg text-forest group-hover:text-terracotta-dark leading-none tracking-tight transition-colors whitespace-nowrap">
+                  <span className="lg:hidden font-serif font-bold text-sm sm:text-base text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors whitespace-nowrap">
                     <span className="sm:hidden">{ORG.shortName}</span>
-                    <span className="hidden sm:inline">Mahaveer Trust</span>
+                    <span className="hidden sm:inline">{ORG.name}</span>
                   </span>
-                  {/* Compact Desktop (1024px–1439px) & Wide Desktop (>= 1700px): Full Name; Standard Desktop (1440px–1699px): Balanced Title */}
-                  <span className="hidden lg:block font-serif font-bold text-[15px] min-[1700px]:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors whitespace-nowrap">
-                    <span className="min-[1440px]:hidden">{ORG.name}</span>
-                    <span className="hidden min-[1440px]:inline min-[1700px]:hidden">Mahaveer Trust</span>
-                    <span className="hidden min-[1700px]:inline">{ORG.name}</span>
+                  {/* Desktop (>= 1024px): Always display full institutional name */}
+                  <span className="hidden lg:block font-serif font-bold text-[15px] min-[1440px]:text-[12.5px] min-[1600px]:text-[14px] min-[1700px]:text-[16px] text-forest group-hover:text-terracotta-dark leading-tight tracking-tight transition-colors whitespace-nowrap">
+                    {ORG.name}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="hidden lg:block text-[10px] font-mono tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
+                    className="hidden lg:block text-[10px] min-[1440px]:text-[9px] min-[1700px]:text-[10px] font-mono tracking-wider min-[1700px]:tracking-widest text-ink-muted uppercase mt-0.5 whitespace-nowrap"
                   >
-                    <span className="min-[1440px]:hidden min-[1700px]:inline">Regd. Public Charitable Trust • Estd. 2013</span>
-                    <span className="hidden min-[1440px]:inline min-[1700px]:hidden">Regd. Trust • Estd. 2013</span>
+                    Regd. Public Charitable Trust • Estd. 2013
                   </span>
                 </div>
               </Link>
@@ -671,9 +668,9 @@ export function Header() {
                       className="w-full h-full object-cover scale-[1.06]"
                     />
                   </div>
-                  <span className="font-serif font-bold text-base text-forest tracking-tight">
+                  <span className="font-serif font-bold text-sm sm:text-base text-forest tracking-tight">
                     <span className="sm:hidden">{ORG.shortName}</span>
-                    <span className="hidden sm:inline">Mahaveer Trust</span>
+                    <span className="hidden sm:inline">{ORG.name}</span>
                   </span>
                 </Link>
 

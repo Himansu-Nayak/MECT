@@ -163,9 +163,12 @@ export function DonationJourney() {
     searchParams.getAll("order_id").find((val) => val && val.trim().length > 0) ||
     searchParams.get("order_id") ||
     searchParams.get("orderId");
+  const verifiedReturnOrderRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
-    if (!returnOrderId) return;
+    if (!returnOrderId || verifiedReturnOrderRef.current === returnOrderId) return;
+    verifiedReturnOrderRef.current = returnOrderId;
+    setCashfreeLoading(true);
     verifyCashfreePayment(returnOrderId)
       .then((res) => {
         const isSuccess = res.status === "SUCCESSFUL";
@@ -188,6 +191,9 @@ export function DonationJourney() {
       })
       .catch((err) => {
         setPaymentError(err instanceof Error ? err.message : "Unable to verify return payment order.");
+      })
+      .finally(() => {
+        setCashfreeLoading(false);
       });
   }, [returnOrderId, donorName, donorEmail]);
 
