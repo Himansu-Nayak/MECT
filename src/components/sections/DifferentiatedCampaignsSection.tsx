@@ -129,7 +129,7 @@ export function DifferentiatedCampaignsSection() {
                 {/* Target Intake Progress Bar */}
                 <div className="p-3.5 bg-[#FAF7F2] rounded-[2px] border border-[#E7E0D5] space-y-2">
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-ink font-bold">Sponsorship Window Telemetry:</span>
+                    <span className="text-ink font-bold">Proposed Sponsorship Target:</span>
                     <span className="text-terracotta font-semibold">0 / 200 Funded</span>
                   </div>
                   <div className="h-2 w-full bg-white rounded-full overflow-hidden border border-[#E7E0D5]">

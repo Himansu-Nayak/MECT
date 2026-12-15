@@ -157,7 +157,7 @@ export function TailoredParticipationPathwaysSection() {
                 </div>
 
                 <p className="text-xs sm:text-sm text-cream/90 leading-relaxed font-sans">
-                  MECT partners with public and private sector enterprises under Section 135 of the Companies Act, 2013. We execute structured education, women&apos;s tailoring, and drinking water interventions backed by quarterly progress telemetry and formal Chartered Accountant Utilization Certificates.
+                  MECT partners with public and private sector enterprises under Section 135 of the Companies Act, 2013. We execute structured education, women&apos;s tailoring, and drinking water interventions backed by quarterly progress reports and formal Chartered Accountant Utilization Certificates.
                 </p>
 
                 <div className="space-y-2 pt-1 text-xs text-cream/80 font-sans">

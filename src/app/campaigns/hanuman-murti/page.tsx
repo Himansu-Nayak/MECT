@@ -234,7 +234,7 @@ export default function HanumanMurtiCampaignPage() {
                   <Building2 className="w-5 h-5 text-forest" />
                 </div>
                 <h3 className="font-serif font-bold text-forest text-base">
-                  1. Architectural Elevation &amp; Form
+                  Architectural Elevation &amp; Form
                 </h3>
                 <p className="text-xs text-ink-sand leading-relaxed">
                   Depicting Lord Hanuman in an upright, watchful posture (<em>Vira-Abhaya Stance</em>) with the sacred mace (<em>Gada</em>) resting grounded and the right hand raised in divine blessing and reassurance. Integrated with traditional Odishan temple stone reliefs.
@@ -248,7 +248,7 @@ export default function HanumanMurtiCampaignPage() {
                   <Layers className="w-5 h-5 text-terracotta-dark" />
                 </div>
                 <h3 className="font-serif font-bold text-forest text-base">
-                  2. Civil Engineering &amp; Durability Concept
+                  Civil Engineering &amp; Durability Concept
                 </h3>
                 <p className="text-xs text-ink-sand leading-relaxed">
                   Structural design, site feasibility, and required clearances will be finalized following professional assessment and applicable statutory approvals. The conceptual engineering framework contemplates cyclone-resistant wind load engineering, high-grade reinforced materials, and durable exterior cladding suitable for regional conditions.
@@ -262,7 +262,7 @@ export default function HanumanMurtiCampaignPage() {
                   <Compass className="w-5 h-5 text-forest" />
                 </div>
                 <h3 className="font-serif font-bold text-forest text-base">
-                  3. Proposed Community Campus Concept
+                  Proposed Community Campus Concept
                 </h3>
                 <p className="text-xs text-ink-sand leading-relaxed">
                   Planned community campus features — including a community meditation space, remedial study reading rooms for rural youth, clean drinking water distribution points, and indigenous tree groves (<em>Pavitra Vana</em>) — represent proposed conceptual amenities to be phased subject to site approvals, master planning, and dedicated funding.
@@ -277,7 +277,7 @@ export default function HanumanMurtiCampaignPage() {
           <Reveal direction="up">
             <SectionHeader
               badge="Campaign Participation"
-              title="Be a Founding Part of This Historic Vision"
+              title="Support the Hanuman Murti Project"
               subtitle="Every contribution directly supports feasibility, land planning, and construction reserves under dedicated campaign supervision."
             />
           </Reveal>
@@ -287,7 +287,7 @@ export default function HanumanMurtiCampaignPage() {
               <div className="text-center space-y-2 max-w-2xl mx-auto">
                 <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-xs bg-sand text-forest-deep text-[11px] font-bold uppercase tracking-wider">
                   <Heart className="w-3.5 h-3.5 fill-current text-terracotta" />
-                  <span>Dedicated Campaign Fund: HANUMAN_MURTI</span>
+                  <span>Dedicated Campaign Fund: Hanuman Murti Project</span>
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
                   Select Your Voluntary Contribution

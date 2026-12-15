@@ -10,7 +10,6 @@ import {
   Users,
   ShieldCheck,
   ArrowRight,
-  Sparkles,
 } from "lucide-react";
 
 export function CompactHowMectWorks() {
@@ -55,8 +54,7 @@ export function CompactHowMectWorks() {
         {/* Section Header */}
         <Reveal direction="up" className="max-w-2xl mx-auto text-center space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xs bg-forest/10 text-forest text-[11px] font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Operational Architecture</span>
+            <span>Our Process</span>
           </div>
           <h2
             id="how-works-heading"
@@ -65,7 +63,7 @@ export function CompactHowMectWorks() {
             How MECT Works
           </h2>
           <p className="text-xs sm:text-sm text-ink-sand leading-relaxed font-sans">
-            A disciplined four-step operating approach connecting grassroots community needs with responsible trustee governance and transparent field execution.
+            How contributions and volunteer support move from community needs assessment to verified field delivery under Trustee oversight.
           </p>
         </Reveal>
 

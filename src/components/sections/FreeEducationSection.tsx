@@ -186,7 +186,7 @@ export function FreeEducationSection() {
           <Reveal direction="up">
             <div className="inline-flex items-center gap-2 rounded-xs border border-terracotta/30 bg-white/80 px-3 py-1 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-terracotta-dark font-sans shadow-2xs">
               <GraduationCap className="w-3.5 h-3.5 text-terracotta-dark shrink-0" aria-hidden="true" />
-              <span>Institutional Education Commitment</span>
+              <span>Education &amp; Scholarships</span>
             </div>
           </Reveal>
 
@@ -195,7 +195,7 @@ export function FreeEducationSection() {
               id="free-education-heading"
               className="font-serif text-[clamp(1.85rem,4.4vw,2.75rem)] font-bold text-forest tracking-tight leading-[1.18] [text-wrap:balance]"
             >
-              Free Education &amp; Higher Learning Scholarship Showcase
+              Free Education &amp; Higher Learning Scholarships
             </h2>
           </Reveal>
 

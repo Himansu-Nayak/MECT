@@ -151,7 +151,7 @@ export default function ImpactPage() {
         </svg>
         <PageHero
         title="Documented Community Impact Across Our Work"
-        description="Understand programme reach, community outcomes and the work behind the numbers. Geographic expansion plans are distinguished from active programme locations."
+        description="Programme reach, community outcomes, and verified activity across active centres in Odisha, alongside planned outreach districts."
         breadcrumbs={[{ label: "Community Impact" }]}
         actions={
           <>
@@ -176,9 +176,9 @@ export default function ImpactPage() {
       <section id="metrics" className="py-20 md:py-28 bg-cream">
         <Container size="default" className="space-y-14">
           <SectionHeader
-            badge="Verified Ground Telemetry"
+            badge="Reported Figures"
             title="Impact Across Four Connected Development Areas"
-            subtitle="Programme indicators are drawn from the trust's reported activity records; figures should be refreshed with the relevant reporting period before publication."
+            subtitle="Programme indicators compiled from the Trust's reported activity records across Balangir and partner centres."
             align="center"
           />
 
@@ -236,7 +236,7 @@ export default function ImpactPage() {
           <SectionHeader
             badge="Reach & Presence"
             title="Where We Work: Current Presence & Outreach Priorities"
-            subtitle="The map of activity must distinguish established programme locations, liaison offices, outreach areas and planned expansion. A listed district is not automatically an active project location."
+            subtitle="Active programme hubs in Balangir, our administrative liaison office in Bhubaneswar, and districts identified for phased outreach."
             align="center"
           />
 

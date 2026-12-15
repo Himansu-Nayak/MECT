@@ -41,8 +41,8 @@ export default function CampaignsDirectoryPage() {
         <Reveal direction="up">
           <SectionHeader
             badge="Active &amp; Proposed Initiatives"
-            title="Featured Institutional Undertakings"
-            subtitle="Explore our dedicated campaign efforts with strictly segregated project ledgers and transparent oversight."
+            title="Special Initiatives &amp; Campaigns"
+            subtitle="Dedicated charitable campaigns with segregated project ledgers and Trustee oversight."
           />
         </Reveal>
 
@@ -53,7 +53,7 @@ export default function CampaignsDirectoryPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <Badge variant="gold">Hanuman Murti Project</Badge>
-                  <span className="text-[11px] font-mono text-ink-muted">Code: HANUMAN_MURTI</span>
+                  <span className="text-[11px] font-mono text-ink-muted">Balangir, Odisha</span>
                 </div>
                 <HanumanMurtiVisual variant="card" className="h-64" />
                 <div>
@@ -65,7 +65,7 @@ export default function CampaignsDirectoryPage() {
                   </p>
                 </div>
                 <p className="text-xs sm:text-sm text-ink-sand leading-relaxed">
-                  A monumental cultural landmark celebrating Lord Hanuman as the supreme emblem of selfless service (Seva) and courage. Contributions are isolated under Sub-Ledger HANUMAN_MURTI with a separate dedicated bank account.
+                  A monumental cultural landmark celebrating Lord Hanuman as the supreme emblem of selfless service (Seva) and courage. Contributions are isolated under a dedicated Hanuman Murti Project sub-ledger with a separate dedicated bank account.
                 </p>
               </div>
               <div className="pt-4 border-t border-border-soft flex items-center justify-between gap-3">
@@ -92,7 +92,7 @@ export default function CampaignsDirectoryPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <Badge variant="forest">Proposed Target • Up to 200 Students</Badge>
-                  <span className="text-[11px] font-mono text-ink-muted">Code: EDUCATION_LEARNING</span>
+                  <span className="text-[11px] font-mono text-ink-muted">Education &amp; Learning</span>
                 </div>
                 <div className="relative h-64 w-full rounded-xs overflow-hidden border border-border-soft group bg-forest shadow-xs">
                   <Image

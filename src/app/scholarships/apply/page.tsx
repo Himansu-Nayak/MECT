@@ -403,7 +403,7 @@ export default function ScholarshipApplyPage() {
         {/* Header Section */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cream text-terracotta-dark text-xs font-bold uppercase tracking-wider mb-3">
-            <Lock className="w-3.5 h-3.5" /> Direct College Disbursal Architecture
+            <Lock className="w-3.5 h-3.5" /> Direct College Fee Disbursal
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-terracotta-dark tracking-tight">
             Institutional Higher Education Scholarship Application
