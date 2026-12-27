@@ -342,8 +342,14 @@ export default function AdminCollectionPage() {
                         <td className="py-2 font-mono">{String(l.entryReference)}</td>
                         <td>{String(l.eventType)}</td>
                         <td className="font-semibold">₹{Number(l.amount || 0).toLocaleString("en-IN")}</td>
-                        <td>{String(l.projectCode || "—")}</td>
-                        <td>{String(l.staffCode || "—")}</td>
+                        <td>
+                          <div className="font-medium">{String(l.projectName || l.projectCode || "—")}</div>
+                          {l.projectName && l.projectCode ? <div className="font-mono text-[10px] text-ink-muted">{String(l.projectCode)}</div> : null}
+                        </td>
+                        <td>
+                          <div className="font-medium">{String(l.staffName || "—")}</div>
+                          {l.staffCode ? <div className="font-mono text-[10px] text-ink-muted">{String(l.staffCode)}{l.staffId ? ` · ID #${String(l.staffId)}` : ""}</div> : l.staffId ? <div className="font-mono text-[10px] text-ink-muted">ID #{String(l.staffId)}</div> : null}
+                        </td>
                         <td>{String(l.actorUsername)}</td>
                         <td>{l.createdAt ? new Date(String(l.createdAt)).toLocaleDateString("en-IN") : "—"}</td>
                       </tr>
