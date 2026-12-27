@@ -82,6 +82,7 @@ public class SecurityConfig {
                 .requestMatchers("/auth/login", "/auth/refresh").permitAll()
                 .requestMatchers("/portal/auth/request-otp", "/portal/auth/verify-otp", "/portal/auth/google", "/portal/auth/refresh").permitAll()
                 .requestMatchers("/portal/**").hasAnyRole("GENERAL_USER", "DONOR")
+                .requestMatchers("/staff/**").hasAnyRole("COLLECTION_STAFF", "SUPER_ADMIN", "TRUSTEE", "ADMIN", "FINANCE_OFFICER")
                 .requestMatchers("/auth/logout", "/auth/me").authenticated()
                 .requestMatchers("/admin/**").hasAnyRole(
                         "SUPER_ADMIN", "TRUSTEE", "ADMIN", "APPLICATION_REVIEWER", "FINANCE_OFFICER",

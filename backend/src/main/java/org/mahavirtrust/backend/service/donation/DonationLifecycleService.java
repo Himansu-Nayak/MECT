@@ -20,6 +20,9 @@ import org.mahavirtrust.backend.service.receipt.ReceiptPdfService;
 import org.mahavirtrust.backend.util.HmacCryptoUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.mahavirtrust.backend.service.collection.CollectionFinancialService;
+import org.mahavirtrust.backend.service.collection.StaffAndProjectService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -71,6 +74,15 @@ public class DonationLifecycleService {
     private final String activeProviderName;
     private final int qrExpiryMinutes;
     private final boolean schedulingEnabled;
+
+    @Autowired(required = false)
+    private StaffAndProjectService staffAndProjectService;
+
+    @Autowired(required = false)
+    private CollectionProjectRepository collectionProjectRepository;
+
+    @Autowired(required = false)
+    private CollectionFinancialService collectionFinancialService;
 
     public DonationLifecycleService(
             DonationProgrammeRepository programmeRepository,
@@ -215,6 +227,20 @@ public class DonationLifecycleService {
                 + UUID.randomUUID().toString().substring(0, 6).toUpperCase(Locale.ROOT));
         donation.setPortalUser(portalUser);
         donation.setProgramme(programme);
+
+        if (req.staffQrToken() != null && !req.staffQrToken().isBlank() && staffAndProjectService != null) {
+            StaffQrIdentity qr = staffAndProjectService.validateActiveQrToken(req.staffQrToken());
+            donation.setStaffQr(qr);
+            donation.setStaff(qr.getStaff());
+        }
+        if (req.collectionProjectCode() != null && !req.collectionProjectCode().isBlank() && collectionProjectRepository != null) {
+            CollectionProject cp = collectionProjectRepository.findByProjectCode(req.collectionProjectCode().trim())
+                    .orElseThrow(() -> new IllegalArgumentException("Collection project not found: " + req.collectionProjectCode()));
+            if (!"ACTIVE".equals(cp.getStatus())) {
+                throw new IllegalArgumentException("Donations are not permitted for non-active project: " + cp.getStatus());
+            }
+            donation.setCollectionProject(cp);
+        }
         donation.setAmount(req.amount().setScale(2, RoundingMode.HALF_UP));
         donation.setCurrency("INR");
         donation.setFrequency("ONE_TIME");
@@ -794,6 +820,10 @@ public class DonationLifecycleService {
         recordReconciliation(donation, payment, prevStatus, "SUCCESSFUL", source, actor,
                 "Payment verified (" + source + "), providerPaymentId=" + payment.getProviderPaymentId());
 
+        if (collectionFinancialService != null) {
+            collectionFinancialService.recordVerifiedOnlineDonationToLedger(donation, actor);
+        }
+
         // Promote linked General User -> Donor safely without creating a separate
         // account
         grantDonorRoleAndIssueReceiptAndNotify(donation, payment, actor);
@@ -1022,7 +1052,16 @@ public class DonationLifecycleService {
         }
 
         String prevStatus = payment.getStatus();
+        if (refundedAmount == null || refundedAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Refund amount must be greater than zero.");
+        }
+        if (!"SUCCESSFUL".equals(prevStatus) && !"PARTIALLY_REFUNDED".equals(prevStatus)) {
+            throw new IllegalStateException("Cannot process refund for uncaptured payment status: " + prevStatus);
+        }
         BigDecimal totalRefunded = payment.getRefundedAmount().add(refundedAmount);
+        if (totalRefunded.compareTo(payment.getAmount()) > 0) {
+            throw new IllegalStateException("Total refund amount exceeds captured payment amount.");
+        }
         String targetStatus = totalRefunded.compareTo(payment.getAmount()) >= 0 ? "REFUNDED" : "PARTIALLY_REFUNDED";
         payment.setRefundedAmount(totalRefunded);
         payment.setStatus(targetStatus);
@@ -1031,6 +1070,14 @@ public class DonationLifecycleService {
         Donation donation = payment.getDonation();
         donation.setStatus(targetStatus);
         donationRepository.save(donation);
+
+        if (collectionFinancialService != null) {
+            collectionFinancialService.recordRefundToLedger(
+                    donation,
+                    refundedAmount,
+                    refundId != null ? refundId : providerEventId,
+                    actor);
+        }
 
         recordReconciliation(donation, payment, prevStatus, targetStatus, "WEBHOOK", actor,
                 "Refund recorded: INR " + refundedAmount.toPlainString());

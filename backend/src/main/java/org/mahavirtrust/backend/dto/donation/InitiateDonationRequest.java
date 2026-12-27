@@ -39,7 +39,13 @@ public record InitiateDonationRequest(
 
         Boolean communicationConsent,
 
-        Boolean whatsappConsent
+        Boolean whatsappConsent,
+
+        @Size(max = 100)
+        String staffQrToken,
+
+        @Size(max = 40)
+        String collectionProjectCode
 ) {
     public InitiateDonationRequest {
         if (anonymous == null) {
@@ -71,7 +77,7 @@ public record InitiateDonationRequest(
             boolean anonymous,
             String paymentMethod) {
         this(programmeCode, amount, donorName, donorEmail, donorPhone, donorAddress, donorPan,
-                dedicationMessage, anonymous, paymentMethod, Boolean.TRUE, Boolean.FALSE);
+                dedicationMessage, anonymous, paymentMethod, Boolean.TRUE, Boolean.FALSE, null, null);
     }
 
     public InitiateDonationRequest(
@@ -87,6 +93,23 @@ public record InitiateDonationRequest(
             String paymentMethod,
             Boolean communicationConsent) {
         this(programmeCode, amount, donorName, donorEmail, donorPhone, donorAddress, donorPan,
-                dedicationMessage, anonymous, paymentMethod, communicationConsent, Boolean.FALSE);
+                dedicationMessage, anonymous, paymentMethod, communicationConsent, Boolean.FALSE, null, null);
+    }
+
+    public InitiateDonationRequest(
+            String programmeCode,
+            BigDecimal amount,
+            String donorName,
+            String donorEmail,
+            String donorPhone,
+            String donorAddress,
+            String donorPan,
+            String dedicationMessage,
+            Boolean anonymous,
+            String paymentMethod,
+            Boolean communicationConsent,
+            Boolean whatsappConsent) {
+        this(programmeCode, amount, donorName, donorEmail, donorPhone, donorAddress, donorPan,
+                dedicationMessage, anonymous, paymentMethod, communicationConsent, whatsappConsent, null, null);
     }
 }

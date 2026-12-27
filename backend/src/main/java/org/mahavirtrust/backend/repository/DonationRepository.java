@@ -21,6 +21,8 @@ public interface DonationRepository extends JpaRepository<Donation, Long> {
     List<Donation> findByDonorPhoneAndPortalUserIsNull(String donorPhone);
     Page<Donation> findByStatusOrderByCreatedAtDesc(String status, Pageable pageable);
     Page<Donation> findAllByOrderByCreatedAtDesc(Pageable pageable);
+    List<Donation> findByStaff_IdOrderByCreatedAtDesc(Long staffId);
+    List<Donation> findByCollectionProject_IdOrderByCreatedAtDesc(Long projectId);
 
     @Query("SELECT COALESCE(SUM(d.amount), 0) FROM Donation d WHERE d.portalUser.id = :userId AND d.status = 'SUCCESSFUL'")
     BigDecimal sumSuccessfulAmountByUserId(@Param("userId") Long userId);
