@@ -22,6 +22,10 @@ public class StaffProfile {
     @Column(nullable = false, length = 120)
     private String designation;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "designation_id")
+    private StaffDesignation designationRef;
+
     @Column(length = 30)
     private String phone;
 
@@ -50,6 +54,8 @@ public class StaffProfile {
     public void setStaffCode(String staffCode) { this.staffCode = staffCode; }
     public String getDesignation() { return designation; }
     public void setDesignation(String designation) { this.designation = designation; }
+    public StaffDesignation getDesignationRef() { return designationRef; }
+    public void setDesignationRef(StaffDesignation designationRef) { this.designationRef = designationRef; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
     public String getBranchName() { return branchName; }

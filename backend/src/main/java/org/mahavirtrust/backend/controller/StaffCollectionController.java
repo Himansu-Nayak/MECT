@@ -6,7 +6,12 @@ import jakarta.validation.constraints.*;
 import org.mahavirtrust.backend.entity.*;
 import org.mahavirtrust.backend.repository.*;
 import org.mahavirtrust.backend.service.collection.CollectionFinancialService;
+import org.mahavirtrust.backend.service.collection.ExpenseAttachmentService;
+import org.mahavirtrust.backend.service.collection.ProjectTaskService;
 import org.mahavirtrust.backend.service.collection.StaffAndProjectService;
+import org.mahavirtrust.backend.service.collection.WorkforceExpenseService;
+import org.mahavirtrust.backend.service.collection.WorkforceNotificationService;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -40,14 +45,43 @@ public class StaffCollectionController {
             @NotEmpty List<Long> cashCollectionIds
     ) {}
 
+    public record StaffExpenseRequest(
+            @NotNull Long projectId,
+            @Size(max = 160) String title,
+            @NotBlank @Size(max = 80) String category,
+            @NotBlank @Size(max = 500) String description,
+            @NotNull @DecimalMin("0.01") BigDecimal amount,
+            LocalDate expenseDate,
+            @Size(max = 160) String vendorName,
+            @Size(max = 40) String paymentMode,
+            @Size(max = 120) String transactionReference,
+            @Size(max = 500) String notes,
+            Boolean submitImmediately
+    ) {}
+
+    public record StaffTaskUpdateRequest(
+            @NotBlank String status,
+            @Size(max = 1000) String completionNotes,
+            @Size(max = 255) String evidenceDocRef
+    ) {}
+
     private final StaffProfileRepository staffRepository;
     private final ProjectAssignmentRepository assignmentRepository;
     private final StaffQrIdentityRepository qrRepository;
     private final CashCollectionRepository cashCollectionRepository;
     private final CashHandoverRepository handoverRepository;
     private final DonationRepository donationRepository;
+    private final ProjectExpenseRepository expenseRepository;
+    private final ExpenseAttachmentRepository expenseAttachmentRepository;
+    private final ExpenseStatusHistoryRepository expenseHistoryRepository;
+    private final ProjectTaskRepository taskRepository;
+    private final TaskActivityHistoryRepository taskHistoryRepository;
     private final StaffAndProjectService staffAndProjectService;
     private final CollectionFinancialService financialService;
+    private final WorkforceExpenseService workforceExpenseService;
+    private final ExpenseAttachmentService attachmentService;
+    private final ProjectTaskService projectTaskService;
+    private final WorkforceNotificationService notificationService;
 
     public StaffCollectionController(
             StaffProfileRepository staffRepository,
@@ -56,16 +90,34 @@ public class StaffCollectionController {
             CashCollectionRepository cashCollectionRepository,
             CashHandoverRepository handoverRepository,
             DonationRepository donationRepository,
+            ProjectExpenseRepository expenseRepository,
+            ExpenseAttachmentRepository expenseAttachmentRepository,
+            ExpenseStatusHistoryRepository expenseHistoryRepository,
+            ProjectTaskRepository taskRepository,
+            TaskActivityHistoryRepository taskHistoryRepository,
             StaffAndProjectService staffAndProjectService,
-            CollectionFinancialService financialService) {
+            CollectionFinancialService financialService,
+            WorkforceExpenseService workforceExpenseService,
+            ExpenseAttachmentService attachmentService,
+            ProjectTaskService projectTaskService,
+            WorkforceNotificationService notificationService) {
         this.staffRepository = staffRepository;
         this.assignmentRepository = assignmentRepository;
         this.qrRepository = qrRepository;
         this.cashCollectionRepository = cashCollectionRepository;
         this.handoverRepository = handoverRepository;
         this.donationRepository = donationRepository;
+        this.expenseRepository = expenseRepository;
+        this.expenseAttachmentRepository = expenseAttachmentRepository;
+        this.expenseHistoryRepository = expenseHistoryRepository;
+        this.taskRepository = taskRepository;
+        this.taskHistoryRepository = taskHistoryRepository;
         this.staffAndProjectService = staffAndProjectService;
         this.financialService = financialService;
+        this.workforceExpenseService = workforceExpenseService;
+        this.attachmentService = attachmentService;
+        this.projectTaskService = projectTaskService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/dashboard")
@@ -210,6 +262,94 @@ public class StaffCollectionController {
         totals.put("onlineVerifiedTotal", onlineVerified);
         totals.put("totalVerifiedCollected", cashVerified.add(onlineVerified));
 
+        List<ProjectExpense> staffExpenses = expenseRepository.findByStaff_IdOrderByCreatedAtDesc(staff.getId());
+        List<Map<String, Object>> expenseDtos = staffExpenses.stream().map(e -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", e.getId());
+            m.put("expenseReference", e.getExpenseReference());
+            m.put("projectId", e.getProject().getId());
+            m.put("projectCode", e.getProject().getProjectCode());
+            m.put("projectName", e.getProject().getName());
+            m.put("title", e.getTitle());
+            m.put("category", e.getCategory());
+            m.put("description", e.getDescription());
+            m.put("amount", e.getAmount());
+            m.put("expenseDate", e.getExpenseDate());
+            m.put("vendorName", e.getVendorName());
+            m.put("paymentMode", e.getPaymentMode());
+            m.put("transactionReference", e.getTransactionReference());
+            m.put("notes", e.getNotes());
+            m.put("supportingDocRef", e.getSupportingDocRef());
+            m.put("status", e.getStatus());
+            m.put("approvedBy", e.getApprovedBy());
+            m.put("approvedAt", e.getApprovedAt());
+            m.put("paymentReference", e.getPaymentReference());
+            m.put("paidBy", e.getPaidBy());
+            m.put("paidAt", e.getPaidAt());
+            m.put("rejectionReason", e.getRejectionReason());
+            m.put("clarificationNotes", e.getClarificationNotes());
+            m.put("createdAt", e.getCreatedAt());
+            m.put("attachments", expenseAttachmentRepository.findByExpense_IdOrderByCreatedAtDesc(e.getId()).stream().map(a -> Map.of(
+                    "id", a.getId(),
+                    "originalFilename", a.getOriginalFilename(),
+                    "contentType", a.getContentType(),
+                    "fileSize", a.getFileSize()
+            )).toList());
+            m.put("history", expenseHistoryRepository.findByExpense_IdOrderByCreatedAtAsc(e.getId()).stream().map(h -> Map.of(
+                    "fromStatus", h.getFromStatus() != null ? h.getFromStatus() : "",
+                    "toStatus", h.getToStatus(),
+                    "actorUsername", h.getActorUsername(),
+                    "notes", h.getNotes() != null ? h.getNotes() : "",
+                    "createdAt", h.getCreatedAt()
+            )).toList());
+            return m;
+        }).toList();
+
+        BigDecimal expSubmittedAmt = staffExpenses.stream()
+                .filter(e -> !"DRAFT".equals(e.getStatus()))
+                .map(ProjectExpense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal expApprovedAmt = staffExpenses.stream()
+                .filter(e -> Set.of("APPROVED", "PAID").contains(e.getStatus()))
+                .map(ProjectExpense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal expPaidAmt = staffExpenses.stream()
+                .filter(e -> "PAID".equals(e.getStatus()))
+                .map(ProjectExpense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        Map<String, Object> expenseSummary = new LinkedHashMap<>();
+        expenseSummary.put("totalSubmittedCount", staffExpenses.stream().filter(e -> !"DRAFT".equals(e.getStatus())).count());
+        expenseSummary.put("pendingCount", staffExpenses.stream().filter(e -> "PENDING_APPROVAL".equals(e.getStatus())).count());
+        expenseSummary.put("approvedCount", staffExpenses.stream().filter(e -> "APPROVED".equals(e.getStatus())).count());
+        expenseSummary.put("rejectedCount", staffExpenses.stream().filter(e -> "REJECTED".equals(e.getStatus())).count());
+        expenseSummary.put("paidCount", staffExpenses.stream().filter(e -> "PAID".equals(e.getStatus())).count());
+        expenseSummary.put("totalSubmittedAmount", expSubmittedAmt);
+        expenseSummary.put("totalApprovedAmount", expApprovedAmt);
+        expenseSummary.put("totalPaidAmount", expPaidAmt);
+
+        List<Map<String, Object>> taskDtos = taskRepository.findByAssignedStaff_IdOrderByCreatedAtDesc(staff.getId()).stream().map(t -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", t.getId());
+            m.put("taskReference", t.getTaskReference());
+            m.put("projectId", t.getProject().getId());
+            m.put("projectCode", t.getProject().getProjectCode());
+            m.put("projectName", t.getProject().getName());
+            m.put("title", t.getTitle());
+            m.put("description", t.getDescription());
+            m.put("priority", t.getPriority());
+            m.put("startDate", t.getStartDate());
+            m.put("dueDate", t.getDueDate());
+            m.put("status", t.getStatus());
+            m.put("assignedBy", t.getAssignedBy());
+            m.put("completionNotes", t.getCompletionNotes());
+            m.put("history", taskHistoryRepository.findByTask_IdOrderByCreatedAtAsc(t.getId()).stream().map(h -> Map.of(
+                    "fromStatus", h.getFromStatus() != null ? h.getFromStatus() : "",
+                    "toStatus", h.getToStatus(),
+                    "actorUsername", h.getActorUsername(),
+                    "notes", h.getNotes() != null ? h.getNotes() : "",
+                    "createdAt", h.getCreatedAt()
+            )).toList());
+            return m;
+        }).toList();
+
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("profile", profileMap);
         response.put("qr", qrMap);
@@ -219,6 +359,12 @@ public class StaffCollectionController {
         response.put("onlineAttributedDonations", onlineDtos);
         response.put("directTransferClaims", directClaimDtos);
         response.put("handovers", handoverDtos);
+        response.put("expenseCategories", workforceExpenseService.listCategories(true));
+        response.put("expenses", expenseDtos);
+        response.put("expenseSummary", expenseSummary);
+        response.put("tasks", taskDtos);
+        response.put("notifications", notificationService.listForUser(auth.getName()));
+        response.put("unreadNotificationCount", notificationService.unreadCountForUser(auth.getName()));
         return ResponseEntity.ok(response);
     }
 
@@ -273,6 +419,109 @@ public class StaffCollectionController {
                 "expectedAmount", saved.getExpectedAmount(),
                 "status", saved.getStatus()
         ));
+    }
+
+    @PostMapping("/expenses")
+    public ResponseEntity<Map<String, Object>> submitExpense(
+            Authentication auth,
+            @Valid @RequestBody StaffExpenseRequest req,
+            HttpServletRequest request) {
+        ProjectExpense saved = workforceExpenseService.submitOrSaveDraftStaffExpense(
+                auth.getName(), req.projectId(), req.title(), req.category(), req.description(),
+                req.amount(), req.expenseDate(), req.vendorName(), req.paymentMode(),
+                req.transactionReference(), req.notes(),
+                req.submitImmediately() == null || req.submitImmediately(),
+                getClientIp(request)
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "id", saved.getId(),
+                "expenseReference", saved.getExpenseReference(),
+                "status", saved.getStatus(),
+                "amount", saved.getAmount()
+        ));
+    }
+
+    @PutMapping("/expenses/{id}")
+    public ResponseEntity<Map<String, Object>> updateDraftOrClarifyExpense(
+            @PathVariable Long id,
+            Authentication auth,
+            @Valid @RequestBody StaffExpenseRequest req,
+            HttpServletRequest request) {
+        ProjectExpense saved = workforceExpenseService.updateDraftOrClarifyExpense(
+                auth.getName(), id, req.title(), req.category(), req.description(),
+                req.amount(), req.expenseDate(), req.vendorName(), req.paymentMode(),
+                req.transactionReference(), req.notes(),
+                Boolean.TRUE.equals(req.submitImmediately()),
+                getClientIp(request)
+        );
+        return ResponseEntity.ok(Map.of(
+                "id", saved.getId(),
+                "expenseReference", saved.getExpenseReference(),
+                "status", saved.getStatus()
+        ));
+    }
+
+    @PostMapping(value = "/expenses/{id}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, Object>> uploadExpenseAttachment(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file,
+            Authentication auth,
+            HttpServletRequest request) {
+        ExpenseAttachment saved = attachmentService.uploadAttachment(id, file, auth.getName(), false, getClientIp(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "id", saved.getId(),
+                "originalFilename", saved.getOriginalFilename(),
+                "contentType", saved.getContentType(),
+                "fileSize", saved.getFileSize()
+        ));
+    }
+
+    @GetMapping("/expenses/{id}/attachments/{attId}")
+    public ResponseEntity<byte[]> downloadOwnExpenseAttachment(
+            @PathVariable Long id,
+            @PathVariable Long attId,
+            Authentication auth) {
+        ExpenseAttachmentService.LoadedAttachment loaded = attachmentService.loadAuthorizedAttachment(id, attId, auth.getName(), false);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(loaded.metadata().getContentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + loaded.metadata().getOriginalFilename().replace("\"", "") + "\"")
+                .body(loaded.bytes());
+    }
+
+    @PatchMapping("/tasks/{id}")
+    public ResponseEntity<Map<String, Object>> updateOwnTask(
+            @PathVariable Long id,
+            Authentication auth,
+            @Valid @RequestBody StaffTaskUpdateRequest req,
+            HttpServletRequest request) {
+        ProjectTask saved = projectTaskService.updateTaskByStaff(
+                id, req.status(), req.completionNotes(), req.evidenceDocRef(), auth.getName(), getClientIp(request)
+        );
+        return ResponseEntity.ok(Map.of(
+                "id", saved.getId(),
+                "taskReference", saved.getTaskReference(),
+                "status", saved.getStatus()
+        ));
+    }
+
+    @GetMapping("/notifications")
+    public ResponseEntity<Map<String, Object>> getNotifications(Authentication auth) {
+        return ResponseEntity.ok(Map.of(
+                "unreadCount", notificationService.unreadCountForUser(auth.getName()),
+                "items", notificationService.listForUser(auth.getName())
+        ));
+    }
+
+    @PostMapping("/notifications/{id}/read")
+    public ResponseEntity<Map<String, Object>> markNotificationRead(@PathVariable Long id, Authentication auth) {
+        WorkforceNotification n = notificationService.markRead(id, auth.getName());
+        return ResponseEntity.ok(Map.of("id", n.getId(), "read", n.isRead()));
+    }
+
+    @PostMapping("/notifications/read-all")
+    public ResponseEntity<Map<String, String>> markAllNotificationsRead(Authentication auth) {
+        notificationService.markAllRead(auth.getName());
+        return ResponseEntity.ok(Map.of("status", "OK"));
     }
 
     private String getClientIp(HttpServletRequest request) {

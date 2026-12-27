@@ -58,6 +58,13 @@ public class StaffCollectionAccountabilityTests {
     @Autowired private ProjectExpenseRepository expenseRepository;
     @Autowired private BankDepositRepository depositRepository;
     @Autowired private FinancialLedgerEntryRepository ledgerRepository;
+    @Autowired private ExpenseStatusHistoryRepository expenseHistoryRepository;
+    @Autowired private ExpenseAttachmentRepository expenseAttachmentRepository;
+    @Autowired private TaskActivityHistoryRepository taskHistoryRepository;
+    @Autowired private ProjectTaskRepository taskRepository;
+    @Autowired private StaffProfileAuditHistoryRepository staffAuditRepository;
+    @Autowired private WorkforceNotificationRepository notificationRepository;
+    @Autowired private StaffDesignationRepository designationRepository;
     @Autowired private ManualBankTransferClaimRepository manualClaimRepository;
     @Autowired private DonationRepository donationRepository;
     @Autowired private PasswordEncoder passwordEncoder;
@@ -96,8 +103,13 @@ public class StaffCollectionAccountabilityTests {
     }
 
     private void cleanCollectionTables() {
+        notificationRepository.deleteAll();
+        taskHistoryRepository.deleteAll();
+        taskRepository.deleteAll();
         ledgerRepository.deleteAll();
         depositRepository.deleteAll();
+        expenseHistoryRepository.deleteAll();
+        expenseAttachmentRepository.deleteAll();
         expenseRepository.deleteAll();
         handoverItemRepository.deleteAll();
         handoverRepository.deleteAll();
@@ -107,6 +119,7 @@ public class StaffCollectionAccountabilityTests {
         qrRepository.deleteAll();
         assignmentRepository.deleteAll();
         projectRepository.deleteAll();
+        staffAuditRepository.deleteAll();
         staffRepository.deleteAll();
     }
 
@@ -1476,5 +1489,338 @@ public class StaffCollectionAccountabilityTests {
                 .andReturn().getResponse().getContentAsString();
         String[] csvLines = csv.trim().split("\\r?\\n");
         assertThat(csvLines.length).isEqualTo(10); // header + 9 ledger rows
+    }
+
+    @Test
+    @DisplayName("Phase 2-5 & 11: Staff expenses lifecycle, attachments, immutability, payment & security")
+    void staffExpensesLifecycleAttachmentsSecurityAndPaidLedger() throws Exception {
+        long ts = System.nanoTime();
+        String s1Resp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", "exp_s1_" + ts,
+                                "email", "exp_s1_" + ts + "@mect.org.in",
+                                "password", "StaffPass#2026",
+                                "fullName", "Expense Staff 1",
+                                "designation", "Field Coordinator"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode s1 = objectMapper.readTree(s1Resp);
+        String s1Token = jwtTokenProvider.generateAccessToken("exp_s1_" + ts, Role.ROLE_COLLECTION_STAFF.name());
+
+        String s2Resp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", "exp_s2_" + ts,
+                                "email", "exp_s2_" + ts + "@mect.org.in",
+                                "password", "StaffPass#2026",
+                                "fullName", "Expense Staff 2",
+                                "designation", "Collection Officer"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String s2Token = jwtTokenProvider.generateAccessToken("exp_s2_" + ts, Role.ROLE_COLLECTION_STAFF.name());
+
+        String p1Resp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Expense Project " + ts,
+                                "fundingTarget", 50000.00,
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long p1Id = objectMapper.readTree(p1Resp).path("id").asLong();
+        String p1Code = objectMapper.readTree(p1Resp).path("projectCode").asString();
+
+        // Assign s1 only
+        mockMvc.perform(post("/admin/collection/projects/" + p1Id + "/assign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", s1.path("id").asLong()))))
+                .andExpect(status().isOk());
+
+        // Seed project balance via verified SBI claim (5000.00)
+        String utr = "UTREXP" + ts;
+        String claimResp = mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 5000.00),
+                                Map.entry("donorName", "Fund Donor"),
+                                Map.entry("donorEmail", "fund@example.org"),
+                                Map.entry("donorPhone", "9876543210"),
+                                Map.entry("utrReference", utr),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", s1.path("qrToken").asString()),
+                                Map.entry("collectionProjectCode", p1Code)
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String claimRef = objectMapper.readTree(claimResp).path("claimReference").asString();
+        mockMvc.perform(post("/admin/manual-claims/" + claimRef + "/review")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"VERIFIED\",\"bankStatementReference\":\"STMT-EXP-1\"}"))
+                .andExpect(status().isOk());
+
+        // Security: s2 (unassigned) cannot submit expense for p1
+        mockMvc.perform(post("/staff/expenses")
+                        .header("Authorization", "Bearer " + s2Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", p1Id,
+                                "category", "Transportation",
+                                "description", "Unauthorized attempt",
+                                "amount", 200.00
+                        ))))
+                .andExpect(status().isForbidden());
+
+        // s1 saves DRAFT expense
+        String draftResp = mockMvc.perform(post("/staff/expenses")
+                        .header("Authorization", "Bearer " + s1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", p1Id,
+                                "title", "Field Auto Travel",
+                                "category", "Transportation",
+                                "description", "Travel to village school",
+                                "amount", 450.00,
+                                "submitImmediately", false
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.expenseReference").value(org.hamcrest.Matchers.startsWith("MECT-EXP-")))
+                .andReturn().getResponse().getContentAsString();
+        long expId = objectMapper.readTree(draftResp).path("id").asLong();
+
+        // s1 edits DRAFT and submits (PENDING_APPROVAL)
+        mockMvc.perform(put("/staff/expenses/" + expId)
+                        .header("Authorization", "Bearer " + s1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", p1Id,
+                                "title", "Field Auto Travel Updated",
+                                "category", "Transportation",
+                                "description", "Travel to village school (updated)",
+                                "amount", 500.00,
+                                "submitImmediately", true
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+
+        // Submitted expense is immutable (s1 cannot edit PENDING_APPROVAL)
+        mockMvc.perform(put("/staff/expenses/" + expId)
+                        .header("Authorization", "Bearer " + s1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", p1Id,
+                                "category", "Transportation",
+                                "description", "Silent tamper",
+                                "amount", 999.00
+                        ))))
+                .andExpect(status().isConflict());
+
+        // Attachment upload: reject executable, accept PNG, block s2 download
+        org.springframework.mock.web.MockMultipartFile badFile = new org.springframework.mock.web.MockMultipartFile(
+                "file", "malware.exe", "application/octet-stream", new byte[]{1, 2, 3});
+        mockMvc.perform(multipart("/staff/expenses/" + expId + "/attachments").file(badFile)
+                        .header("Authorization", "Bearer " + s1Token))
+                .andExpect(status().isBadRequest());
+
+        org.springframework.mock.web.MockMultipartFile goodFile = new org.springframework.mock.web.MockMultipartFile(
+                "file", "receipt.png", "image/png", new byte[]{(byte) 137, 80, 78, 71});
+        String attResp = mockMvc.perform(multipart("/staff/expenses/" + expId + "/attachments").file(goodFile)
+                        .header("Authorization", "Bearer " + s1Token))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long attId = objectMapper.readTree(attResp).path("id").asLong();
+
+        mockMvc.perform(get("/staff/expenses/" + expId + "/attachments/" + attId)
+                        .header("Authorization", "Bearer " + s2Token))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/staff/expenses/" + expId + "/attachments/" + attId)
+                        .header("Authorization", "Bearer " + s1Token))
+                .andExpect(status().isOk());
+
+        // Clarification -> Staff revises -> Finance approves -> Finance marks PAID
+        mockMvc.perform(post("/admin/collection/expenses/" + expId + "/clarify")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"clarificationNotes\":\"Please specify route\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("NEEDS_INFORMATION"));
+
+        mockMvc.perform(put("/staff/expenses/" + expId)
+                        .header("Authorization", "Bearer " + s1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", p1Id,
+                                "category", "Transportation",
+                                "description", "Balangir to Patnagarh school visit",
+                                "amount", 500.00,
+                                "submitImmediately", true
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+
+        // s1 cannot approve own expense
+        mockMvc.perform(post("/admin/collection/expenses/" + expId + "/decision")
+                        .header("Authorization", "Bearer " + s1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"approved\":true}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/admin/collection/expenses/" + expId + "/decision")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"approved\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        mockMvc.perform(post("/admin/collection/expenses/" + expId + "/pay")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"paymentReference\":\"NEFT-REIMB-2027\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"));
+
+        // Duplicate payment prevented
+        mockMvc.perform(post("/admin/collection/expenses/" + expId + "/pay")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"paymentReference\":\"NEFT-DUP\"}"))
+                .andExpect(status().isConflict());
+
+        // Ledger has both EXPENSE_APPROVED and EXPENSE_PAID once
+        long paidLedger = ledgerRepository.findAll().stream()
+                .filter(l -> "EXPENSE_PAID".equals(l.getEventType()))
+                .count();
+        assertThat(paidLedger).isEqualTo(1L);
+
+        // Staff dashboard shows distinct approved & paid amounts
+        mockMvc.perform(get("/staff/dashboard").header("Authorization", "Bearer " + s1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expenseSummary.totalApprovedAmount").value(500.00))
+                .andExpect(jsonPath("$.expenseSummary.totalPaidAmount").value(500.00));
+    }
+
+    @Test
+    @DisplayName("Phase 6-8: Designations, staff profile audit, role separation, tasks & notifications")
+    void designationsStaffProfileAuditTasksAndNotifications() throws Exception {
+        long ts = System.nanoTime();
+        String s1Resp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", "wf_s1_" + ts,
+                                "email", "wf_s1_" + ts + "@mect.org.in",
+                                "password", "StaffPass#2026",
+                                "fullName", "Workforce Staff 1",
+                                "designation", "Field Coordinator"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long s1Id = objectMapper.readTree(s1Resp).path("id").asLong();
+        String s1Token = jwtTokenProvider.generateAccessToken("wf_s1_" + ts, Role.ROLE_COLLECTION_STAFF.name());
+
+        // Create & edit designation
+        String desResp = mockMvc.perform(post("/admin/collection/designations")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Rural Outreach Lead " + ts,
+                                "description", "Leads outreach"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long desId = objectMapper.readTree(desResp).path("id").asLong();
+
+        // Update staff profile & designation -> role MUST stay ROLE_COLLECTION_STAFF
+        mockMvc.perform(put("/admin/collection/staff/" + s1Id)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Workforce Staff Updated",
+                                "designationId", desId,
+                                "branchName", "Patnagarh",
+                                "reason", "Annual review"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ROLE_COLLECTION_STAFF"))
+                .andExpect(jsonPath("$.designation").value("Rural Outreach Lead " + ts));
+
+        mockMvc.perform(get("/admin/collection/staff/" + s1Id)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.auditHistory.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+
+        // Create project, assign staff, create task, update progress, complete review
+        String pResp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Task Project " + ts,
+                                "fundingTarget", 30000.00,
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long pId = objectMapper.readTree(pResp).path("id").asLong();
+
+        mockMvc.perform(post("/admin/collection/projects/" + pId + "/assign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", s1Id))))
+                .andExpect(status().isOk());
+
+        String tResp = mockMvc.perform(post("/admin/collection/tasks")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", pId,
+                                "staffId", s1Id,
+                                "title", "Distribute notebooks",
+                                "priority", "HIGH"
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("NOT_STARTED"))
+                .andReturn().getResponse().getContentAsString();
+        long taskId = objectMapper.readTree(tResp).path("id").asLong();
+
+        // Staff cannot mark COMPLETED directly (403)
+        mockMvc.perform(patch("/staff/tasks/" + taskId)
+                        .header("Authorization", "Bearer " + s1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"COMPLETED\"}"))
+                .andExpect(status().isForbidden());
+
+        // Staff submits for review -> Admin completes
+        mockMvc.perform(patch("/staff/tasks/" + taskId)
+                        .header("Authorization", "Bearer " + s1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"SUBMITTED_FOR_REVIEW\",\"completionNotes\":\"Delivered 120 kits\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUBMITTED_FOR_REVIEW"));
+
+        mockMvc.perform(patch("/admin/collection/tasks/" + taskId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"COMPLETED\",\"notes\":\"Verified\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
+
+        // Notifications received by s1
+        mockMvc.perform(get("/staff/notifications").header("Authorization", "Bearer " + s1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unreadCount").value(org.hamcrest.Matchers.greaterThanOrEqualTo(3)));
     }
 }

@@ -6,7 +6,11 @@ import jakarta.validation.constraints.*;
 import org.mahavirtrust.backend.entity.*;
 import org.mahavirtrust.backend.repository.*;
 import org.mahavirtrust.backend.service.collection.CollectionFinancialService;
+import org.mahavirtrust.backend.service.collection.ExpenseAttachmentService;
+import org.mahavirtrust.backend.service.collection.ProjectTaskService;
 import org.mahavirtrust.backend.service.collection.StaffAndProjectService;
+import org.mahavirtrust.backend.service.collection.WorkforceExpenseService;
+import org.mahavirtrust.backend.service.collection.WorkforceNotificationService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -66,6 +70,30 @@ public class AdminCollectionController {
     ) {}
 
     public record ExpenseDecisionRequest(@NotNull Boolean approved, String paymentReference, String rejectionReason) {}
+    public record ExpenseClarifyRequest(@NotBlank @Size(max = 500) String clarificationNotes) {}
+    public record ExpensePayRequest(@NotBlank @Size(max = 120) String paymentReference) {}
+    public record DesignationRequest(@NotBlank @Size(max = 120) String name, String description, Boolean active) {}
+    public record UpdateStaffProfileRequest(
+            @Size(max = 150) String fullName,
+            @Email @Size(max = 255) String email,
+            @Size(max = 30) String phone,
+            Long designationId,
+            @Size(max = 120) String designation,
+            @Size(max = 120) String branchName,
+            LocalDate joiningDate,
+            @Size(max = 500) String reason
+    ) {}
+    public record ExpenseCategoryRequest(@NotBlank @Size(max = 100) String name, String description) {}
+    public record CreateTaskRequest(
+            @NotNull Long projectId,
+            @NotNull Long staffId,
+            @NotBlank @Size(max = 180) String title,
+            String description,
+            String priority,
+            LocalDate startDate,
+            LocalDate dueDate
+    ) {}
+    public record AdminUpdateTaskRequest(String status, String priority, LocalDate dueDate, String notes) {}
 
     public record RecordDepositRequest(
             Long projectId,
@@ -86,8 +114,17 @@ public class AdminCollectionController {
     private final ProjectExpenseRepository expenseRepository;
     private final BankDepositRepository depositRepository;
     private final FinancialLedgerEntryRepository ledgerRepository;
+    private final StaffProfileAuditHistoryRepository staffAuditRepository;
+    private final ExpenseAttachmentRepository expenseAttachmentRepository;
+    private final ExpenseStatusHistoryRepository expenseHistoryRepository;
+    private final ProjectTaskRepository taskRepository;
+    private final TaskActivityHistoryRepository taskHistoryRepository;
     private final StaffAndProjectService staffAndProjectService;
     private final CollectionFinancialService financialService;
+    private final WorkforceExpenseService workforceExpenseService;
+    private final ExpenseAttachmentService attachmentService;
+    private final ProjectTaskService projectTaskService;
+    private final WorkforceNotificationService notificationService;
 
     public AdminCollectionController(
             StaffProfileRepository staffRepository,
@@ -99,8 +136,17 @@ public class AdminCollectionController {
             ProjectExpenseRepository expenseRepository,
             BankDepositRepository depositRepository,
             FinancialLedgerEntryRepository ledgerRepository,
+            StaffProfileAuditHistoryRepository staffAuditRepository,
+            ExpenseAttachmentRepository expenseAttachmentRepository,
+            ExpenseStatusHistoryRepository expenseHistoryRepository,
+            ProjectTaskRepository taskRepository,
+            TaskActivityHistoryRepository taskHistoryRepository,
             StaffAndProjectService staffAndProjectService,
-            CollectionFinancialService financialService) {
+            CollectionFinancialService financialService,
+            WorkforceExpenseService workforceExpenseService,
+            ExpenseAttachmentService attachmentService,
+            ProjectTaskService projectTaskService,
+            WorkforceNotificationService notificationService) {
         this.staffRepository = staffRepository;
         this.projectRepository = projectRepository;
         this.assignmentRepository = assignmentRepository;
@@ -110,8 +156,17 @@ public class AdminCollectionController {
         this.expenseRepository = expenseRepository;
         this.depositRepository = depositRepository;
         this.ledgerRepository = ledgerRepository;
+        this.staffAuditRepository = staffAuditRepository;
+        this.expenseAttachmentRepository = expenseAttachmentRepository;
+        this.expenseHistoryRepository = expenseHistoryRepository;
+        this.taskRepository = taskRepository;
+        this.taskHistoryRepository = taskHistoryRepository;
         this.staffAndProjectService = staffAndProjectService;
         this.financialService = financialService;
+        this.workforceExpenseService = workforceExpenseService;
+        this.attachmentService = attachmentService;
+        this.projectTaskService = projectTaskService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/summary")
@@ -269,12 +324,17 @@ public class AdminCollectionController {
         m.put("programmeCode", p.getProgramme() != null ? p.getProgramme().getCode() : null);
         m.put("summary", financialService.getProjectFinancialSummary(id));
         m.put("transactions", financialService.getProjectTransactions(id));
-        m.put("assignedStaff", assignmentRepository.findByProject_IdAndActiveTrue(id).stream().map(a -> Map.of(
-                "staffId", a.getStaff().getId(),
-                "staffCode", a.getStaff().getStaffCode(),
-                "fullName", a.getStaff().getAdminUser().getFullName(),
-                "assignedAt", a.getAssignedAt()
-        )).toList());
+        m.put("assignedStaff", assignmentRepository.findByProject_IdAndActiveTrue(id).stream().map(a -> {
+            Map<String, Object> sm = new LinkedHashMap<>();
+            sm.put("staffId", a.getStaff().getId());
+            sm.put("staffCode", a.getStaff().getStaffCode());
+            sm.put("fullName", a.getStaff().getAdminUser().getFullName());
+            sm.put("designation", a.getStaff().getDesignation());
+            sm.put("status", a.getStaff().getStatus());
+            sm.put("assignedBy", a.getAssignedBy());
+            sm.put("assignedAt", a.getAssignedAt());
+            return sm;
+        }).toList());
         return ResponseEntity.ok(m);
     }
 
@@ -332,13 +392,26 @@ public class AdminCollectionController {
 
     @PostMapping("/projects/{id}/assign")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN')")
-    public ResponseEntity<Map<String, String>> assignStaff(
+    public ResponseEntity<Map<String, Object>> assignStaff(
             @PathVariable Long id,
             @Valid @RequestBody AssignStaffRequest req,
             Authentication auth,
             HttpServletRequest request) {
         ProjectAssignment assignment = staffAndProjectService.assignStaffToProject(id, req.staffId(), auth.getName(), getClientIp(request));
-        return ResponseEntity.ok(Map.of("status", "ASSIGNED", "staffCode", assignment.getStaff().getStaffCode()));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", assignment.getId());
+        m.put("projectId", assignment.getProject().getId());
+        m.put("projectCode", assignment.getProject().getProjectCode());
+        m.put("projectName", assignment.getProject().getName());
+        m.put("staffId", assignment.getStaff().getId());
+        m.put("staffCode", assignment.getStaff().getStaffCode());
+        m.put("staffName", assignment.getStaff().getAdminUser().getFullName());
+        m.put("designation", assignment.getStaff().getDesignation());
+        m.put("active", assignment.isActive());
+        m.put("assignedBy", assignment.getAssignedBy());
+        m.put("assignedAt", assignment.getAssignedAt());
+        m.put("status", "ASSIGNED");
+        return ResponseEntity.ok(m);
     }
 
     @PostMapping("/projects/{id}/unassign")
@@ -484,15 +557,46 @@ public class AdminCollectionController {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", e.getId());
             m.put("expenseReference", e.getExpenseReference());
+            m.put("projectId", e.getProject().getId());
             m.put("projectCode", e.getProject().getProjectCode());
             m.put("projectName", e.getProject().getName());
+            m.put("staffId", e.getStaff() != null ? e.getStaff().getId() : null);
+            m.put("staffCode", e.getStaff() != null ? e.getStaff().getStaffCode() : null);
+            m.put("staffName", e.getStaff() != null ? e.getStaff().getAdminUser().getFullName() : e.getSubmittedBy());
+            m.put("staffDesignation", e.getStaff() != null ? e.getStaff().getDesignation() : null);
+            m.put("title", e.getTitle());
             m.put("category", e.getCategory());
             m.put("description", e.getDescription());
             m.put("amount", e.getAmount());
             m.put("expenseDate", e.getExpenseDate());
+            m.put("vendorName", e.getVendorName());
+            m.put("paymentMode", e.getPaymentMode());
+            m.put("transactionReference", e.getTransactionReference());
+            m.put("notes", e.getNotes());
+            m.put("supportingDocRef", e.getSupportingDocRef());
             m.put("submittedBy", e.getSubmittedBy());
             m.put("status", e.getStatus());
             m.put("approvedBy", e.getApprovedBy());
+            m.put("approvedAt", e.getApprovedAt());
+            m.put("paymentReference", e.getPaymentReference());
+            m.put("paidBy", e.getPaidBy());
+            m.put("paidAt", e.getPaidAt());
+            m.put("rejectionReason", e.getRejectionReason());
+            m.put("clarificationNotes", e.getClarificationNotes());
+            m.put("createdAt", e.getCreatedAt());
+            m.put("attachments", expenseAttachmentRepository.findByExpense_IdOrderByCreatedAtDesc(e.getId()).stream().map(a -> Map.of(
+                    "id", a.getId(),
+                    "originalFilename", a.getOriginalFilename(),
+                    "contentType", a.getContentType(),
+                    "fileSize", a.getFileSize()
+            )).toList());
+            m.put("history", expenseHistoryRepository.findByExpense_IdOrderByCreatedAtAsc(e.getId()).stream().map(h -> Map.of(
+                    "fromStatus", h.getFromStatus() != null ? h.getFromStatus() : "",
+                    "toStatus", h.getToStatus(),
+                    "actorUsername", h.getActorUsername(),
+                    "notes", h.getNotes() != null ? h.getNotes() : "",
+                    "createdAt", h.getCreatedAt()
+            )).toList());
             return m;
         }).toList();
         return ResponseEntity.ok(list);
@@ -522,11 +626,273 @@ public class AdminCollectionController {
             @Valid @RequestBody ExpenseDecisionRequest req,
             Authentication auth,
             HttpServletRequest request) {
-        ProjectExpense saved = financialService.approveOrRejectExpense(
+        ProjectExpense saved = workforceExpenseService.decideExpenseWithHistory(
                 id, Boolean.TRUE.equals(req.approved()), req.paymentReference(), req.rejectionReason(),
                 auth.getName(), getClientIp(request)
         );
         return ResponseEntity.ok(Map.of("id", saved.getId(), "status", saved.getStatus()));
+    }
+
+    @PostMapping("/expenses/{id}/clarify")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<Map<String, Object>> clarifyExpense(
+            @PathVariable Long id,
+            @Valid @RequestBody ExpenseClarifyRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        ProjectExpense saved = workforceExpenseService.requestClarification(
+                id, req.clarificationNotes(), auth.getName(), getClientIp(request));
+        return ResponseEntity.ok(Map.of("id", saved.getId(), "status", saved.getStatus()));
+    }
+
+    @PostMapping("/expenses/{id}/pay")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<Map<String, Object>> payExpense(
+            @PathVariable Long id,
+            @Valid @RequestBody ExpensePayRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        ProjectExpense saved = workforceExpenseService.markExpensePaid(
+                id, req.paymentReference(), auth.getName(), getClientIp(request));
+        return ResponseEntity.ok(Map.of(
+                "id", saved.getId(),
+                "status", saved.getStatus(),
+                "paymentReference", saved.getPaymentReference()
+        ));
+    }
+
+    @GetMapping("/expenses/{id}/attachments/{attId}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<byte[]> downloadExpenseAttachment(@PathVariable Long id, @PathVariable Long attId, Authentication auth) {
+        ExpenseAttachmentService.LoadedAttachment loaded = attachmentService.loadAuthorizedAttachment(id, attId, auth.getName(), true);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(loaded.metadata().getContentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + loaded.metadata().getOriginalFilename().replace("\"", "") + "\"")
+                .body(loaded.bytes());
+    }
+
+    @GetMapping("/expense-categories")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<List<ExpenseCategory>> listExpenseCategories() {
+        return ResponseEntity.ok(workforceExpenseService.listCategories(false));
+    }
+
+    @PostMapping("/expense-categories")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<ExpenseCategory> createExpenseCategory(
+            @Valid @RequestBody ExpenseCategoryRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(workforceExpenseService.createCategory(req.name(), req.description(), auth.getName(), getClientIp(request)));
+    }
+
+    @GetMapping("/staff/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<Map<String, Object>> getStaffDetails(@PathVariable Long id) {
+        StaffProfile sp = staffRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Staff profile not found."));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", sp.getId());
+        m.put("staffCode", sp.getStaffCode());
+        m.put("username", sp.getAdminUser().getUsername());
+        m.put("fullName", sp.getAdminUser().getFullName());
+        m.put("email", sp.getAdminUser().getEmail());
+        m.put("role", sp.getAdminUser().getRole().name());
+        m.put("designation", sp.getDesignation());
+        m.put("designationId", sp.getDesignationRef() != null ? sp.getDesignationRef().getId() : null);
+        m.put("phone", sp.getPhone());
+        m.put("branchName", sp.getBranchName());
+        m.put("joiningDate", sp.getJoiningDate());
+        m.put("status", sp.getStatus());
+        List<ProjectAssignment> allAssigns = assignmentRepository.findByStaff_Id(id);
+        m.put("assignedProjects", allAssigns.stream().filter(ProjectAssignment::isActive).map(a -> Map.of(
+                "projectId", a.getProject().getId(),
+                "projectCode", a.getProject().getProjectCode(),
+                "projectName", a.getProject().getName(),
+                "status", a.getProject().getStatus(),
+                "assignedAt", a.getAssignedAt()
+        )).toList());
+        m.put("assignmentHistory", allAssigns.stream().map(a -> Map.of(
+                "id", a.getId(),
+                "projectCode", a.getProject().getProjectCode(),
+                "projectName", a.getProject().getName(),
+                "active", a.isActive(),
+                "assignedBy", a.getAssignedBy(),
+                "assignedAt", a.getAssignedAt()
+        )).toList());
+        m.put("expenses", expenseRepository.findByStaff_IdOrderByCreatedAtDesc(id).stream().map(e -> Map.of(
+                "id", e.getId(),
+                "expenseReference", e.getExpenseReference(),
+                "projectCode", e.getProject().getProjectCode(),
+                "category", e.getCategory(),
+                "amount", e.getAmount(),
+                "status", e.getStatus(),
+                "expenseDate", e.getExpenseDate()
+        )).toList());
+        m.put("auditHistory", staffAuditRepository.findByStaff_IdOrderByCreatedAtDesc(id).stream().map(h -> Map.of(
+                "fieldName", h.getFieldName(),
+                "oldValue", h.getOldValue() != null ? h.getOldValue() : "",
+                "newValue", h.getNewValue() != null ? h.getNewValue() : "",
+                "changedBy", h.getChangedBy(),
+                "reason", h.getReason() != null ? h.getReason() : "",
+                "createdAt", h.getCreatedAt()
+        )).toList());
+        return ResponseEntity.ok(m);
+    }
+
+    @PutMapping("/staff/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN')")
+    public ResponseEntity<Map<String, Object>> updateStaffProfile(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateStaffProfileRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        StaffProfile saved = staffAndProjectService.updateStaffProfile(
+                id, req.fullName(), req.email(), req.phone(), req.designationId(), req.designation(),
+                req.branchName(), req.joiningDate(), req.reason(), auth.getName(), getClientIp(request)
+        );
+        return ResponseEntity.ok(Map.of(
+                "id", saved.getId(),
+                "staffCode", saved.getStaffCode(),
+                "fullName", saved.getAdminUser().getFullName(),
+                "designation", saved.getDesignation(),
+                "role", saved.getAdminUser().getRole().name()
+        ));
+    }
+
+    @GetMapping("/designations")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> listDesignations() {
+        List<StaffProfile> allStaff = staffRepository.findAll();
+        List<Map<String, Object>> list = staffAndProjectService.listDesignations(false).stream().map(d -> {
+            long count = allStaff.stream().filter(s ->
+                    (s.getDesignationRef() != null && s.getDesignationRef().getId().equals(d.getId()))
+                            || d.getName().equalsIgnoreCase(s.getDesignation())).count();
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", d.getId());
+            m.put("name", d.getName());
+            m.put("description", d.getDescription());
+            m.put("active", d.isActive());
+            m.put("staffCount", count);
+            return m;
+        }).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @PostMapping("/designations")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN')")
+    public ResponseEntity<StaffDesignation> createDesignation(
+            @Valid @RequestBody DesignationRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(staffAndProjectService.createDesignation(req.name(), req.description(), auth.getName(), getClientIp(request)));
+    }
+
+    @PutMapping("/designations/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN')")
+    public ResponseEntity<StaffDesignation> updateDesignation(
+            @PathVariable Long id,
+            @Valid @RequestBody DesignationRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        return ResponseEntity.ok(staffAndProjectService.updateDesignation(
+                id, req.name(), req.description(), req.active(), auth.getName(), getClientIp(request)));
+    }
+
+    @GetMapping("/tasks")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> listTasks() {
+        List<Map<String, Object>> list = taskRepository.findAllByOrderByCreatedAtDesc().stream().map(t -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", t.getId());
+            m.put("taskReference", t.getTaskReference());
+            m.put("projectId", t.getProject().getId());
+            m.put("projectCode", t.getProject().getProjectCode());
+            m.put("projectName", t.getProject().getName());
+            m.put("staffId", t.getAssignedStaff().getId());
+            m.put("staffCode", t.getAssignedStaff().getStaffCode());
+            m.put("staffName", t.getAssignedStaff().getAdminUser().getFullName());
+            m.put("title", t.getTitle());
+            m.put("description", t.getDescription());
+            m.put("priority", t.getPriority());
+            m.put("startDate", t.getStartDate());
+            m.put("dueDate", t.getDueDate());
+            m.put("status", t.getStatus());
+            m.put("assignedBy", t.getAssignedBy());
+            m.put("completionNotes", t.getCompletionNotes());
+            m.put("history", taskHistoryRepository.findByTask_IdOrderByCreatedAtAsc(t.getId()).stream().map(h -> Map.of(
+                    "fromStatus", h.getFromStatus() != null ? h.getFromStatus() : "",
+                    "toStatus", h.getToStatus(),
+                    "actorUsername", h.getActorUsername(),
+                    "notes", h.getNotes() != null ? h.getNotes() : "",
+                    "createdAt", h.getCreatedAt()
+            )).toList());
+            return m;
+        }).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @PostMapping("/tasks")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN')")
+    public ResponseEntity<Map<String, Object>> createTask(
+            @Valid @RequestBody CreateTaskRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        ProjectTask saved = projectTaskService.createTask(
+                req.projectId(), req.staffId(), req.title(), req.description(), req.priority(),
+                req.startDate(), req.dueDate(), auth.getName(), getClientIp(request)
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "id", saved.getId(),
+                "taskReference", saved.getTaskReference(),
+                "status", saved.getStatus()
+        ));
+    }
+
+    @PatchMapping("/tasks/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN')")
+    public ResponseEntity<Map<String, Object>> updateTask(
+            @PathVariable Long id,
+            @RequestBody AdminUpdateTaskRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        ProjectTask saved = projectTaskService.reviewOrUpdateTaskByAdmin(
+                id, req.status(), req.priority(), req.dueDate(), req.notes(), auth.getName(), getClientIp(request)
+        );
+        return ResponseEntity.ok(Map.of(
+                "id", saved.getId(),
+                "taskReference", saved.getTaskReference(),
+                "status", saved.getStatus(),
+                "priority", saved.getPriority()
+        ));
+    }
+
+    @GetMapping("/notifications")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    public ResponseEntity<Map<String, Object>> getNotifications(Authentication auth) {
+        return ResponseEntity.ok(Map.of(
+                "unreadCount", notificationService.unreadCountForUser(auth.getName()),
+                "items", notificationService.listForUser(auth.getName())
+        ));
+    }
+
+    @PostMapping("/notifications/{id}/read")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    public ResponseEntity<Map<String, Object>> markNotificationRead(@PathVariable Long id, Authentication auth) {
+        WorkforceNotification n = notificationService.markRead(id, auth.getName());
+        return ResponseEntity.ok(Map.of("id", n.getId(), "read", n.isRead()));
+    }
+
+    @PostMapping("/notifications/read-all")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    public ResponseEntity<Map<String, String>> markAllNotificationsRead(Authentication auth) {
+        notificationService.markAllRead(auth.getName());
+        return ResponseEntity.ok(Map.of("status", "OK"));
     }
 
     @GetMapping("/deposits")

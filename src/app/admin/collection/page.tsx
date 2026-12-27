@@ -36,11 +36,25 @@ import {
   adminReconcileDeposit,
   adminListLedger,
   downloadLedgerCsv,
+  adminGetStaffDetails,
+  adminUpdateStaffProfile,
+  adminListDesignations,
+  adminCreateDesignation,
+  adminUpdateDesignation,
+  adminClarifyExpense,
+  adminPayExpense,
+  downloadAttachmentBlob,
+  adminListTasks,
+  adminCreateTask,
+  adminUpdateTask,
+  adminGetNotifications,
+  adminMarkNotificationRead,
+  adminMarkAllNotificationsRead,
   type LedgerFilterParams,
 } from "@/lib/collection-api";
-import { ArrowLeft, Download, CheckCircle2, QrCode, Copy, Printer, Edit3, Eye, X } from "lucide-react";
+import { ArrowLeft, Download, CheckCircle2, QrCode, Copy, Printer, Edit3, Eye, X, Bell, ClipboardList, Briefcase } from "lucide-react";
 
-type Tab = "overview" | "staff" | "projects" | "cash" | "expenses";
+type Tab = "overview" | "staff" | "projects" | "cash" | "expenses" | "tasks";
 
 const PROJECT_STATUSES = ["DRAFT", "PENDING_APPROVAL", "ACTIVE", "PAUSED", "CLOSED", "ARCHIVED"];
 
@@ -57,85 +71,99 @@ export default function AdminCollectionPage() {
   const [expenses, setExpenses] = useState<Array<Record<string, unknown>>>([]);
   const [deposits, setDeposits] = useState<Array<Record<string, unknown>>>([]);
   const [ledger, setLedger] = useState<Array<Record<string, unknown>>>([]);
+  const [designations, setDesignations] = useState<Array<Record<string, unknown>>>([]);
+  const [tasks, setTasks] = useState<Array<Record<string, unknown>>>([]);
+  const [notifications, setNotifications] = useState<{ unreadCount: number; items: Array<Record<string, unknown>> }>({ unreadCount: 0, items: [] });
+  const [showNotifications, setShowNotifications] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [assigning, setAssigning] = useState(false);
 
   // Forms
   const [newStaff, setNewStaff] = useState({ username: "", email: "", password: "", fullName: "", designation: "Field Coordinator", branchName: "Balangir" });
   const [newProject, setNewProject] = useState({ name: "", description: "", objective: "", fundingTarget: "", programmeCode: "EDUCATION_LEARNING" });
   const [assignProjId, setAssignProjId] = useState("");
   const [assignStaffId, setAssignStaffId] = useState("");
-  const [expForm, setExpForm] = useState({ projectId: "", category: "PROGRAMME", description: "", amount: "" });
+  const [expForm, setExpForm] = useState({ projectId: "", category: "Field operations", description: "", amount: "" });
   const [depForm, setDepForm] = useState({ amount: "", bankAccountLabel: "SBI Balangir Main", bankReference: "" });
+  const [desigForm, setDesigForm] = useState({ name: "", description: "" });
+  const [taskForm, setTaskForm] = useState({ projectId: "", staffId: "", title: "", description: "", priority: "MEDIUM", dueDate: "" });
 
   // Filters & Modals
   const [projectSearch, setProjectSearch] = useState("");
   const [projectStatusFilter, setProjectStatusFilter] = useState("ALL");
+  const [expenseFilter, setExpenseFilter] = useState("ALL");
+  const [expenseSearch, setExpenseSearch] = useState("");
   const [ledgerFilters, setLedgerFilters] = useState<LedgerFilterParams>({});
   const [qrModal, setQrModal] = useState<{ staff: Record<string, unknown>; imgUrl: string } | null>(null);
   const [editProject, setEditProject] = useState<Record<string, unknown> | null>(null);
   const [projectDetails, setProjectDetails] = useState<Record<string, unknown> | null>(null);
+  const [staffModal, setStaffModal] = useState<Record<string, unknown> | null>(null);
+  const [staffEditForm, setStaffEditForm] = useState({ fullName: "", email: "", phone: "", designationId: "", branchName: "", reason: "" });
+  const [expenseDetails, setExpenseDetails] = useState<Record<string, unknown> | null>(null);
+
+  const refreshSummary = async (jwt: string) => setSummary(await adminCollectionSummary(jwt));
+  const refreshStaff = async (jwt: string) => setStaff(await adminListStaff(jwt));
+  const refreshStaffReports = async (jwt: string) => setStaffReports(await adminStaffReports(jwt));
+  const refreshProjects = async (jwt: string) => setProjects(await adminListProjects(jwt));
+  const refreshAssignments = async (jwt: string) => setAssignments(await adminListAssignments(jwt));
+  const refreshCash = async (jwt: string) => {
+    const [cc, hnd] = await Promise.all([adminListCashCollections(jwt), adminListHandovers(jwt)]);
+    setCashList(cc);
+    setHandovers(hnd);
+  };
+  const refreshExpenses = async (jwt: string) => setExpenses(await adminListExpenses(jwt));
+  const refreshDeposits = async (jwt: string) => setDeposits(await adminListDeposits(jwt));
+  const refreshLedger = async (jwt: string, lFilters: LedgerFilterParams = ledgerFilters) => setLedger(await adminListLedger(jwt, lFilters));
+  const refreshDesignations = async (jwt: string) => setDesignations(await adminListDesignations(jwt));
+  const refreshTasks = async (jwt: string) => setTasks(await adminListTasks(jwt));
+  const refreshNotifications = async (jwt: string) => setNotifications(await adminGetNotifications(jwt));
 
   const refreshAll = async (jwt: string, lFilters: LedgerFilterParams = ledgerFilters) => {
-    try {
-      const [sum, st, sr, pr, asgn, cc, hnd, exp, dep, ldg] = await Promise.all([
-        adminCollectionSummary(jwt),
-        adminListStaff(jwt),
-        adminStaffReports(jwt),
-        adminListProjects(jwt),
-        adminListAssignments(jwt),
-        adminListCashCollections(jwt),
-        adminListHandovers(jwt),
-        adminListExpenses(jwt),
-        adminListDeposits(jwt),
-        adminListLedger(jwt, lFilters),
-      ]);
-      setSummary(sum);
-      setStaff(st);
-      setStaffReports(sr);
-      setProjects(pr);
-      setAssignments(asgn);
-      setCashList(cc);
-      setHandovers(hnd);
-      setExpenses(exp);
-      setDeposits(dep);
-      setLedger(ldg);
-    } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : "Failed to load collection data");
+    const results = await Promise.allSettled([
+      refreshSummary(jwt),
+      refreshStaff(jwt),
+      refreshStaffReports(jwt),
+      refreshProjects(jwt),
+      refreshAssignments(jwt),
+      refreshCash(jwt),
+      refreshExpenses(jwt),
+      refreshDeposits(jwt),
+      refreshLedger(jwt, lFilters),
+      refreshDesignations(jwt),
+      refreshTasks(jwt),
+      refreshNotifications(jwt),
+    ]);
+    const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+    if (failures.length > 0) {
+      setErr(failures[0].reason instanceof Error ? failures[0].reason.message : "Some dashboard sections could not be loaded.");
     }
   };
 
   useEffect(() => {
     if (!token) return;
     let active = true;
-    Promise.all([
-      adminCollectionSummary(token),
-      adminListStaff(token),
-      adminStaffReports(token),
-      adminListProjects(token),
-      adminListAssignments(token),
-      adminListCashCollections(token),
-      adminListHandovers(token),
-      adminListExpenses(token),
-      adminListDeposits(token),
-      adminListLedger(token),
-    ])
-      .then(([sum, st, sr, pr, asgn, cc, hnd, exp, dep, ldg]) => {
-        if (!active) return;
-        setSummary(sum);
-        setStaff(st);
-        setStaffReports(sr);
-        setProjects(pr);
-        setAssignments(asgn);
-        setCashList(cc);
-        setHandovers(hnd);
-        setExpenses(exp);
-        setDeposits(dep);
-        setLedger(ldg);
-      })
-      .catch((ex) => {
-        if (active) setErr(ex instanceof Error ? ex.message : "Failed to load collection data");
-      });
+    Promise.allSettled([
+      adminCollectionSummary(token).then((v) => { if (active) setSummary(v); }),
+      adminListStaff(token).then((v) => { if (active) setStaff(v); }),
+      adminStaffReports(token).then((v) => { if (active) setStaffReports(v); }),
+      adminListProjects(token).then((v) => { if (active) setProjects(v); }),
+      adminListAssignments(token).then((v) => { if (active) setAssignments(v); }),
+      adminListCashCollections(token).then((v) => { if (active) setCashList(v); }),
+      adminListHandovers(token).then((v) => { if (active) setHandovers(v); }),
+      adminListExpenses(token).then((v) => { if (active) setExpenses(v); }),
+      adminListDeposits(token).then((v) => { if (active) setDeposits(v); }),
+      adminListLedger(token).then((v) => { if (active) setLedger(v); }),
+      adminListDesignations(token).then((v) => { if (active) setDesignations(v); }),
+      adminListTasks(token).then((v) => { if (active) setTasks(v); }),
+      adminGetNotifications(token).then((v) => { if (active) setNotifications(v); }),
+    ]).then((results) => {
+      if (!active) return;
+      const firstErr = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
+      if (firstErr) {
+        setErr(firstErr.reason instanceof Error ? firstErr.reason.message : "Some sections failed to load.");
+      }
+    });
     return () => {
       active = false;
     };
@@ -197,10 +225,44 @@ export default function AdminCollectionPage() {
               Staff Collection, Projects &amp; Financial Accountability
             </h1>
           </div>
-          <Button variant="outline" size="sm" onClick={handleExportCsv} className="gap-1.5">
-            <Download className="w-4 h-4" /> Export Ledger CSV
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowNotifications((v) => !v)} className="gap-1.5">
+              <Bell className="w-4 h-4" />
+              <span>Notifications ({notifications.unreadCount})</span>
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleExportCsv} className="gap-1.5">
+              <Download className="w-4 h-4" /> Export Ledger CSV
+            </Button>
+          </div>
         </div>
+
+        {showNotifications && (
+          <Card className="p-4 bg-white border-forest/30 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-sm font-bold text-forest">Workforce Notifications</h3>
+              <Button size="sm" variant="outline" onClick={async () => { await adminMarkAllNotificationsRead(token); await refreshNotifications(token); }}>
+                Mark All Read
+              </Button>
+            </div>
+            {notifications.items.length === 0 ? (
+              <p className="text-xs text-ink-muted">No notifications yet.</p>
+            ) : (
+              <div className="space-y-1.5 max-h-56 overflow-y-auto">
+                {notifications.items.slice(0, 12).map((n) => (
+                  <div key={String(n.id)} className={`p-2 rounded-xs border text-xs flex justify-between items-start gap-2 ${n.read ? "bg-cream/30 border-border-warm/50" : "bg-emerald-50/60 border-emerald-200"}`}>
+                    <div>
+                      <p className="font-semibold text-forest">{String(n.title)}</p>
+                      <p className="text-ink-muted">{String(n.message)}</p>
+                    </div>
+                    {!n.read && (
+                      <Button size="sm" variant="outline" onClick={async () => { await adminMarkNotificationRead(token, Number(n.id)); await refreshNotifications(token); }}>Read</Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        )}
 
         {err && <div role="alert" className="p-3 bg-red-50 border border-red-200 text-xs text-red-700 rounded-xs">{err}</div>}
         {msg && (
@@ -210,9 +272,9 @@ export default function AdminCollectionPage() {
         )}
 
         <div className="flex flex-wrap gap-2 border-b border-border-warm pb-3">
-          {(["overview", "staff", "projects", "cash", "expenses"] as Tab[]).map((t) => (
+          {(["overview", "staff", "projects", "cash", "expenses", "tasks"] as Tab[]).map((t) => (
             <Button key={t} variant={tab === t ? "primary" : "outline"} size="sm" onClick={() => setTab(t)}>
-              {t === "overview" ? "Overview & Ledger" : t === "staff" ? "Staff & QR" : t === "projects" ? "Projects & Assignments" : t === "cash" ? "Cash & Handovers" : "Expenses & Deposits"}
+              {t === "overview" ? "Overview & Ledger" : t === "staff" ? "Staff & QR" : t === "projects" ? "Projects & Assignments" : t === "cash" ? "Cash & Handovers" : t === "expenses" ? "Expenses & Deposits" : "Tasks & Work"}
             </Button>
           ))}
         </div>
@@ -366,11 +428,32 @@ export default function AdminCollectionPage() {
                           size="sm"
                           variant="outline"
                           onClick={async () => {
+                            try {
+                              const details = await adminGetStaffDetails(token, Number(s.id));
+                              setStaffModal(details);
+                              setStaffEditForm({
+                                fullName: String(details.fullName || ""),
+                                email: String(details.email || ""),
+                                phone: String(details.phone || ""),
+                                designationId: details.designationId ? String(details.designationId) : "",
+                                branchName: String(details.branchName || ""),
+                                reason: "",
+                              });
+                            } catch (ex) { setErr(ex instanceof Error ? ex.message : "Failed to load staff profile"); }
+                          }}
+                          className="gap-1"
+                        >
+                          <Briefcase className="w-3 h-3" /> Profile
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
                             const nextStatus = s.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
                             if (!window.confirm(`Change status of ${String(s.staffCode)} to ${nextStatus}?`)) return;
                             await adminUpdateStaffStatus(token, Number(s.id), nextStatus);
                             setMsg(`Updated ${String(s.staffCode)} to ${nextStatus}`);
-                            await refreshAll(token);
+                            await refreshStaff(token);
                           }}
                         >
                           {s.status === "ACTIVE" ? "Suspend" : "Activate"}
@@ -380,6 +463,54 @@ export default function AdminCollectionPage() {
                   ))}
                 </tbody>
               </table>
+            </Card>
+
+            <Card className="p-5 bg-white space-y-4">
+              <h2 className="font-serif text-lg font-bold text-forest">Staff Designations</h2>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setErr(null);
+                  try {
+                    await adminCreateDesignation(token, desigForm);
+                    setDesigForm({ name: "", description: "" });
+                    setMsg("Created new staff designation.");
+                    await refreshDesignations(token);
+                  } catch (ex) { setErr(ex instanceof Error ? ex.message : "Failed to create designation"); }
+                }}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+              >
+                <Input placeholder="Designation Name" value={desigForm.name} onChange={(e) => setDesigForm({ ...desigForm, name: e.target.value })} required />
+                <Input placeholder="Description" value={desigForm.description} onChange={(e) => setDesigForm({ ...desigForm, description: e.target.value })} />
+                <Button type="submit" variant="primary">Add Designation</Button>
+              </form>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead><tr className="border-b"><th className="py-2">Designation</th><th>Description</th><th>Staff Count</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody>
+                    {designations.map((d) => (
+                      <tr key={String(d.id)} className="border-b border-border-warm/40">
+                        <td className="py-2 font-semibold">{String(d.name)}</td>
+                        <td>{String(d.description || "—")}</td>
+                        <td>{String(d.staffCount ?? 0)}</td>
+                        <td><Badge variant={d.active ? "forest" : "neutral"} size="sm">{d.active ? "ACTIVE" : "INACTIVE"}</Badge></td>
+                        <td>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              await adminUpdateDesignation(token, Number(d.id), { name: String(d.name), description: String(d.description || ""), active: !d.active });
+                              await refreshDesignations(token);
+                            }}
+                          >
+                            {d.active ? "Deactivate" : "Activate"}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
 
             <Card className="p-5 bg-white overflow-x-auto space-y-3">
@@ -549,15 +680,23 @@ export default function AdminCollectionPage() {
                   <option value="">Select Staff</option>
                   {staff.map((s) => <option key={String(s.id)} value={String(s.id)}>{String(s.fullName)} ({String(s.staffCode)})</option>)}
                 </select>
-                <Button variant="primary" onClick={async () => {
-                  if (!assignProjId || !assignStaffId) return;
+                <Button variant="primary" disabled={assigning} onClick={async () => {
+                  if (!assignProjId || !assignStaffId) {
+                    setErr("Please select both a project and an active staff member.");
+                    return;
+                  }
                   setErr(null);
+                  setAssigning(true);
                   try {
-                    await adminAssignStaff(token, Number(assignProjId), Number(assignStaffId));
-                    setMsg("Assigned staff to project.");
-                    await refreshAll(token);
-                  } catch (ex) { setErr(ex instanceof Error ? ex.message : "Assignment failed"); }
-                }}>Assign</Button>
+                    const res = await adminAssignStaff(token, Number(assignProjId), Number(assignStaffId));
+                    setMsg(`Assigned ${String(res.staffCode || "staff")} to project.`);
+                    await Promise.all([refreshAssignments(token), refreshProjects(token), refreshStaff(token)]);
+                  } catch (ex) {
+                    setErr(ex instanceof Error ? ex.message : "Assignment failed");
+                  } finally {
+                    setAssigning(false);
+                  }
+                }}>{assigning ? "Assigning..." : "Assign"}</Button>
               </div>
 
               <div className="overflow-x-auto pt-2">
@@ -579,7 +718,7 @@ export default function AdminCollectionPage() {
                               onClick={async () => {
                                 await adminUnassignStaff(token, Number(a.projectId), Number(a.staffId));
                                 setMsg(`Deactivated assignment ${String(a.staffCode)} -> ${String(a.projectCode)}`);
-                                await refreshAll(token);
+                                await Promise.all([refreshAssignments(token), refreshProjects(token)]);
                               }}
                             >
                               Unassign
@@ -591,7 +730,7 @@ export default function AdminCollectionPage() {
                               onClick={async () => {
                                 await adminAssignStaff(token, Number(a.projectId), Number(a.staffId));
                                 setMsg(`Reactivated assignment ${String(a.staffCode)} -> ${String(a.projectCode)}`);
-                                await refreshAll(token);
+                                await Promise.all([refreshAssignments(token), refreshProjects(token)]);
                               }}
                             >
                               Reactivate
@@ -668,13 +807,30 @@ export default function AdminCollectionPage() {
         {tab === "expenses" && (
           <div className="space-y-6">
             <Card className="p-5 bg-white space-y-3">
-              <h2 className="font-serif text-lg font-bold text-forest">Submit Project Expense</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-serif text-lg font-bold text-forest">Expense Review Queue &amp; Project Expenses</h2>
+                <div className="flex flex-wrap gap-2">
+                  <Input placeholder="Search ref, staff, project..." value={expenseSearch} onChange={(e) => setExpenseSearch(e.target.value)} className="w-56" />
+                  <select value={expenseFilter} onChange={(e) => setExpenseFilter(e.target.value)} className="h-10 px-3 text-xs border border-border-warm rounded-xs">
+                    <option value="ALL">All Statuses</option>
+                    <option value="PENDING_APPROVAL">Pending Approval</option>
+                    <option value="NEEDS_INFORMATION">Needs Info</option>
+                    <option value="APPROVED">Approved (Unpaid)</option>
+                    <option value="PAID">Paid</option>
+                    <option value="REJECTED">Rejected</option>
+                  </select>
+                </div>
+              </div>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await adminSubmitExpense(token, { ...expForm, projectId: Number(expForm.projectId), amount: Number(expForm.amount) });
-                  setMsg("Submitted expense for Finance Officer approval.");
-                  await refreshAll(token);
+                  setErr(null);
+                  try {
+                    await adminSubmitExpense(token, { ...expForm, projectId: Number(expForm.projectId), amount: Number(expForm.amount) });
+                    setExpForm({ projectId: "", category: "Field operations", description: "", amount: "" });
+                    setMsg("Submitted expense for Finance Officer approval.");
+                    await refreshExpenses(token);
+                  } catch (ex) { setErr(ex instanceof Error ? ex.message : "Failed to submit expense"); }
                 }}
                 className="grid grid-cols-1 sm:grid-cols-4 gap-3"
               >
@@ -685,30 +841,83 @@ export default function AdminCollectionPage() {
                 <Input placeholder="Category" value={expForm.category} onChange={(e) => setExpForm({ ...expForm, category: e.target.value })} required />
                 <Input placeholder="Description" value={expForm.description} onChange={(e) => setExpForm({ ...expForm, description: e.target.value })} required />
                 <Input type="number" placeholder="Amount (INR)" value={expForm.amount} onChange={(e) => setExpForm({ ...expForm, amount: e.target.value })} required />
-                <Button type="submit" variant="primary" className="sm:col-span-4 sm:w-fit">Submit Expense</Button>
+                <Button type="submit" variant="primary" className="sm:col-span-4 sm:w-fit">Submit Admin Expense</Button>
               </form>
-              <table className="w-full text-xs text-left mt-4">
-                <thead><tr className="border-b"><th className="py-2">Ref</th><th>Project</th><th>Description</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
-                <tbody>
-                  {expenses.map((ex) => (
-                    <tr key={String(ex.id)} className="border-b border-border-warm/40">
-                      <td className="py-2 font-mono">{String(ex.expenseReference)}</td>
-                      <td>{String(ex.projectName)}</td>
-                      <td>{String(ex.description)}</td>
-                      <td>₹{Number(ex.amount || 0).toLocaleString("en-IN")}</td>
-                      <td><Badge variant={ex.status === "APPROVED" ? "forest" : "neutral"} size="sm">{String(ex.status)}</Badge></td>
-                      <td className="flex gap-1 py-1.5">
-                        {ex.status === "PENDING_APPROVAL" && (
-                          <>
-                            <Button size="sm" variant="primary" onClick={async () => { await adminDecideExpense(token, Number(ex.id), true, "NEFT-MANUAL"); await refreshAll(token); }}>Approve</Button>
-                            <Button size="sm" variant="outline" onClick={async () => { await adminDecideExpense(token, Number(ex.id), false, undefined, "Declined"); await refreshAll(token); }}>Reject</Button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left mt-4">
+                  <thead><tr className="border-b"><th className="py-2">Ref</th><th>Staff</th><th>Project</th><th>Category &amp; Description</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    {expenses
+                      .filter((ex) => expenseFilter === "ALL" || String(ex.status) === expenseFilter)
+                      .filter((ex) => {
+                        if (!expenseSearch.trim()) return true;
+                        const q = expenseSearch.trim().toLowerCase();
+                        return String(ex.expenseReference || "").toLowerCase().includes(q)
+                          || String(ex.staffName || "").toLowerCase().includes(q)
+                          || String(ex.staffCode || "").toLowerCase().includes(q)
+                          || String(ex.projectName || "").toLowerCase().includes(q)
+                          || String(ex.description || "").toLowerCase().includes(q);
+                      })
+                      .map((ex) => (
+                      <tr key={String(ex.id)} className="border-b border-border-warm/40">
+                        <td className="py-2 font-mono">{String(ex.expenseReference)}</td>
+                        <td>
+                          <div className="font-semibold">{String(ex.staffName || ex.submittedBy)}</div>
+                          {Boolean(ex.staffCode) && <div className="text-[10px] text-ink-muted font-mono">{String(ex.staffCode)} · {String(ex.staffDesignation || "")}</div>}
+                        </td>
+                        <td>{String(ex.projectName)} ({String(ex.projectCode)})</td>
+                        <td>
+                          <div className="font-semibold">{String(ex.title || ex.category)}</div>
+                          <div className="text-ink-muted max-w-xs truncate">{String(ex.description)}</div>
+                        </td>
+                        <td>₹{Number(ex.amount || 0).toLocaleString("en-IN")}</td>
+                        <td><Badge variant={ex.status === "APPROVED" || ex.status === "PAID" ? "forest" : "neutral"} size="sm">{String(ex.status)}</Badge></td>
+                        <td className="flex flex-wrap gap-1 py-1.5">
+                          <Button size="sm" variant="outline" onClick={() => setExpenseDetails(ex)}>Details</Button>
+                          {ex.status === "PENDING_APPROVAL" && (
+                            <>
+                              <Button size="sm" variant="primary" onClick={async () => {
+                                setErr(null);
+                                try {
+                                  await adminDecideExpense(token, Number(ex.id), true);
+                                  setMsg(`Approved ${String(ex.expenseReference)}`);
+                                  await Promise.all([refreshExpenses(token), refreshSummary(token), refreshLedger(token)]);
+                                } catch (e) { setErr(e instanceof Error ? e.message : "Approval failed"); }
+                              }}>Approve</Button>
+                              <Button size="sm" variant="outline" onClick={async () => {
+                                const notes = window.prompt("Clarification notes for staff:");
+                                if (!notes) return;
+                                await adminClarifyExpense(token, Number(ex.id), notes);
+                                setMsg(`Requested clarification for ${String(ex.expenseReference)}`);
+                                await refreshExpenses(token);
+                              }}>Clarify</Button>
+                              <Button size="sm" variant="outline" onClick={async () => {
+                                const reason = window.prompt("Rejection reason:");
+                                if (!reason) return;
+                                await adminDecideExpense(token, Number(ex.id), false, undefined, reason);
+                                setMsg(`Rejected ${String(ex.expenseReference)}`);
+                                await refreshExpenses(token);
+                              }}>Reject</Button>
+                            </>
+                          )}
+                          {ex.status === "APPROVED" && (
+                            <Button size="sm" variant="primary" onClick={async () => {
+                              const ref = window.prompt("Enter payment / NEFT / UPI disbursement reference:");
+                              if (!ref) return;
+                              setErr(null);
+                              try {
+                                await adminPayExpense(token, Number(ex.id), ref);
+                                setMsg(`Marked ${String(ex.expenseReference)} as PAID (${ref})`);
+                                await Promise.all([refreshExpenses(token), refreshSummary(token), refreshLedger(token)]);
+                              } catch (e) { setErr(e instanceof Error ? e.message : "Payment recording failed"); }
+                            }}>Mark Paid</Button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
             <Card className="p-5 bg-white space-y-3">
               <h2 className="font-serif text-lg font-bold text-forest">Bank Deposits &amp; Reconciliation</h2>
@@ -744,7 +953,220 @@ export default function AdminCollectionPage() {
             </Card>
           </div>
         )}
+
+        {tab === "tasks" && (
+          <div className="space-y-6">
+            <Card className="p-5 bg-white space-y-4">
+              <h2 className="font-serif text-lg font-bold text-forest flex items-center gap-2">
+                <ClipboardList className="w-4 h-4" /> Assign Project Task
+              </h2>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setErr(null);
+                  try {
+                    const res = await adminCreateTask(token, {
+                      projectId: Number(taskForm.projectId),
+                      staffId: Number(taskForm.staffId),
+                      title: taskForm.title,
+                      description: taskForm.description || undefined,
+                      priority: taskForm.priority,
+                      dueDate: taskForm.dueDate || undefined,
+                    });
+                    setTaskForm({ projectId: "", staffId: "", title: "", description: "", priority: "MEDIUM", dueDate: "" });
+                    setMsg(`Created task ${res.taskReference}`);
+                    await refreshTasks(token);
+                  } catch (ex) { setErr(ex instanceof Error ? ex.message : "Failed to create task"); }
+                }}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+              >
+                <select value={taskForm.projectId} onChange={(e) => setTaskForm({ ...taskForm, projectId: e.target.value })} className="h-10 px-3 text-xs border border-border-warm rounded-xs" required>
+                  <option value="">Select Active Project</option>
+                  {projects.filter((p) => p.status === "ACTIVE").map((p) => <option key={String(p.id)} value={String(p.id)}>{String(p.name)} ({String(p.projectCode)})</option>)}
+                </select>
+                <select value={taskForm.staffId} onChange={(e) => setTaskForm({ ...taskForm, staffId: e.target.value })} className="h-10 px-3 text-xs border border-border-warm rounded-xs" required>
+                  <option value="">Select Assigned Staff</option>
+                  {staff.filter((s) => s.status === "ACTIVE").map((s) => <option key={String(s.id)} value={String(s.id)}>{String(s.fullName)} ({String(s.staffCode)})</option>)}
+                </select>
+                <Input placeholder="Task Title" value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} required />
+                <Input placeholder="Description" value={taskForm.description} onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })} />
+                <select value={taskForm.priority} onChange={(e) => setTaskForm({ ...taskForm, priority: e.target.value })} className="h-10 px-3 text-xs border border-border-warm rounded-xs">
+                  <option value="LOW">LOW</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="HIGH">HIGH</option>
+                  <option value="URGENT">URGENT</option>
+                </select>
+                <Input type="date" value={taskForm.dueDate} onChange={(e) => setTaskForm({ ...taskForm, dueDate: e.target.value })} />
+                <Button type="submit" variant="primary" className="sm:col-span-3 sm:w-fit">Create &amp; Assign Task</Button>
+              </form>
+            </Card>
+
+            <Card className="p-5 bg-white overflow-x-auto space-y-3">
+              <h2 className="font-serif text-lg font-bold text-forest">Project Tasks &amp; Work Progress</h2>
+              <table className="w-full text-xs text-left">
+                <thead><tr className="border-b"><th className="py-2">Ref</th><th>Project</th><th>Staff</th><th>Task</th><th>Priority</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  {tasks.map((t) => (
+                    <tr key={String(t.id)} className="border-b border-border-warm/40">
+                      <td className="py-2 font-mono">{String(t.taskReference)}</td>
+                      <td>{String(t.projectName)}</td>
+                      <td>{String(t.staffName)} ({String(t.staffCode)})</td>
+                      <td>
+                        <div className="font-semibold">{String(t.title)}</div>
+                        {Boolean(t.completionNotes) && <div className="text-[11px] text-ink-muted">Notes: {String(t.completionNotes)}</div>}
+                      </td>
+                      <td>{String(t.priority)}</td>
+                      <td>{String(t.dueDate || "—")}</td>
+                      <td><Badge variant={t.status === "COMPLETED" ? "forest" : "neutral"} size="sm">{String(t.status)}</Badge></td>
+                      <td className="flex flex-wrap gap-1 py-1.5">
+                        {t.status === "SUBMITTED_FOR_REVIEW" && (
+                          <>
+                            <Button size="sm" variant="primary" onClick={async () => { await adminUpdateTask(token, Number(t.id), { status: "COMPLETED", notes: "Reviewed and accepted" }); await refreshTasks(token); }}>Complete</Button>
+                            <Button size="sm" variant="outline" onClick={async () => {
+                              const notes = window.prompt("Reason for reopening:");
+                              if (!notes) return;
+                              await adminUpdateTask(token, Number(t.id), { status: "IN_PROGRESS", notes });
+                              await refreshTasks(token);
+                            }}>Reopen</Button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </div>
+        )}
       </Container>
+
+      {staffModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-border-warm rounded-sm max-w-2xl w-full p-6 space-y-4 shadow-xl max-h-[85vh] overflow-y-auto text-xs">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="font-mono font-bold text-terracotta-dark">{String(staffModal.staffCode)}</span>
+                <h3 className="font-serif text-lg font-bold text-forest">{String(staffModal.fullName)} — {String(staffModal.designation)}</h3>
+              </div>
+              <button type="button" onClick={() => setStaffModal(null)}><X className="w-4 h-4" /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setErr(null);
+                try {
+                  await adminUpdateStaffProfile(token, Number(staffModal.id), {
+                    fullName: staffEditForm.fullName,
+                    email: staffEditForm.email,
+                    phone: staffEditForm.phone,
+                    designationId: staffEditForm.designationId ? Number(staffEditForm.designationId) : null,
+                    branchName: staffEditForm.branchName,
+                    reason: staffEditForm.reason || "Profile update",
+                  });
+                  setMsg(`Updated profile for ${String(staffModal.staffCode)}`);
+                  setStaffModal(null);
+                  await Promise.all([refreshStaff(token), refreshDesignations(token)]);
+                } catch (ex) { setErr(ex instanceof Error ? ex.message : "Failed to update staff profile"); }
+              }}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-cream/40 p-4 rounded-xs border border-border-warm"
+            >
+              <Input placeholder="Full Name" value={staffEditForm.fullName} onChange={(e) => setStaffEditForm({ ...staffEditForm, fullName: e.target.value })} required />
+              <Input type="email" placeholder="Email" value={staffEditForm.email} onChange={(e) => setStaffEditForm({ ...staffEditForm, email: e.target.value })} required />
+              <Input placeholder="Phone" value={staffEditForm.phone} onChange={(e) => setStaffEditForm({ ...staffEditForm, phone: e.target.value })} />
+              <select value={staffEditForm.designationId} onChange={(e) => setStaffEditForm({ ...staffEditForm, designationId: e.target.value })} className="h-10 px-3 text-xs border border-border-warm rounded-xs bg-white">
+                <option value="">Keep Current Designation ({String(staffModal.designation)})</option>
+                {designations.filter((d) => d.active).map((d) => (
+                  <option key={String(d.id)} value={String(d.id)}>{String(d.name)}</option>
+                ))}
+              </select>
+              <Input placeholder="Branch" value={staffEditForm.branchName} onChange={(e) => setStaffEditForm({ ...staffEditForm, branchName: e.target.value })} />
+              <Input placeholder="Reason for update" value={staffEditForm.reason} onChange={(e) => setStaffEditForm({ ...staffEditForm, reason: e.target.value })} />
+              <Button type="submit" variant="primary" size="sm" className="sm:col-span-2 sm:w-fit">Save Profile Changes</Button>
+            </form>
+            <div>
+              <h4 className="font-semibold text-forest uppercase mb-1">Assigned Projects</h4>
+              {Array.isArray(staffModal.assignedProjects) && staffModal.assignedProjects.length > 0 ? (
+                <div className="space-y-1">
+                  {staffModal.assignedProjects.map((p: Record<string, unknown>) => (
+                    <div key={String(p.projectCode)} className="border-b py-1 flex justify-between">
+                      <span>{String(p.projectName)} ({String(p.projectCode)})</span>
+                      <Badge variant="forest" size="sm">{String(p.status)}</Badge>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="text-ink-muted">No active project assignments.</p>}
+            </div>
+            <div>
+              <h4 className="font-semibold text-forest uppercase mb-1">Profile Audit History</h4>
+              {Array.isArray(staffModal.auditHistory) && staffModal.auditHistory.length > 0 ? (
+                <div className="space-y-1 max-h-36 overflow-y-auto">
+                  {staffModal.auditHistory.map((h: Record<string, unknown>, idx: number) => (
+                    <div key={idx} className="border-b py-1 flex justify-between">
+                      <span>{String(h.fieldName)}: {String(h.oldValue || "—")} → {String(h.newValue || "—")} (by {String(h.changedBy)})</span>
+                      <span className="text-ink-muted">{new Date(String(h.createdAt)).toLocaleDateString("en-IN")}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="text-ink-muted">No profile changes recorded yet.</p>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {expenseDetails && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-border-warm rounded-sm max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[85vh] overflow-y-auto text-xs">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="font-mono font-bold text-terracotta-dark">{String(expenseDetails.expenseReference)}</span>
+                <h3 className="font-serif text-lg font-bold text-forest">{String(expenseDetails.title || expenseDetails.category)}</h3>
+              </div>
+              <button type="button" onClick={() => setExpenseDetails(null)}><X className="w-4 h-4" /></button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 bg-cream/40 p-3 rounded-xs">
+              <div><span className="text-ink-muted block">Staff</span><strong>{String(expenseDetails.staffName || expenseDetails.submittedBy)} ({String(expenseDetails.staffCode || "Admin")})</strong></div>
+              <div><span className="text-ink-muted block">Project</span><strong>{String(expenseDetails.projectName)} ({String(expenseDetails.projectCode)})</strong></div>
+              <div><span className="text-ink-muted block">Amount</span><strong>₹{Number(expenseDetails.amount || 0).toLocaleString("en-IN")}</strong></div>
+              <div><span className="text-ink-muted block">Status</span><strong>{String(expenseDetails.status)}</strong></div>
+            </div>
+            <p><strong className="text-forest">Description:</strong> {String(expenseDetails.description)}</p>
+            {Array.isArray(expenseDetails.attachments) && expenseDetails.attachments.length > 0 && (
+              <div className="space-y-1">
+                <strong className="text-forest block">Supporting Documents:</strong>
+                {expenseDetails.attachments.map((att: Record<string, unknown>) => (
+                  <Button
+                    key={String(att.id)}
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      const blob = await downloadAttachmentBlob(token, `/admin/collection/expenses/${expenseDetails.id}/attachments/${att.id}`);
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = String(att.originalFilename || "receipt");
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                  >
+                    Download {String(att.originalFilename)}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {Array.isArray(expenseDetails.history) && expenseDetails.history.length > 0 && (
+              <div className="space-y-1">
+                <strong className="text-forest block">Audit Timeline:</strong>
+                {expenseDetails.history.map((h: Record<string, unknown>, idx: number) => (
+                  <div key={idx} className="border-b py-1 flex justify-between">
+                    <span>{String(h.toStatus)} by {String(h.actorUsername)} {h.notes ? `— ${String(h.notes)}` : ""}</span>
+                    <span className="text-ink-muted">{new Date(String(h.createdAt)).toLocaleDateString("en-IN")}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {qrModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">

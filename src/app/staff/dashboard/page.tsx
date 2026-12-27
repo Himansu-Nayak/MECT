@@ -12,9 +12,16 @@ import {
   fetchStaffQrBlob,
   recordStaffCashCollection,
   submitStaffHandover,
+  staffSubmitExpense,
+  staffUpdateExpense,
+  staffUploadExpenseAttachment,
+  downloadAttachmentBlob,
+  staffUpdateTask,
+  staffMarkNotificationRead,
+  staffMarkAllNotificationsRead,
   type StaffDashboardData,
 } from "@/lib/collection-api";
-import { QrCode, Download, Copy, LogOut, Banknote, Send, CheckCircle2, Printer, ExternalLink, X } from "lucide-react";
+import { QrCode, Download, Copy, LogOut, Banknote, Send, CheckCircle2, Printer, ExternalLink, X, Receipt, ClipboardList, Bell, Upload } from "lucide-react";
 
 export default function StaffDashboardPage() {
   const router = useRouter();
@@ -35,6 +42,22 @@ export default function StaffDashboardPage() {
   const [notes, setNotes] = useState("");
   const [selectedCashIds, setSelectedCashIds] = useState<number[]>([]);
 
+  // Expense form & modal
+  const [expProjectId, setExpProjectId] = useState("");
+  const [expTitle, setExpTitle] = useState("");
+  const [expCategory, setExpCategory] = useState("Transportation");
+  const [expDescription, setExpDescription] = useState("");
+  const [expAmount, setExpAmount] = useState("");
+  const [expDate, setExpDate] = useState(new Date().toISOString().split("T")[0]);
+  const [expVendor, setExpVendor] = useState("");
+  const [expPayMode, setExpPayMode] = useState("UPI");
+  const [expTxRef, setExpTxRef] = useState("");
+  const [expNotes, setExpNotes] = useState("");
+  const [expFile, setExpFile] = useState<File | null>(null);
+  const [editingExpenseId, setEditingExpenseId] = useState<number | null>(null);
+  const [selectedExpense, setSelectedExpense] = useState<Record<string, unknown> | null>(null);
+  const [showNotifs, setShowNotifs] = useState(false);
+
   const loadDashboard = async (jwt: string) => {
     setLoading(true);
     setError(null);
@@ -43,6 +66,9 @@ export default function StaffDashboardPage() {
       setData(dash);
       if (dash.assignedProjects.length > 0 && !projectId) {
         setProjectId(String(dash.assignedProjects[0].id));
+      }
+      if (dash.assignedProjects.length > 0 && !expProjectId) {
+        setExpProjectId(String(dash.assignedProjects[0].id));
       }
       if (dash.qr.active) {
         const blob = await fetchStaffQrBlob(jwt);
@@ -69,6 +95,7 @@ export default function StaffDashboardPage() {
         setData(dash);
         if (dash.assignedProjects.length > 0) {
           setProjectId((prev) => prev || String(dash.assignedProjects[0].id));
+          setExpProjectId((prev) => prev || String(dash.assignedProjects[0].id));
         }
         if (dash.qr.active) {
           const blob = await fetchStaffQrBlob(t);
@@ -384,7 +411,42 @@ export default function StaffDashboardPage() {
 
         {/* Assigned Projects */}
         <Card className="p-6 bg-white border-border-warm space-y-4">
-          <h2 className="font-serif text-lg font-bold text-forest">My Assigned Projects</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-lg font-bold text-forest">My Assigned Projects</h2>
+            <Button variant="outline" size="sm" onClick={() => setShowNotifs((v) => !v)} className="gap-1.5">
+              <Bell className="w-4 h-4" />
+              <span>Notifications ({data?.unreadNotificationCount || 0})</span>
+            </Button>
+          </div>
+          {showNotifs && (
+            <div className="p-4 border border-border-warm rounded-xs bg-cream/30 space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-forest">Recent Notifications</span>
+                {token && (
+                  <Button size="sm" variant="outline" onClick={async () => { await staffMarkAllNotificationsRead(token); await loadDashboard(token); }}>
+                    Mark All Read
+                  </Button>
+                )}
+              </div>
+              {(!data?.notifications || data.notifications.length === 0) ? (
+                <p className="text-xs text-ink-muted">No notifications yet.</p>
+              ) : (
+                <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                  {data.notifications.map((n) => (
+                    <div key={String(n.id)} className={`p-2 rounded-xs border text-xs flex justify-between items-start gap-2 ${n.read ? "bg-white border-border-warm/50" : "bg-emerald-50 border-emerald-200"}`}>
+                      <div>
+                        <p className="font-semibold text-forest">{String(n.title)}</p>
+                        <p className="text-ink-muted">{String(n.message)}</p>
+                      </div>
+                      {!n.read && token && (
+                        <Button size="sm" variant="outline" onClick={async () => { await staffMarkNotificationRead(token, Number(n.id)); await loadDashboard(token); }}>Read</Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {data?.assignedProjects.length === 0 ? (
             <p className="text-xs text-ink-muted">No active projects are currently assigned to your staff profile.</p>
           ) : (
@@ -453,7 +515,341 @@ export default function StaffDashboardPage() {
             </table>
           </div>
         </Card>
+
+        {/* My Project Expenses */}
+        <Card className="p-6 bg-white border-border-warm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-lg font-bold text-forest flex items-center gap-2">
+              <Receipt className="w-5 h-5 text-terracotta" /> My Project Expenses
+            </h2>
+            {data?.expenseSummary && (
+              <div className="flex flex-wrap gap-3 text-xs">
+                <span>Submitted: <strong>{data.expenseSummary.totalSubmittedCount}</strong></span>
+                <span>Pending: <strong>{data.expenseSummary.pendingCount}</strong></span>
+                <span>Approved: <strong className="text-forest">₹{Number(data.expenseSummary.totalApprovedAmount || 0).toLocaleString("en-IN")}</strong></span>
+                <span>Paid: <strong className="text-forest">₹{Number(data.expenseSummary.totalPaidAmount || 0).toLocaleString("en-IN")}</strong></span>
+              </div>
+            )}
+          </div>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!token || !expProjectId) return;
+              setError(null);
+              setMessage(null);
+              try {
+                const payload = {
+                  projectId: Number(expProjectId),
+                  title: expTitle || undefined,
+                  category: expCategory,
+                  description: expDescription,
+                  amount: Number(expAmount),
+                  expenseDate: expDate,
+                  vendorName: expVendor || undefined,
+                  paymentMode: expPayMode || undefined,
+                  transactionReference: expTxRef || undefined,
+                  notes: expNotes || undefined,
+                  submitImmediately: true,
+                };
+                let expId = editingExpenseId;
+                if (editingExpenseId) {
+                  const res = await staffUpdateExpense(token, editingExpenseId, payload);
+                  setMessage(`Resubmitted expense ${res.expenseReference} for approval.`);
+                } else {
+                  const res = await staffSubmitExpense(token, payload);
+                  expId = res.id;
+                  setMessage(`Submitted expense ${res.expenseReference} (INR ${res.amount}).`);
+                }
+                if (expId && expFile) {
+                  await staffUploadExpenseAttachment(token, expId, expFile);
+                }
+                setEditingExpenseId(null);
+                setExpTitle("");
+                setExpDescription("");
+                setExpAmount("");
+                setExpVendor("");
+                setExpTxRef("");
+                setExpNotes("");
+                setExpFile(null);
+                await loadDashboard(token);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Failed to submit expense.");
+              }
+            }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 border border-border-warm rounded-xs bg-cream/30"
+          >
+            <div>
+              <label className="text-xs font-semibold text-ink block mb-1">Assigned Active Project *</label>
+              <select
+                value={expProjectId}
+                onChange={(e) => setExpProjectId(e.target.value)}
+                disabled={Boolean(editingExpenseId)}
+                className="w-full h-10 px-3 text-xs border border-border-warm rounded-xs bg-white"
+                required
+              >
+                <option value="">Select Project</option>
+                {data?.assignedProjects.filter((p) => p.status === "ACTIVE").map((p) => (
+                  <option key={p.id} value={String(p.id)}>{p.name} ({p.projectCode})</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink block mb-1">Category *</label>
+              <select value={expCategory} onChange={(e) => setExpCategory(e.target.value)} className="w-full h-10 px-3 text-xs border border-border-warm rounded-xs bg-white" required>
+                {(data?.expenseCategories && data.expenseCategories.length > 0
+                  ? data.expenseCategories.map((c) => c.name)
+                  : ["Transportation", "Food and refreshments", "Materials and supplies", "Field operations", "Other approved project expenses"]
+                ).map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink block mb-1">Expense Title</label>
+              <Input value={expTitle} onChange={(e) => setExpTitle(e.target.value)} placeholder="e.g. Auto travel to school" />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink block mb-1">Amount (INR) *</label>
+              <Input type="number" min="1" step="0.01" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} required placeholder="500" />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink block mb-1">Expense Date *</label>
+              <Input type="date" value={expDate} onChange={(e) => setExpDate(e.target.value)} required />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink block mb-1">Vendor / Payee</label>
+              <Input value={expVendor} onChange={(e) => setExpVendor(e.target.value)} placeholder="Vendor name" />
+            </div>
+            <div className="md:col-span-2">
+              <label className="text-xs font-semibold text-ink block mb-1">Detailed Description *</label>
+              <Input value={expDescription} onChange={(e) => setExpDescription(e.target.value)} required placeholder="Purpose and details of expense" />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink block mb-1">Receipt / Invoice (PDF/PNG/JPG, max 5MB)</label>
+              <label className="flex items-center gap-2 h-10 px-3 border border-border-warm rounded-xs bg-white text-xs cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-forest" />
+                <span className="truncate">{expFile ? expFile.name : "Choose file (optional)"}</span>
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" className="hidden" onChange={(e) => setExpFile(e.target.files?.[0] || null)} />
+              </label>
+            </div>
+            <div className="md:col-span-3 flex flex-wrap gap-2">
+              <Button type="submit" variant="primary" size="sm">
+                {editingExpenseId ? "Update & Resubmit Expense" : "Submit Expense for Approval"}
+              </Button>
+              {!editingExpenseId && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={async () => {
+                    if (!token || !expProjectId || !expDescription || !expAmount) return;
+                    setError(null);
+                    try {
+                      const res = await staffSubmitExpense(token, {
+                        projectId: Number(expProjectId),
+                        title: expTitle || undefined,
+                        category: expCategory,
+                        description: expDescription,
+                        amount: Number(expAmount),
+                        expenseDate: expDate,
+                        vendorName: expVendor || undefined,
+                        paymentMode: expPayMode || undefined,
+                        transactionReference: expTxRef || undefined,
+                        notes: expNotes || undefined,
+                        submitImmediately: false,
+                      });
+                      if (expFile) await staffUploadExpenseAttachment(token, res.id, expFile);
+                      setMessage(`Saved draft ${res.expenseReference}.`);
+                      setExpTitle(""); setExpDescription(""); setExpAmount(""); setExpFile(null);
+                      await loadDashboard(token);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : "Failed to save draft.");
+                    }
+                  }}
+                >
+                  Save Draft
+                </Button>
+              )}
+              {editingExpenseId && (
+                <Button type="button" variant="outline" size="sm" onClick={() => { setEditingExpenseId(null); setExpDescription(""); setExpAmount(""); }}>
+                  Cancel Edit
+                </Button>
+              )}
+            </div>
+          </form>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-border-warm text-ink-muted">
+                  <th className="py-2 pr-3">Reference</th>
+                  <th className="py-2 pr-3">Project</th>
+                  <th className="py-2 pr-3">Description</th>
+                  <th className="py-2 pr-3">Amount</th>
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 pr-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(!data?.expenses || data.expenses.length === 0) ? (
+                  <tr><td colSpan={7} className="py-4 text-center text-ink-muted">No project expenses submitted yet.</td></tr>
+                ) : (
+                  data.expenses.map((ex) => {
+                    const editable = ex.status === "DRAFT" || ex.status === "NEEDS_INFORMATION";
+                    return (
+                      <tr key={String(ex.id)} className="border-b border-border-warm/50">
+                        <td className="py-2 pr-3 font-mono">{String(ex.expenseReference)}</td>
+                        <td className="py-2 pr-3">{String(ex.projectName)}</td>
+                        <td className="py-2 pr-3 max-w-xs truncate">{String(ex.title || ex.category)} — {String(ex.description)}</td>
+                        <td className="py-2 pr-3 font-semibold">₹{Number(ex.amount || 0).toLocaleString("en-IN")}</td>
+                        <td className="py-2 pr-3">{String(ex.expenseDate)}</td>
+                        <td className="py-2 pr-3"><Badge variant={ex.status === "APPROVED" || ex.status === "PAID" ? "forest" : "neutral"} size="sm">{String(ex.status)}</Badge></td>
+                        <td className="py-2 pr-3 flex flex-wrap gap-1">
+                          <Button size="sm" variant="outline" onClick={() => setSelectedExpense(ex)}>Details</Button>
+                          {editable && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingExpenseId(Number(ex.id));
+                                setExpProjectId(String(ex.projectId));
+                                setExpTitle(String(ex.title || ""));
+                                setExpCategory(String(ex.category));
+                                setExpDescription(String(ex.description));
+                                setExpAmount(String(ex.amount));
+                                setExpDate(String(ex.expenseDate));
+                              }}
+                            >
+                              Edit
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        {/* My Assigned Tasks */}
+        <Card className="p-6 bg-white border-border-warm space-y-4">
+          <h2 className="font-serif text-lg font-bold text-forest flex items-center gap-2">
+            <ClipboardList className="w-5 h-5 text-terracotta" /> My Assigned Tasks
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-border-warm text-ink-muted">
+                  <th className="py-2 pr-3">Task Ref</th>
+                  <th className="py-2 pr-3">Project</th>
+                  <th className="py-2 pr-3">Title</th>
+                  <th className="py-2 pr-3">Priority</th>
+                  <th className="py-2 pr-3">Due Date</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 pr-3">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(!data?.tasks || data.tasks.length === 0) ? (
+                  <tr><td colSpan={7} className="py-4 text-center text-ink-muted">No tasks assigned yet.</td></tr>
+                ) : (
+                  data.tasks.map((t) => (
+                    <tr key={String(t.id)} className="border-b border-border-warm/50">
+                      <td className="py-2 pr-3 font-mono">{String(t.taskReference)}</td>
+                      <td className="py-2 pr-3">{String(t.projectName)}</td>
+                      <td className="py-2 pr-3">{String(t.title)}</td>
+                      <td className="py-2 pr-3">{String(t.priority)}</td>
+                      <td className="py-2 pr-3">{String(t.dueDate || "—")}</td>
+                      <td className="py-2 pr-3"><Badge variant={t.status === "COMPLETED" ? "forest" : "neutral"} size="sm">{String(t.status)}</Badge></td>
+                      <td className="py-2 pr-3 flex flex-wrap gap-1">
+                        {token && (t.status === "NOT_STARTED" || t.status === "BLOCKED") && (
+                          <Button size="sm" variant="outline" onClick={async () => { await staffUpdateTask(token, Number(t.id), { status: "IN_PROGRESS", completionNotes: "Started task" }); await loadDashboard(token); }}>Start</Button>
+                        )}
+                        {token && (t.status === "NOT_STARTED" || t.status === "IN_PROGRESS") && (
+                          <Button size="sm" variant="primary" onClick={async () => {
+                            const notes = window.prompt("Completion notes:") || "Completed work";
+                            await staffUpdateTask(token, Number(t.id), { status: "SUBMITTED_FOR_REVIEW", completionNotes: notes });
+                            setMessage(`Submitted task ${String(t.taskReference)} for review.`);
+                            await loadDashboard(token);
+                          }}>Submit for Review</Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </Container>
+
+      {selectedExpense && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-border-warm rounded-sm max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[85vh] overflow-y-auto text-xs">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="font-mono font-bold text-terracotta-dark">{String(selectedExpense.expenseReference)}</span>
+                <h3 className="font-serif text-lg font-bold text-forest">{String(selectedExpense.title || selectedExpense.category)}</h3>
+              </div>
+              <button type="button" onClick={() => setSelectedExpense(null)}><X className="w-4 h-4" /></button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 bg-cream/40 p-3 rounded-xs">
+              <div><span className="text-ink-muted block">Project</span><strong>{String(selectedExpense.projectName)} ({String(selectedExpense.projectCode)})</strong></div>
+              <div><span className="text-ink-muted block">Amount</span><strong>₹{Number(selectedExpense.amount || 0).toLocaleString("en-IN")}</strong></div>
+              <div><span className="text-ink-muted block">Status</span><strong>{String(selectedExpense.status)}</strong></div>
+              <div><span className="text-ink-muted block">Date</span><strong>{String(selectedExpense.expenseDate)}</strong></div>
+              {Boolean(selectedExpense.paymentReference) && (
+                <div className="col-span-2"><span className="text-ink-muted block">Payment Reference</span><strong className="font-mono">{String(selectedExpense.paymentReference)}</strong></div>
+              )}
+              {Boolean(selectedExpense.clarificationNotes) && (
+                <div className="col-span-2 text-amber-800"><span className="block font-semibold">Clarification Requested:</span>{String(selectedExpense.clarificationNotes)}</div>
+              )}
+              {Boolean(selectedExpense.rejectionReason) && (
+                <div className="col-span-2 text-red-700"><span className="block font-semibold">Rejection Reason:</span>{String(selectedExpense.rejectionReason)}</div>
+              )}
+            </div>
+            <p><strong className="text-forest">Description:</strong> {String(selectedExpense.description)}</p>
+            {Array.isArray(selectedExpense.attachments) && selectedExpense.attachments.length > 0 && token && (
+              <div className="space-y-1">
+                <strong className="text-forest block">Supporting Documents:</strong>
+                {selectedExpense.attachments.map((att: Record<string, unknown>) => (
+                  <Button
+                    key={String(att.id)}
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      const blob = await downloadAttachmentBlob(token, `/staff/expenses/${selectedExpense.id}/attachments/${att.id}`);
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = String(att.originalFilename || "receipt");
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                  >
+                    Download {String(att.originalFilename)}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {Array.isArray(selectedExpense.history) && selectedExpense.history.length > 0 && (
+              <div className="space-y-1">
+                <strong className="text-forest block">Audit Timeline:</strong>
+                {selectedExpense.history.map((h: Record<string, unknown>, idx: number) => (
+                  <div key={idx} className="border-b py-1 flex justify-between">
+                    <span>{String(h.toStatus)} by {String(h.actorUsername)} {h.notes ? `— ${String(h.notes)}` : ""}</span>
+                    <span className="text-ink-muted">{new Date(String(h.createdAt)).toLocaleDateString("en-IN")}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {showQrCard && data && qrImageUrl && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">

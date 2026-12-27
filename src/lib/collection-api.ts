@@ -134,6 +134,21 @@ export interface StaffDashboardData {
     status: string;
     submittedAt?: string;
   }>;
+  expenseCategories?: Array<{ id: number; name: string; description?: string }>;
+  expenses?: Array<Record<string, unknown>>;
+  expenseSummary?: {
+    totalSubmittedCount: number;
+    pendingCount: number;
+    approvedCount: number;
+    rejectedCount: number;
+    paidCount: number;
+    totalSubmittedAmount: number;
+    totalApprovedAmount: number;
+    totalPaidAmount: number;
+  };
+  tasks?: Array<Record<string, unknown>>;
+  notifications?: Array<Record<string, unknown>>;
+  unreadNotificationCount?: number;
 }
 
 export const fetchStaffDashboard = (token: string) =>
@@ -337,3 +352,154 @@ export async function downloadLedgerCsv(token: string, params?: LedgerFilterPara
   if (!res.ok) throw new Error("Unable to export CSV ledger");
   return res.text();
 }
+
+export interface StaffExpensePayload {
+  projectId: number;
+  title?: string;
+  category: string;
+  description: string;
+  amount: number;
+  expenseDate?: string;
+  vendorName?: string;
+  paymentMode?: string;
+  transactionReference?: string;
+  notes?: string;
+  submitImmediately?: boolean;
+}
+
+export const staffSubmitExpense = (token: string, payload: StaffExpensePayload) =>
+  req<{ id: number; expenseReference: string; status: string; amount: number }>("/staff/expenses", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const staffUpdateExpense = (token: string, id: number, payload: StaffExpensePayload) =>
+  req<{ id: number; expenseReference: string; status: string }>(`/staff/expenses/${id}`, token, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+export async function staffUploadExpenseAttachment(token: string, expenseId: number, file: File) {
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch(`${API_BASE}/staff/expenses/${expenseId}/attachments`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: fd,
+  });
+  if (!res.ok) {
+    let msg = `Upload failed (${res.status})`;
+    try { const d = await res.json(); msg = d.message || d.error || msg; } catch {}
+    throw new Error(msg);
+  }
+  return res.json() as Promise<{ id: number; originalFilename: string; contentType: string; fileSize: number }>;
+}
+
+export async function downloadAttachmentBlob(token: string, path: string): Promise<Blob> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Unable to download attachment");
+  return res.blob();
+}
+
+export const staffUpdateTask = (token: string, taskId: number, payload: { status: string; completionNotes?: string; evidenceDocRef?: string }) =>
+  req<{ id: number; taskReference: string; status: string }>(`/staff/tasks/${taskId}`, token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+
+export const staffMarkNotificationRead = (token: string, id: number) =>
+  req<{ id: number; read: boolean }>(`/staff/notifications/${id}/read`, token, { method: "POST" });
+
+export const staffMarkAllNotificationsRead = (token: string) =>
+  req<{ status: string }>("/staff/notifications/read-all", token, { method: "POST" });
+
+export const adminGetStaffDetails = (token: string, staffId: number) =>
+  req<Record<string, unknown>>(`/admin/collection/staff/${staffId}`, token);
+
+export const adminUpdateStaffProfile = (
+  token: string,
+  staffId: number,
+  payload: {
+    fullName?: string;
+    email?: string;
+    phone?: string;
+    designationId?: number | null;
+    designation?: string;
+    branchName?: string;
+    joiningDate?: string | null;
+    reason?: string;
+  }
+) =>
+  req<Record<string, unknown>>(`/admin/collection/staff/${staffId}`, token, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+export const adminListDesignations = (token: string) =>
+  req<Array<Record<string, unknown>>>("/admin/collection/designations", token);
+
+export const adminCreateDesignation = (token: string, payload: { name: string; description?: string }) =>
+  req<Record<string, unknown>>("/admin/collection/designations", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const adminUpdateDesignation = (token: string, id: number, payload: { name: string; description?: string; active?: boolean }) =>
+  req<Record<string, unknown>>(`/admin/collection/designations/${id}`, token, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+export const adminClarifyExpense = (token: string, id: number, clarificationNotes: string) =>
+  req<{ id: number; status: string }>(`/admin/collection/expenses/${id}/clarify`, token, {
+    method: "POST",
+    body: JSON.stringify({ clarificationNotes }),
+  });
+
+export const adminPayExpense = (token: string, id: number, paymentReference: string) =>
+  req<{ id: number; status: string; paymentReference: string }>(`/admin/collection/expenses/${id}/pay`, token, {
+    method: "POST",
+    body: JSON.stringify({ paymentReference }),
+  });
+
+export const adminListExpenseCategories = (token: string) =>
+  req<Array<{ id: number; name: string; description?: string; active: boolean }>>("/admin/collection/expense-categories", token);
+
+export const adminCreateExpenseCategory = (token: string, payload: { name: string; description?: string }) =>
+  req<Record<string, unknown>>("/admin/collection/expense-categories", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const adminListTasks = (token: string) =>
+  req<Array<Record<string, unknown>>>("/admin/collection/tasks", token);
+
+export const adminCreateTask = (
+  token: string,
+  payload: { projectId: number; staffId: number; title: string; description?: string; priority?: string; startDate?: string; dueDate?: string }
+) =>
+  req<{ id: number; taskReference: string; status: string }>("/admin/collection/tasks", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const adminUpdateTask = (
+  token: string,
+  id: number,
+  payload: { status?: string; priority?: string; dueDate?: string; notes?: string }
+) =>
+  req<{ id: number; taskReference: string; status: string; priority: string }>(`/admin/collection/tasks/${id}`, token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+
+export const adminGetNotifications = (token: string) =>
+  req<{ unreadCount: number; items: Array<Record<string, unknown>> }>("/admin/collection/notifications", token);
+
+export const adminMarkNotificationRead = (token: string, id: number) =>
+  req<{ id: number; read: boolean }>(`/admin/collection/notifications/${id}/read`, token, { method: "POST" });
+
+export const adminMarkAllNotificationsRead = (token: string) =>
+  req<{ status: string }>("/admin/collection/notifications/read-all", token, { method: "POST" });

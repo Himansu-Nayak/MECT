@@ -342,7 +342,8 @@ public class CollectionFinancialService {
 
         ProjectExpense expense = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new IllegalArgumentException("Expense not found."));
-        if (expense.getSubmittedBy().equalsIgnoreCase(approverUsername)) {
+        if (expense.getSubmittedBy().equalsIgnoreCase(approverUsername)
+                || (expense.getStaff() != null && expense.getStaff().getAdminUser().getUsername().equalsIgnoreCase(approverUsername))) {
             throw new AccessDeniedException("Expense submitter cannot approve their own expense.");
         }
         if (!"PENDING_APPROVAL".equals(expense.getStatus())) {
@@ -502,6 +503,16 @@ public class CollectionFinancialService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal approvedExpenses = expenses.stream()
+                .filter(e -> Set.of("APPROVED", "PAID").contains(e.getStatus()))
+                .map(ProjectExpense::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal paidExpenses = expenses.stream()
+                .filter(e -> "PAID".equals(e.getStatus()))
+                .map(ProjectExpense::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal approvedUnpaidExpenses = expenses.stream()
                 .filter(e -> "APPROVED".equals(e.getStatus()))
                 .map(ProjectExpense::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -551,6 +562,8 @@ public class CollectionFinancialService {
         summary.put("bankReconciledTotal", bankReconciled);
         summary.put("totalVerifiedDonations", totalVerified);
         summary.put("approvedExpensesTotal", approvedExpenses);
+        summary.put("paidExpensesTotal", paidExpenses);
+        summary.put("approvedUnpaidExpensesTotal", approvedUnpaidExpenses);
         summary.put("pendingExpensesTotal", pendingExpenses);
         summary.put("availableProjectBalance", availableBalance);
         return summary;
@@ -592,7 +605,12 @@ public class CollectionFinancialService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal approvedExpenses = allExpenses.stream()
-                .filter(e -> "APPROVED".equals(e.getStatus()))
+                .filter(e -> Set.of("APPROVED", "PAID").contains(e.getStatus()))
+                .map(ProjectExpense::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal paidExpenses = allExpenses.stream()
+                .filter(e -> "PAID".equals(e.getStatus()))
                 .map(ProjectExpense::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -626,6 +644,7 @@ public class CollectionFinancialService {
         summary.put("cashBankDepositedTotal", bankDeposited);
         summary.put("cashBankReconciledTotal", bankReconciled);
         summary.put("approvedExpensesTotal", approvedExpenses);
+        summary.put("paidExpensesTotal", paidExpenses);
         summary.put("availableNetBalance", totalVerified.subtract(approvedExpenses));
         summary.put("activeStaffCount", staffRepository.countByStatus("ACTIVE"));
         summary.put("activeProjectCount", projectRepository.countByStatus("ACTIVE"));

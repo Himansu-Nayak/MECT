@@ -37,6 +37,9 @@ public class StaffAndProjectService {
     private final ProjectAssignmentRepository assignmentRepository;
     private final StaffQrIdentityRepository qrRepository;
     private final DonationProgrammeRepository programmeRepository;
+    private final StaffDesignationRepository designationRepository;
+    private final StaffProfileAuditHistoryRepository staffAuditRepository;
+    private final WorkforceNotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
     private final JdbcTemplate jdbcTemplate;
@@ -49,6 +52,9 @@ public class StaffAndProjectService {
             ProjectAssignmentRepository assignmentRepository,
             StaffQrIdentityRepository qrRepository,
             DonationProgrammeRepository programmeRepository,
+            StaffDesignationRepository designationRepository,
+            StaffProfileAuditHistoryRepository staffAuditRepository,
+            WorkforceNotificationService notificationService,
             PasswordEncoder passwordEncoder,
             AuditLogService auditLogService,
             JdbcTemplate jdbcTemplate,
@@ -59,6 +65,9 @@ public class StaffAndProjectService {
         this.assignmentRepository = assignmentRepository;
         this.qrRepository = qrRepository;
         this.programmeRepository = programmeRepository;
+        this.designationRepository = designationRepository;
+        this.staffAuditRepository = staffAuditRepository;
+        this.notificationService = notificationService;
         this.passwordEncoder = passwordEncoder;
         this.auditLogService = auditLogService;
         this.jdbcTemplate = jdbcTemplate;
@@ -371,8 +380,14 @@ public class StaffAndProjectService {
     public ProjectAssignment assignStaffToProject(Long projectId, Long staffId, String actorUsername, String ipAddress) {
         CollectionProject project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        if ("CLOSED".equals(project.getStatus()) || "ARCHIVED".equals(project.getStatus())) {
+            throw new IllegalStateException("Cannot assign staff to a " + project.getStatus() + " project.");
+        }
         StaffProfile staff = staffProfileRepository.findById(staffId)
                 .orElseThrow(() -> new IllegalArgumentException("Staff profile not found"));
+        if (!"ACTIVE".equals(staff.getStatus())) {
+            throw new IllegalStateException("Cannot assign inactive or suspended staff (" + staff.getStaffCode() + ").");
+        }
 
         ProjectAssignment assignment = assignmentRepository.findByProject_IdAndStaff_Id(projectId, staffId)
                 .orElseGet(ProjectAssignment::new);
@@ -385,6 +400,15 @@ public class StaffAndProjectService {
         auditLogService.record(actorUsername, "STAFF_ASSIGNED_TO_PROJECT", "PROJECT_ASSIGNMENT",
                 project.getProjectCode() + ":" + staff.getStaffCode(), ipAddress,
                 "Assigned " + staff.getStaffCode() + " to " + project.getProjectCode());
+        notificationService.notifyUser(
+                staff.getAdminUser().getUsername(),
+                staff.getAdminUser().getRole().name(),
+                "PROJECT_ASSIGNED",
+                "Assigned to Project " + project.getProjectCode(),
+                "You have been assigned to " + project.getName() + " (" + project.getProjectCode() + ") by " + actorUsername + ".",
+                "PROJECT_ASSIGNMENT",
+                project.getProjectCode()
+        );
         return saved;
     }
 
@@ -396,6 +420,164 @@ public class StaffAndProjectService {
         assignmentRepository.save(assignment);
         auditLogService.record(actorUsername, "STAFF_UNASSIGNED_FROM_PROJECT", "PROJECT_ASSIGNMENT",
                 projectId + ":" + staffId, ipAddress, "Deactivated project assignment");
+        notificationService.notifyUser(
+                assignment.getStaff().getAdminUser().getUsername(),
+                assignment.getStaff().getAdminUser().getRole().name(),
+                "PROJECT_UNASSIGNED",
+                "Unassigned from Project " + assignment.getProject().getProjectCode(),
+                "Your assignment to " + assignment.getProject().getName() + " has been deactivated by " + actorUsername + ".",
+                "PROJECT_ASSIGNMENT",
+                assignment.getProject().getProjectCode()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<StaffDesignation> listDesignations(boolean activeOnly) {
+        return activeOnly ? designationRepository.findByActiveTrueOrderByNameAsc()
+                : designationRepository.findAllByOrderByNameAsc();
+    }
+
+    @Transactional
+    public StaffDesignation createDesignation(String name, String description, String actorUsername, String ipAddress) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Designation name is required.");
+        }
+        String trimmed = name.trim();
+        if (designationRepository.findByNameIgnoreCase(trimmed).isPresent()) {
+            throw new org.mahavirtrust.backend.exception.DuplicateResourceException("Designation already exists: " + trimmed);
+        }
+        StaffDesignation d = new StaffDesignation();
+        d.setName(trimmed);
+        d.setDescription(description != null ? description.trim() : null);
+        d.setActive(true);
+        d.setCreatedBy(actorUsername);
+        StaffDesignation saved = designationRepository.save(d);
+        auditLogService.record(actorUsername, "DESIGNATION_CREATED", "STAFF_DESIGNATION",
+                String.valueOf(saved.getId()), ipAddress, "Created designation " + saved.getName());
+        return saved;
+    }
+
+    @Transactional
+    public StaffDesignation updateDesignation(Long id, String name, String description, Boolean active, String actorUsername, String ipAddress) {
+        StaffDesignation d = designationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Designation not found."));
+        String oldName = d.getName();
+        if (name != null && !name.isBlank()) {
+            String trimmed = name.trim();
+            designationRepository.findByNameIgnoreCase(trimmed).ifPresent(existing -> {
+                if (!existing.getId().equals(id)) {
+                    throw new org.mahavirtrust.backend.exception.DuplicateResourceException("Designation already exists: " + trimmed);
+                }
+            });
+            d.setName(trimmed);
+        }
+        if (description != null) {
+            d.setDescription(description.trim());
+        }
+        if (active != null) {
+            d.setActive(active);
+        }
+        StaffDesignation saved = designationRepository.save(d);
+        if (!oldName.equals(saved.getName())) {
+            List<StaffProfile> linked = staffProfileRepository.findAll().stream()
+                    .filter(s -> s.getDesignationRef() != null && s.getDesignationRef().getId().equals(saved.getId()))
+                    .toList();
+            for (StaffProfile sp : linked) {
+                sp.setDesignation(saved.getName());
+                staffProfileRepository.save(sp);
+            }
+        }
+        auditLogService.record(actorUsername, "DESIGNATION_UPDATED", "STAFF_DESIGNATION",
+                String.valueOf(saved.getId()), ipAddress, "Updated designation " + saved.getName() + " active=" + saved.isActive());
+        return saved;
+    }
+
+    @Transactional
+    public StaffProfile updateStaffProfile(
+            Long staffId,
+            String fullName,
+            String email,
+            String phone,
+            Long designationId,
+            String designationName,
+            String branchName,
+            LocalDate joiningDate,
+            String reason,
+            String actorUsername,
+            String ipAddress) {
+        StaffProfile staff = staffProfileRepository.findById(staffId)
+                .orElseThrow(() -> new IllegalArgumentException("Staff profile not found."));
+        AdminUser user = staff.getAdminUser();
+
+        if (fullName != null && !fullName.isBlank() && !fullName.trim().equals(user.getFullName())) {
+            recordStaffFieldChange(staff, "fullName", user.getFullName(), fullName.trim(), actorUsername, reason);
+            user.setFullName(fullName.trim());
+        }
+        if (email != null && !email.isBlank() && !email.trim().equalsIgnoreCase(user.getEmail())) {
+            recordStaffFieldChange(staff, "email", user.getEmail(), email.trim(), actorUsername, reason);
+            user.setEmail(email.trim());
+        }
+        if (phone != null && !Objects.equals(phone.trim(), staff.getPhone())) {
+            recordStaffFieldChange(staff, "phone", staff.getPhone(), phone.trim(), actorUsername, reason);
+            staff.setPhone(phone.trim());
+        }
+        if (branchName != null && !Objects.equals(branchName.trim(), staff.getBranchName())) {
+            recordStaffFieldChange(staff, "branchName", staff.getBranchName(), branchName.trim(), actorUsername, reason);
+            staff.setBranchName(branchName.trim());
+        }
+        if (joiningDate != null && !Objects.equals(joiningDate, staff.getJoiningDate())) {
+            recordStaffFieldChange(staff, "joiningDate",
+                    staff.getJoiningDate() != null ? staff.getJoiningDate().toString() : null,
+                    joiningDate.toString(), actorUsername, reason);
+            staff.setJoiningDate(joiningDate);
+        }
+
+        String oldDesignation = staff.getDesignation();
+        if (designationId != null) {
+            StaffDesignation desig = designationRepository.findById(designationId)
+                    .orElseThrow(() -> new IllegalArgumentException("Designation not found."));
+            if (!desig.isActive()) {
+                throw new IllegalStateException("Cannot assign an inactive designation.");
+            }
+            staff.setDesignationRef(desig);
+            staff.setDesignation(desig.getName());
+        } else if (designationName != null && !designationName.isBlank()) {
+            String trimmed = designationName.trim();
+            StaffDesignation desig = designationRepository.findByNameIgnoreCase(trimmed).orElse(null);
+            staff.setDesignationRef(desig);
+            staff.setDesignation(desig != null ? desig.getName() : trimmed);
+        }
+
+        if (!Objects.equals(oldDesignation, staff.getDesignation())) {
+            recordStaffFieldChange(staff, "designation", oldDesignation, staff.getDesignation(), actorUsername, reason);
+            notificationService.notifyUser(
+                    user.getUsername(),
+                    user.getRole().name(),
+                    "DESIGNATION_CHANGED",
+                    "Designation Updated",
+                    "Your designation has been updated from '" + oldDesignation + "' to '" + staff.getDesignation() + "'.",
+                    "STAFF_PROFILE",
+                    staff.getStaffCode()
+            );
+        }
+
+        adminUserRepository.save(user);
+        StaffProfile saved = staffProfileRepository.save(staff);
+        auditLogService.record(actorUsername, "STAFF_PROFILE_UPDATED", "STAFF_PROFILE",
+                saved.getStaffCode(), ipAddress, "Updated profile for " + saved.getStaffCode());
+        return saved;
+    }
+
+    private void recordStaffFieldChange(
+            StaffProfile staff, String field, String oldVal, String newVal, String actor, String reason) {
+        StaffProfileAuditHistory h = new StaffProfileAuditHistory();
+        h.setStaff(staff);
+        h.setFieldName(field);
+        h.setOldValue(oldVal);
+        h.setNewValue(newVal);
+        h.setChangedBy(actor);
+        h.setReason(reason);
+        staffAuditRepository.save(h);
     }
 
     private StaffQrIdentity issueNewQrIdentity(StaffProfile staff, String actorUsername) {
