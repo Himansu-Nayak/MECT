@@ -958,7 +958,11 @@ public class AdminCollectionController {
             m.put("sourceAccount", e.getSourceAccount());
             m.put("destinationAccount", e.getDestinationAccount());
             m.put("projectCode", e.getProject() != null ? e.getProject().getProjectCode() : null);
+            m.put("projectName", e.getProject() != null ? e.getProject().getName() : null);
+            m.put("staffId", e.getStaff() != null ? e.getStaff().getId() : null);
             m.put("staffCode", e.getStaff() != null ? e.getStaff().getStaffCode() : null);
+            m.put("staffName", e.getStaff() != null && e.getStaff().getAdminUser() != null
+                    ? e.getStaff().getAdminUser().getFullName() : null);
             m.put("actorUsername", e.getActorUsername());
             m.put("createdAt", e.getCreatedAt());
             m.put("notes", e.getNotes());
