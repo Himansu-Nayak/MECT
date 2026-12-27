@@ -661,6 +661,16 @@ public class CollectionFinancialService {
             String eventType,
             LocalDate dateFrom,
             LocalDate dateTo) {
+        return getFilteredLedgerEntries(projectCode, staffCode, eventType, null, dateFrom, dateTo);
+    }
+
+    public List<FinancialLedgerEntry> getFilteredLedgerEntries(
+            String projectCode,
+            String staffCode,
+            String eventType,
+            String donationReference,
+            LocalDate dateFrom,
+            LocalDate dateTo) {
         return ledgerRepository.findAllByOrderByCreatedAtDesc().stream()
                 .filter(e -> projectCode == null || projectCode.isBlank()
                         || (e.getProject() != null && projectCode.trim().equalsIgnoreCase(e.getProject().getProjectCode())))
@@ -668,6 +678,8 @@ public class CollectionFinancialService {
                         || (e.getStaff() != null && staffCode.trim().equalsIgnoreCase(e.getStaff().getStaffCode())))
                 .filter(e -> eventType == null || eventType.isBlank()
                         || eventType.trim().equalsIgnoreCase(e.getEventType()))
+                .filter(e -> donationReference == null || donationReference.isBlank()
+                        || (e.getDonation() != null && donationReference.trim().equalsIgnoreCase(e.getDonation().getDonationReference())))
                 .filter(e -> {
                     if (dateFrom == null && dateTo == null) return true;
                     LocalDate d = e.getCreatedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate();
@@ -684,17 +696,33 @@ public class CollectionFinancialService {
             String eventType,
             LocalDate dateFrom,
             LocalDate dateTo) {
+        return exportFilteredLedgerCsv(projectCode, staffCode, eventType, null, dateFrom, dateTo);
+    }
+
+    public String exportFilteredLedgerCsv(
+            String projectCode,
+            String staffCode,
+            String eventType,
+            String donationReference,
+            LocalDate dateFrom,
+            LocalDate dateTo) {
         StringBuilder sb = new StringBuilder();
-        sb.append("EntryReference,EventType,Amount,Currency,SourceAccount,DestinationAccount,ProjectCode,StaffCode,Actor,CreatedAt,Notes\n");
-        for (FinancialLedgerEntry e : getFilteredLedgerEntries(projectCode, staffCode, eventType, dateFrom, dateTo)) {
+        sb.append("EntryReference,EventType,DonationReference,Amount,Currency,SourceAccount,DestinationAccount,ProjectCode,ProjectName,StaffId,StaffCode,StaffName,Actor,CreatedAt,Notes\n");
+        for (FinancialLedgerEntry e : getFilteredLedgerEntries(projectCode, staffCode, eventType, donationReference, dateFrom, dateTo)) {
+            String staffName = e.getStaff() != null && e.getStaff().getAdminUser() != null
+                    ? e.getStaff().getAdminUser().getFullName() : "";
             sb.append(csv(e.getEntryReference())).append(",")
               .append(csv(e.getEventType())).append(",")
+              .append(csv(e.getDonation() != null ? e.getDonation().getDonationReference() : "")).append(",")
               .append(e.getAmount()).append(",")
               .append(csv(e.getCurrency())).append(",")
               .append(csv(e.getSourceAccount())).append(",")
               .append(csv(e.getDestinationAccount())).append(",")
               .append(csv(e.getProject() != null ? e.getProject().getProjectCode() : "")).append(",")
+              .append(csv(e.getProject() != null ? e.getProject().getName() : "")).append(",")
+              .append(csv(e.getStaff() != null ? String.valueOf(e.getStaff().getId()) : "")).append(",")
               .append(csv(e.getStaff() != null ? e.getStaff().getStaffCode() : "")).append(",")
+              .append(csv(staffName)).append(",")
               .append(csv(e.getActorUsername())).append(",")
               .append(csv(e.getCreatedAt().toString())).append(",")
               .append(csv(e.getNotes())).append("\n");

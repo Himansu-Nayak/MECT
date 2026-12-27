@@ -326,6 +326,7 @@ export interface LedgerFilterParams {
   projectCode?: string;
   staffCode?: string;
   eventType?: string;
+  donationReference?: string;
   dateFrom?: string;
   dateTo?: string;
 }
@@ -336,6 +337,7 @@ function buildLedgerQuery(params?: LedgerFilterParams): string {
   if (params.projectCode) sp.set("projectCode", params.projectCode);
   if (params.staffCode) sp.set("staffCode", params.staffCode);
   if (params.eventType) sp.set("eventType", params.eventType);
+  if (params.donationReference) sp.set("donationReference", params.donationReference);
   if (params.dateFrom) sp.set("dateFrom", params.dateFrom);
   if (params.dateTo) sp.set("dateTo", params.dateTo);
   const q = sp.toString();

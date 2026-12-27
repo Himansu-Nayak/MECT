@@ -7,6 +7,7 @@ import org.mahavirtrust.backend.entity.*;
 import org.mahavirtrust.backend.repository.*;
 import org.mahavirtrust.backend.service.collection.CollectionFinancialService;
 import org.mahavirtrust.backend.service.collection.ExpenseAttachmentService;
+import org.mahavirtrust.backend.service.collection.HistoricalReconciliationService;
 import org.mahavirtrust.backend.service.collection.ProjectTaskService;
 import org.mahavirtrust.backend.service.collection.StaffAndProjectService;
 import org.mahavirtrust.backend.service.collection.WorkforceExpenseService;
@@ -125,6 +126,7 @@ public class AdminCollectionController {
     private final ExpenseAttachmentService attachmentService;
     private final ProjectTaskService projectTaskService;
     private final WorkforceNotificationService notificationService;
+    private final HistoricalReconciliationService historicalReconciliationService;
 
     public AdminCollectionController(
             StaffProfileRepository staffRepository,
@@ -146,7 +148,8 @@ public class AdminCollectionController {
             WorkforceExpenseService workforceExpenseService,
             ExpenseAttachmentService attachmentService,
             ProjectTaskService projectTaskService,
-            WorkforceNotificationService notificationService) {
+            WorkforceNotificationService notificationService,
+            HistoricalReconciliationService historicalReconciliationService) {
         this.staffRepository = staffRepository;
         this.projectRepository = projectRepository;
         this.assignmentRepository = assignmentRepository;
@@ -163,6 +166,7 @@ public class AdminCollectionController {
         this.taskHistoryRepository = taskHistoryRepository;
         this.staffAndProjectService = staffAndProjectService;
         this.financialService = financialService;
+        this.historicalReconciliationService = historicalReconciliationService;
         this.workforceExpenseService = workforceExpenseService;
         this.attachmentService = attachmentService;
         this.projectTaskService = projectTaskService;
@@ -946,14 +950,16 @@ public class AdminCollectionController {
             @RequestParam(required = false) String projectCode,
             @RequestParam(required = false) String staffCode,
             @RequestParam(required = false) String eventType,
+            @RequestParam(required = false) String donationReference,
             @RequestParam(required = false) LocalDate dateFrom,
             @RequestParam(required = false) LocalDate dateTo) {
         List<Map<String, Object>> list = financialService
-                .getFilteredLedgerEntries(projectCode, staffCode, eventType, dateFrom, dateTo)
+                .getFilteredLedgerEntries(projectCode, staffCode, eventType, donationReference, dateFrom, dateTo)
                 .stream().map(e -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("entryReference", e.getEntryReference());
             m.put("eventType", e.getEventType());
+            m.put("donationReference", e.getDonation() != null ? e.getDonation().getDonationReference() : null);
             m.put("amount", e.getAmount());
             m.put("sourceAccount", e.getSourceAccount());
             m.put("destinationAccount", e.getDestinationAccount());
@@ -978,12 +984,28 @@ public class AdminCollectionController {
             @RequestParam(required = false) String projectCode,
             @RequestParam(required = false) String staffCode,
             @RequestParam(required = false) String eventType,
+            @RequestParam(required = false) String donationReference,
             @RequestParam(required = false) LocalDate dateFrom,
             @RequestParam(required = false) LocalDate dateTo) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"mect-financial-ledger.csv\"")
                 .contentType(MediaType.parseMediaType("text/csv"))
-                .body(financialService.exportFilteredLedgerCsv(projectCode, staffCode, eventType, dateFrom, dateTo));
+                .body(financialService.exportFilteredLedgerCsv(projectCode, staffCode, eventType, donationReference, dateFrom, dateTo));
+    }
+
+    @GetMapping("/reconciliation/dry-run")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<Map<String, Object>> dryRunHistoricalReconciliation() {
+        return ResponseEntity.ok(historicalReconciliationService.dryRun());
+    }
+
+    @PostMapping("/reconciliation/execute")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<Map<String, Object>> executeHistoricalReconciliation(
+            @RequestBody HistoricalReconciliationService.ExecuteReconciliationRequest request,
+            Authentication auth,
+            HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(historicalReconciliationService.execute(request, auth.getName(), getClientIp(httpRequest)));
     }
 
     private String getClientIp(HttpServletRequest request) {

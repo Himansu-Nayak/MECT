@@ -319,7 +319,11 @@ public class DonationLifecycleService {
                 donation.getDonationReference(),
                 clientIp,
                 "Programme=" + programme.getCode() + ", Amount=" + donation.getAmount() + ", Provider="
-                        + gw.provider());
+                        + gw.provider()
+                        + (donation.getStaff() != null ? ", Staff=" + donation.getStaff().getStaffCode() : "")
+                        + (donation.getCollectionProject() != null
+                                ? ", Project=" + donation.getCollectionProject().getProjectCode()
+                                : ""));
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("donationReference", donation.getDonationReference());

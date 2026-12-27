@@ -317,6 +317,12 @@ export default function AdminCollectionPage() {
                     className="w-40 h-8 text-xs"
                   />
                   <Input
+                    placeholder="Donation Ref"
+                    value={ledgerFilters.donationReference || ""}
+                    onChange={(e) => setLedgerFilters({ ...ledgerFilters, donationReference: e.target.value })}
+                    className="w-40 h-8 text-xs"
+                  />
+                  <Input
                     type="date"
                     value={ledgerFilters.dateFrom || ""}
                     onChange={(e) => setLedgerFilters({ ...ledgerFilters, dateFrom: e.target.value })}
@@ -339,7 +345,10 @@ export default function AdminCollectionPage() {
                       <tr><td colSpan={7} className="py-4 text-center text-ink-muted">No ledger entries match the current filters.</td></tr>
                     ) : ledger.map((l, i) => (
                       <tr key={i} className="border-b border-border-warm/40">
-                        <td className="py-2 font-mono">{String(l.entryReference)}</td>
+                        <td className="py-2 font-mono">
+                          <div>{String(l.entryReference)}</div>
+                          {l.donationReference ? <div className="text-[10px] text-ink-muted">{String(l.donationReference)}</div> : null}
+                        </td>
                         <td>{String(l.eventType)}</td>
                         <td className="font-semibold">₹{Number(l.amount || 0).toLocaleString("en-IN")}</td>
                         <td>
