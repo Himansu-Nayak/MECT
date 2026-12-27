@@ -66,9 +66,14 @@ export default function AdminDashboardPage() {
             Institutional governance summary for {user?.fullName || user?.username} ({user?.role.replace("ROLE_", "")})
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Link href="/admin/scholarships">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/admin/collection">
             <Button variant="primary" size="sm">
+              Staff Collection &amp; Ledger
+            </Button>
+          </Link>
+          <Link href="/admin/scholarships">
+            <Button variant="secondary" size="sm">
               <GraduationCap className="w-4 h-4 mr-1.5" /> Review Scholarships
             </Button>
           </Link>
@@ -105,7 +110,7 @@ export default function AdminDashboardPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-ink-sand">Channel Split (Verified)</span>
             <div className="mt-3 text-xs space-y-1">
               <div className="flex justify-between">
-                <span>Cashfree Gateway (Disabled):</span>
+                <span>Cashfree Gateway:</span>
                 <strong className="font-mono text-forest">₹{Number(donationSummary.cashfreeVerifiedAmount).toLocaleString("en-IN")}</strong>
               </div>
               <div className="flex justify-between">

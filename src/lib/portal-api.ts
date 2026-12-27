@@ -494,6 +494,8 @@ export interface InitiateCashfreeOrderPayload {
   anonymous?: boolean;
   communicationConsent?: boolean;
   whatsappConsent?: boolean;
+  staffQrToken?: string;
+  collectionProjectCode?: string;
 }
 
 export interface InitiateCashfreeOrderResponse {

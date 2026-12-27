@@ -19,6 +19,18 @@ public class Donation {
     @JoinColumn(name = "portal_user_id")
     private PortalUser portalUser;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id")
+    private StaffProfile staff;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_qr_id")
+    private StaffQrIdentity staffQr;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "collection_project_id")
+    private CollectionProject collectionProject;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "programme_id", nullable = false)
     private DonationProgramme programme;
@@ -86,6 +98,12 @@ public class Donation {
     public void setDonationReference(String donationReference) { this.donationReference = donationReference; }
     public PortalUser getPortalUser() { return portalUser; }
     public void setPortalUser(PortalUser portalUser) { this.portalUser = portalUser; }
+    public StaffProfile getStaff() { return staff; }
+    public void setStaff(StaffProfile staff) { this.staff = staff; }
+    public StaffQrIdentity getStaffQr() { return staffQr; }
+    public void setStaffQr(StaffQrIdentity staffQr) { this.staffQr = staffQr; }
+    public CollectionProject getCollectionProject() { return collectionProject; }
+    public void setCollectionProject(CollectionProject collectionProject) { this.collectionProject = collectionProject; }
     public DonationProgramme getProgramme() { return programme; }
     public void setProgramme(DonationProgramme programme) { this.programme = programme; }
     public BigDecimal getAmount() { return amount; }

@@ -39,6 +39,12 @@ import {
   verifyCashfreePayment,
   fetchCashfreeOrderStatus
 } from "@/lib/portal-api";
+import {
+  resolveStaffQrToken,
+  fetchPublicCollectionProjects,
+  type PublicQrResolution,
+  type PublicCollectionProject,
+} from "@/lib/collection-api";
 import { ProgressiveDonorAuth } from "@/components/auth/ProgressiveDonorAuth";
 
 export interface DonationProgramme {
@@ -119,6 +125,27 @@ export function DonationJourney() {
       )?.code || "GENERAL_FUND"
     : "GENERAL_FUND";
   const [selectedProgrammeCode, setSelectedProgrammeCode] = useState<string>(initialProg);
+  const staffQrParam = searchParams.get("staff_qr")?.trim() || "";
+  const [staffQrInfo, setStaffQrInfo] = useState<PublicQrResolution | null>(null);
+  const [collectionProjects, setCollectionProjects] = useState<PublicCollectionProject[]>([]);
+  const [selectedCollectionProjectCode, setSelectedCollectionProjectCode] = useState<string>("");
+
+  React.useEffect(() => {
+    if (staffQrParam) {
+      resolveStaffQrToken(staffQrParam)
+        .then((res) => {
+          setStaffQrInfo(res);
+          if (res.valid && res.projects && res.projects.length > 0) {
+            setCollectionProjects(res.projects);
+          }
+        })
+        .catch(() => setStaffQrInfo({ valid: false, error: "Unable to verify staff QR code." }));
+    } else {
+      fetchPublicCollectionProjects()
+        .then((list) => setCollectionProjects(list))
+        .catch(() => {});
+    }
+  }, [staffQrParam]);
 
   // Step 3: Donor Information
   const [donorName, setDonorName] = useState<string>(session?.fullName || "");
@@ -277,6 +304,8 @@ export function DonationJourney() {
           anonymous: false,
           communicationConsent,
           whatsappConsent,
+          staffQrToken: staffQrInfo?.valid ? staffQrParam : undefined,
+          collectionProjectCode: selectedCollectionProjectCode || undefined,
         },
         token
       );
@@ -497,6 +526,52 @@ export function DonationJourney() {
               })}
             </div>
           </fieldset>
+
+          {staffQrParam && staffQrInfo && (
+            <div
+              className={`p-3.5 rounded-lg border text-xs ${
+                staffQrInfo.valid
+                  ? "bg-forest/5 border-forest/30 text-forest"
+                  : "bg-amber-50 border-amber-300 text-amber-900"
+              }`}
+            >
+              {staffQrInfo.valid ? (
+                <div className="space-y-1">
+                  <p className="font-bold">
+                    Staff Attribution Verified: {staffQrInfo.staffName} ({staffQrInfo.staffCode})
+                  </p>
+                  <p className="text-ink-muted">
+                    {staffQrInfo.designation} — Your contribution will be processed through official MECT channels with verified staff attribution.
+                  </p>
+                </div>
+              ) : (
+                <p>
+                  This staff QR link is inactive or revoked. You may continue donating directly to Mahaveer Educational &amp; Charitable Trust.
+                </p>
+              )}
+            </div>
+          )}
+
+          {collectionProjects.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              <label htmlFor="collection-project-select" className="block text-xs font-bold text-forest">
+                Specific Collection Project (Optional)
+              </label>
+              <select
+                id="collection-project-select"
+                value={selectedCollectionProjectCode}
+                onChange={(e) => setSelectedCollectionProjectCode(e.target.value)}
+                className="w-full h-10 px-3 text-xs sm:text-sm bg-white border border-sand rounded-lg text-ink"
+              >
+                <option value="">General Programme Allocation</option>
+                {collectionProjects.map((proj) => (
+                  <option key={proj.projectCode} value={proj.projectCode}>
+                    {proj.name} ({proj.projectCode})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="pt-4 flex items-center justify-between border-t border-sand/30">
             <span className="text-xs text-ink-muted flex items-center gap-1.5">
