@@ -14,7 +14,7 @@ import {
   submitStaffHandover,
   type StaffDashboardData,
 } from "@/lib/collection-api";
-import { QrCode, Download, Copy, LogOut, Banknote, Send, CheckCircle2 } from "lucide-react";
+import { QrCode, Download, Copy, LogOut, Banknote, Send, CheckCircle2, Printer, ExternalLink, X } from "lucide-react";
 
 export default function StaffDashboardPage() {
   const router = useRouter();
@@ -24,6 +24,7 @@ export default function StaffDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [showQrCard, setShowQrCard] = useState(false);
 
   // Cash entry form
   const [projectId, setProjectId] = useState<string>("");
@@ -216,17 +217,29 @@ export default function StaffDashboardPage() {
                 <p className="text-[11px] font-mono break-all bg-cream p-2 rounded-xs border border-border-warm">
                   {data.qr.donationUrl}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     className="flex-1 gap-1.5"
-                    onClick={() => navigator.clipboard.writeText(data.qr.donationUrl || "")}
+                    onClick={() => {
+                      navigator.clipboard.writeText(data.qr.donationUrl || "");
+                      setMessage("Donation URL copied to clipboard.");
+                    }}
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>Copy Link</span>
                   </Button>
+                  <a
+                    href={data.qr.donationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-semibold border border-border-warm text-forest rounded-xs hover:bg-cream"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Open</span>
+                  </a>
                   {qrImageUrl && (
                     <a
                       href={qrImageUrl}
@@ -236,6 +249,18 @@ export default function StaffDashboardPage() {
                       <Download className="w-3.5 h-3.5" />
                       <span>PNG</span>
                     </a>
+                  )}
+                  {qrImageUrl && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="w-full gap-1.5"
+                      onClick={() => setShowQrCard(true)}
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>Printable Staff QR Card</span>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -356,7 +381,116 @@ export default function StaffDashboardPage() {
             </table>
           </div>
         </Card>
+
+        {/* Assigned Projects */}
+        <Card className="p-6 bg-white border-border-warm space-y-4">
+          <h2 className="font-serif text-lg font-bold text-forest">My Assigned Projects</h2>
+          {data?.assignedProjects.length === 0 ? (
+            <p className="text-xs text-ink-muted">No active projects are currently assigned to your staff profile.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {data?.assignedProjects.map((p) => (
+                <div key={p.id} className="p-4 border border-border-warm rounded-xs bg-cream/40 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-bold text-terracotta-dark">{p.projectCode}</span>
+                    <Badge variant={p.status === "ACTIVE" ? "forest" : "neutral"} size="sm">{p.status}</Badge>
+                  </div>
+                  <h3 className="font-serif font-bold text-forest">{p.name}</h3>
+                  {p.objective && <p className="text-xs text-ink-muted line-clamp-2">{p.objective}</p>}
+                  <div className="pt-2 border-t border-border-warm/60 text-xs space-y-0.5">
+                    <div className="flex justify-between">
+                      <span className="text-ink-muted">My Verified Total:</span>
+                      <strong className="text-forest">₹{Number(p.staffVerifiedTotal || 0).toLocaleString("en-IN")}</strong>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-ink-muted">Project Verified Total:</span>
+                      <strong className="text-forest">₹{Number(p.projectVerifiedTotal || 0).toLocaleString("en-IN")}</strong>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* Online QR & Direct Transfer Attributed Donations */}
+        <Card className="p-6 bg-white border-border-warm space-y-4">
+          <h2 className="font-serif text-lg font-bold text-forest">Online QR &amp; Direct Transfer Attributed Donations</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-border-warm text-ink-muted">
+                  <th className="py-2 pr-3">Donation Ref</th>
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 pr-3">Project</th>
+                  <th className="py-2 pr-3">Donor</th>
+                  <th className="py-2 pr-3">Method</th>
+                  <th className="py-2 pr-3">Amount</th>
+                  <th className="py-2 pr-3">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.onlineAttributedDonations.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-4 text-center text-ink-muted">No online QR or direct-transfer donations attributed yet.</td>
+                  </tr>
+                ) : (
+                  data?.onlineAttributedDonations.map((d) => (
+                    <tr key={d.donationReference} className="border-b border-border-warm/50">
+                      <td className="py-2 pr-3 font-mono">{d.donationReference}</td>
+                      <td className="py-2 pr-3">{new Date(d.createdAt).toLocaleDateString("en-IN")}</td>
+                      <td className="py-2 pr-3">{d.projectName}</td>
+                      <td className="py-2 pr-3">{d.donorName}</td>
+                      <td className="py-2 pr-3">{d.paymentMethod || "GATEWAY"}</td>
+                      <td className="py-2 pr-3 font-semibold">₹{Number(d.amount).toLocaleString("en-IN")}</td>
+                      <td className="py-2 pr-3">
+                        <Badge variant={d.status === "SUCCESSFUL" ? "forest" : "neutral"} size="sm">{d.status}</Badge>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </Container>
+
+      {showQrCard && data && qrImageUrl && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-forest rounded-sm max-w-md w-full p-6 space-y-4 text-center shadow-xl">
+            <div className="flex justify-between items-center print:hidden">
+              <span className="text-xs font-semibold text-ink-muted">Official Staff QR Card</span>
+              <button type="button" onClick={() => setShowQrCard(false)} className="text-ink-muted hover:text-ink">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="border border-border-warm p-5 rounded-xs bg-cream/30 space-y-3">
+              <p className="font-serif text-sm font-bold tracking-wide text-forest uppercase">
+                MAHAVEER EDUCATIONAL &amp; CHARITABLE TRUST
+              </p>
+              <div className="space-y-0.5">
+                <p className="font-serif text-lg font-bold text-ink">{data.profile.fullName}</p>
+                <p className="text-xs text-ink-muted">{data.profile.designation}</p>
+                <p className="font-mono text-xs font-bold text-terracotta-dark">{data.profile.staffCode}</p>
+              </div>
+              <div className="flex justify-center py-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={qrImageUrl} alt="Official Staff QR" className="w-48 h-48 border border-border-warm bg-white p-2" />
+              </div>
+              <p className="text-xs font-bold uppercase tracking-widest text-forest">Scan to Donate</p>
+              <p className="text-[10px] font-mono break-all text-ink-muted">{data.qr.donationUrl}</p>
+            </div>
+            <div className="flex gap-2 justify-center print:hidden">
+              <Button variant="primary" size="sm" onClick={() => window.print()} className="gap-1.5">
+                <Printer className="w-4 h-4" /> Print QR Card
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setShowQrCard(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

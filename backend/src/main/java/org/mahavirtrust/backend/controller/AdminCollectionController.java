@@ -79,6 +79,7 @@ public class AdminCollectionController {
 
     private final StaffProfileRepository staffRepository;
     private final CollectionProjectRepository projectRepository;
+    private final ProjectAssignmentRepository assignmentRepository;
     private final StaffQrIdentityRepository qrRepository;
     private final CashCollectionRepository cashCollectionRepository;
     private final CashHandoverRepository handoverRepository;
@@ -91,6 +92,7 @@ public class AdminCollectionController {
     public AdminCollectionController(
             StaffProfileRepository staffRepository,
             CollectionProjectRepository projectRepository,
+            ProjectAssignmentRepository assignmentRepository,
             StaffQrIdentityRepository qrRepository,
             CashCollectionRepository cashCollectionRepository,
             CashHandoverRepository handoverRepository,
@@ -101,6 +103,7 @@ public class AdminCollectionController {
             CollectionFinancialService financialService) {
         this.staffRepository = staffRepository;
         this.projectRepository = projectRepository;
+        this.assignmentRepository = assignmentRepository;
         this.qrRepository = qrRepository;
         this.cashCollectionRepository = cashCollectionRepository;
         this.handoverRepository = handoverRepository;
@@ -197,11 +200,27 @@ public class AdminCollectionController {
         return ResponseEntity.ok(Map.of("status", "REVOKED"));
     }
 
+    @GetMapping("/staff/{id}/qr/image")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> downloadStaffQrPng(@PathVariable Long id) {
+        StaffQrIdentity qr = qrRepository.findByStaff_IdAndActiveTrue(id)
+                .orElseThrow(() -> new IllegalStateException("No active QR identity found for staff."));
+        String url = staffAndProjectService.buildQrDonationUrl(qr);
+        byte[] png = staffAndProjectService.generateQrPng(url, 320);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + qr.getStaff().getStaffCode() + "-qr.png\"")
+                .contentType(MediaType.IMAGE_PNG)
+                .body(png);
+    }
+
     @GetMapping("/projects")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
     @Transactional(readOnly = true)
     public ResponseEntity<List<Map<String, Object>>> listProjects() {
         List<Map<String, Object>> list = projectRepository.findAllByOrderByCreatedAtDesc().stream().map(p -> {
+            Map<String, Object> summary = financialService.getProjectFinancialSummary(p.getId());
+            List<ProjectAssignment> activeAssigns = assignmentRepository.findByProject_IdAndActiveTrue(p.getId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", p.getId());
             m.put("projectCode", p.getProjectCode());
@@ -209,12 +228,74 @@ public class AdminCollectionController {
             m.put("description", p.getDescription());
             m.put("objective", p.getObjective());
             m.put("fundingTarget", p.getFundingTarget());
+            m.put("startDate", p.getStartDate());
+            m.put("endDate", p.getEndDate());
+            m.put("managerStaffId", p.getManagerStaff() != null ? p.getManagerStaff().getId() : null);
+            m.put("managerName", p.getManagerStaff() != null ? p.getManagerStaff().getAdminUser().getFullName() : null);
             m.put("status", p.getStatus());
             m.put("publicVisible", p.isPublicVisible());
             m.put("programmeCode", p.getProgramme() != null ? p.getProgramme().getCode() : null);
+            m.put("verifiedCollectionTotal", summary.get("totalVerifiedDonations"));
+            m.put("availableBalance", summary.get("availableProjectBalance"));
+            m.put("assignedStaffCount", activeAssigns.size());
+            m.put("assignedStaff", activeAssigns.stream().map(a -> Map.of(
+                    "staffId", a.getStaff().getId(),
+                    "staffCode", a.getStaff().getStaffCode(),
+                    "fullName", a.getStaff().getAdminUser().getFullName()
+            )).toList());
             return m;
         }).toList();
         return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("/projects/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<Map<String, Object>> getProjectDetails(@PathVariable Long id) {
+        CollectionProject p = projectRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Project not found."));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.getId());
+        m.put("projectCode", p.getProjectCode());
+        m.put("name", p.getName());
+        m.put("description", p.getDescription());
+        m.put("objective", p.getObjective());
+        m.put("fundingTarget", p.getFundingTarget());
+        m.put("startDate", p.getStartDate());
+        m.put("endDate", p.getEndDate());
+        m.put("managerStaffId", p.getManagerStaff() != null ? p.getManagerStaff().getId() : null);
+        m.put("status", p.getStatus());
+        m.put("publicVisible", p.isPublicVisible());
+        m.put("programmeCode", p.getProgramme() != null ? p.getProgramme().getCode() : null);
+        m.put("summary", financialService.getProjectFinancialSummary(id));
+        m.put("transactions", financialService.getProjectTransactions(id));
+        m.put("assignedStaff", assignmentRepository.findByProject_IdAndActiveTrue(id).stream().map(a -> Map.of(
+                "staffId", a.getStaff().getId(),
+                "staffCode", a.getStaff().getStaffCode(),
+                "fullName", a.getStaff().getAdminUser().getFullName(),
+                "assignedAt", a.getAssignedAt()
+        )).toList());
+        return ResponseEntity.ok(m);
+    }
+
+    @PutMapping("/projects/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<Map<String, Object>> updateProject(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateProjectRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        CollectionProject saved = staffAndProjectService.updateProject(
+                id, req.name(), req.description(), req.objective(), req.fundingTarget(),
+                req.startDate(), req.endDate(), req.managerStaffId(), req.programmeCode(),
+                req.publicVisible(), auth.getName(), getClientIp(request)
+        );
+        return ResponseEntity.ok(Map.of(
+                "id", saved.getId(),
+                "projectCode", saved.getProjectCode(),
+                "name", saved.getName(),
+                "status", saved.getStatus()
+        ));
     }
 
     @PostMapping("/projects")
@@ -258,6 +339,45 @@ public class AdminCollectionController {
             HttpServletRequest request) {
         ProjectAssignment assignment = staffAndProjectService.assignStaffToProject(id, req.staffId(), auth.getName(), getClientIp(request));
         return ResponseEntity.ok(Map.of("status", "ASSIGNED", "staffCode", assignment.getStaff().getStaffCode()));
+    }
+
+    @PostMapping("/projects/{id}/unassign")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN')")
+    public ResponseEntity<Map<String, String>> unassignStaff(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignStaffRequest req,
+            Authentication auth,
+            HttpServletRequest request) {
+        staffAndProjectService.unassignStaffFromProject(id, req.staffId(), auth.getName(), getClientIp(request));
+        return ResponseEntity.ok(Map.of("status", "UNASSIGNED"));
+    }
+
+    @GetMapping("/assignments")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> listAssignments() {
+        List<Map<String, Object>> list = assignmentRepository.findAll().stream().map(a -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", a.getId());
+            m.put("projectId", a.getProject().getId());
+            m.put("projectCode", a.getProject().getProjectCode());
+            m.put("projectName", a.getProject().getName());
+            m.put("staffId", a.getStaff().getId());
+            m.put("staffCode", a.getStaff().getStaffCode());
+            m.put("staffName", a.getStaff().getAdminUser().getFullName());
+            m.put("active", a.isActive());
+            m.put("assignedBy", a.getAssignedBy());
+            m.put("assignedAt", a.getAssignedAt());
+            return m;
+        }).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("/reports/staff")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER','DONATION_VERIFICATION_OFFICER')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> getStaffReports() {
+        return ResponseEntity.ok(financialService.getStaffFinancialReports());
     }
 
     @GetMapping("/projects/{id}/summary")
@@ -456,8 +576,15 @@ public class AdminCollectionController {
     @GetMapping("/ledger")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
     @Transactional(readOnly = true)
-    public ResponseEntity<List<Map<String, Object>>> listLedgerEntries() {
-        List<Map<String, Object>> list = ledgerRepository.findAllByOrderByCreatedAtDesc().stream().map(e -> {
+    public ResponseEntity<List<Map<String, Object>>> listLedgerEntries(
+            @RequestParam(required = false) String projectCode,
+            @RequestParam(required = false) String staffCode,
+            @RequestParam(required = false) String eventType,
+            @RequestParam(required = false) LocalDate dateFrom,
+            @RequestParam(required = false) LocalDate dateTo) {
+        List<Map<String, Object>> list = financialService
+                .getFilteredLedgerEntries(projectCode, staffCode, eventType, dateFrom, dateTo)
+                .stream().map(e -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("entryReference", e.getEntryReference());
             m.put("eventType", e.getEventType());
@@ -477,11 +604,16 @@ public class AdminCollectionController {
     @GetMapping("/reports/ledger.csv")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
     @Transactional(readOnly = true)
-    public ResponseEntity<String> exportLedgerCsv() {
+    public ResponseEntity<String> exportLedgerCsv(
+            @RequestParam(required = false) String projectCode,
+            @RequestParam(required = false) String staffCode,
+            @RequestParam(required = false) String eventType,
+            @RequestParam(required = false) LocalDate dateFrom,
+            @RequestParam(required = false) LocalDate dateTo) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"mect-financial-ledger.csv\"")
                 .contentType(MediaType.parseMediaType("text/csv"))
-                .body(financialService.exportLedgerCsv());
+                .body(financialService.exportFilteredLedgerCsv(projectCode, staffCode, eventType, dateFrom, dateTo));
     }
 
     private String getClientIp(HttpServletRequest request) {

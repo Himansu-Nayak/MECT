@@ -84,12 +84,12 @@ public class StaffCollectionController {
         LocalDate monthStart = today.withDayOfMonth(1);
 
         BigDecimal cashToday = cashList.stream()
-                .filter(c -> today.equals(c.getCollectionDate()))
+                .filter(c -> !"REJECTED".equals(c.getStatus()) && today.equals(c.getCollectionDate()))
                 .map(CashCollection::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal cashMonth = cashList.stream()
-                .filter(c -> !c.getCollectionDate().isBefore(monthStart))
+                .filter(c -> !"REJECTED".equals(c.getStatus()) && !c.getCollectionDate().isBefore(monthStart))
                 .map(CashCollection::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -129,12 +129,24 @@ public class StaffCollectionController {
 
         List<Map<String, Object>> projectDtos = assignments.stream().map(a -> {
             CollectionProject p = a.getProject();
+            BigDecimal staffOnlineForProj = onlineList.stream()
+                    .filter(d -> d.getCollectionProject() != null && d.getCollectionProject().getId().equals(p.getId()))
+                    .map(financialService::netOnlineDonationAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal staffCashForProj = cashList.stream()
+                    .filter(c -> c.getProject().getId().equals(p.getId()) && "VERIFIED".equals(c.getStatus()))
+                    .map(CashCollection::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            Map<String, Object> projSummary = financialService.getProjectFinancialSummary(p.getId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", p.getId());
             m.put("projectCode", p.getProjectCode());
             m.put("name", p.getName());
+            m.put("objective", p.getObjective());
             m.put("status", p.getStatus());
             m.put("fundingTarget", p.getFundingTarget());
+            m.put("staffVerifiedTotal", staffOnlineForProj.add(staffCashForProj));
+            m.put("projectVerifiedTotal", projSummary.get("totalVerifiedDonations"));
             return m;
         }).toList();
 
@@ -158,10 +170,25 @@ public class StaffCollectionController {
             m.put("donorName", d.isAnonymous() ? "Anonymous Donor" : d.getDonorName());
             m.put("amount", d.getAmount());
             m.put("status", d.getStatus());
+            m.put("paymentMethod", d.getPaymentMethod());
+            m.put("projectCode", d.getCollectionProject() != null ? d.getCollectionProject().getProjectCode() : null);
             m.put("projectName", d.getCollectionProject() != null ? d.getCollectionProject().getName() : d.getProgramme().getName());
             m.put("createdAt", d.getCreatedAt());
             return m;
         }).toList();
+
+        List<Map<String, Object>> directClaimDtos = onlineList.stream()
+                .filter(d -> "SBI_DIRECT".equals(d.getPaymentMethod()))
+                .map(d -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("donationReference", d.getDonationReference());
+                    m.put("donorName", d.isAnonymous() ? "Anonymous Donor" : d.getDonorName());
+                    m.put("amount", d.getAmount());
+                    m.put("status", d.getStatus());
+                    m.put("projectName", d.getCollectionProject() != null ? d.getCollectionProject().getName() : d.getProgramme().getName());
+                    m.put("createdAt", d.getCreatedAt());
+                    return m;
+                }).toList();
 
         List<Map<String, Object>> handoverDtos = handovers.stream().map(h -> {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -190,6 +217,7 @@ public class StaffCollectionController {
         response.put("assignedProjects", projectDtos);
         response.put("cashCollections", cashDtos);
         response.put("onlineAttributedDonations", onlineDtos);
+        response.put("directTransferClaims", directClaimDtos);
         response.put("handovers", handoverDtos);
         return ResponseEntity.ok(response);
     }

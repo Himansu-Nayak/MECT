@@ -90,8 +90,11 @@ export interface StaffDashboardData {
     id: number;
     projectCode: string;
     name: string;
+    objective?: string;
     status: string;
     fundingTarget?: number;
+    staffVerifiedTotal?: number;
+    projectVerifiedTotal?: number;
   }>;
   cashCollections: Array<{
     id: number;
@@ -105,6 +108,16 @@ export interface StaffDashboardData {
     receiptNumber?: string;
   }>;
   onlineAttributedDonations: Array<{
+    donationReference: string;
+    donorName: string;
+    amount: number;
+    status: string;
+    paymentMethod?: string;
+    projectCode?: string;
+    projectName: string;
+    createdAt: string;
+  }>;
+  directTransferClaims?: Array<{
     donationReference: string;
     donorName: string;
     amount: number;
@@ -201,6 +214,41 @@ export const adminAssignStaff = (token: string, projectId: number, staffId: numb
     body: JSON.stringify({ staffId }),
   });
 
+export const adminUnassignStaff = (token: string, projectId: number, staffId: number) =>
+  req<Record<string, unknown>>(`/admin/collection/projects/${projectId}/unassign`, token, {
+    method: "POST",
+    body: JSON.stringify({ staffId }),
+  });
+
+export const adminListAssignments = (token: string) =>
+  req<Array<Record<string, unknown>>>("/admin/collection/assignments", token);
+
+export const adminGetProjectDetails = (token: string, id: number) =>
+  req<Record<string, unknown>>(`/admin/collection/projects/${id}`, token);
+
+export const adminUpdateProject = (token: string, id: number, payload: Record<string, unknown>) =>
+  req<Record<string, unknown>>(`/admin/collection/projects/${id}`, token, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+export const adminUpdateProjectStatus = (token: string, id: number, status: string) =>
+  req<Record<string, unknown>>(`/admin/collection/projects/${id}/status`, token, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+
+export async function adminFetchStaffQrBlob(token: string, staffId: number): Promise<Blob> {
+  const res = await fetch(`${API_BASE}/admin/collection/staff/${staffId}/qr/image`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Failed to load staff QR image");
+  return res.blob();
+}
+
+export const adminStaffReports = (token: string) =>
+  req<Array<Record<string, unknown>>>("/admin/collection/reports/staff", token);
+
 export const adminListCashCollections = (token: string) =>
   req<Array<Record<string, unknown>>>("/admin/collection/cash-collections", token);
 
@@ -259,11 +307,31 @@ export const adminReconcileDeposit = (token: string, id: number) =>
     method: "POST",
   });
 
-export const adminListLedger = (token: string) =>
-  req<Array<Record<string, unknown>>>("/admin/collection/ledger", token);
+export interface LedgerFilterParams {
+  projectCode?: string;
+  staffCode?: string;
+  eventType?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
 
-export async function downloadLedgerCsv(token: string): Promise<string> {
-  const res = await fetch(`${API_BASE}/admin/collection/reports/ledger.csv`, {
+function buildLedgerQuery(params?: LedgerFilterParams): string {
+  if (!params) return "";
+  const sp = new URLSearchParams();
+  if (params.projectCode) sp.set("projectCode", params.projectCode);
+  if (params.staffCode) sp.set("staffCode", params.staffCode);
+  if (params.eventType) sp.set("eventType", params.eventType);
+  if (params.dateFrom) sp.set("dateFrom", params.dateFrom);
+  if (params.dateTo) sp.set("dateTo", params.dateTo);
+  const q = sp.toString();
+  return q ? `?${q}` : "";
+}
+
+export const adminListLedger = (token: string, params?: LedgerFilterParams) =>
+  req<Array<Record<string, unknown>>>(`/admin/collection/ledger${buildLedgerQuery(params)}`, token);
+
+export async function downloadLedgerCsv(token: string, params?: LedgerFilterParams): Promise<string> {
+  const res = await fetch(`${API_BASE}/admin/collection/reports/ledger.csv${buildLedgerQuery(params)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error("Unable to export CSV ledger");

@@ -24,8 +24,14 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,6 +58,7 @@ public class StaffCollectionAccountabilityTests {
     @Autowired private ProjectExpenseRepository expenseRepository;
     @Autowired private BankDepositRepository depositRepository;
     @Autowired private FinancialLedgerEntryRepository ledgerRepository;
+    @Autowired private ManualBankTransferClaimRepository manualClaimRepository;
     @Autowired private DonationRepository donationRepository;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JwtTokenProvider jwtTokenProvider;
@@ -95,6 +102,7 @@ public class StaffCollectionAccountabilityTests {
         handoverItemRepository.deleteAll();
         handoverRepository.deleteAll();
         cashCollectionRepository.deleteAll();
+        manualClaimRepository.deleteAll();
         donationRepository.deleteAll();
         qrRepository.deleteAll();
         assignmentRepository.deleteAll();
@@ -704,5 +712,769 @@ public class StaffCollectionAccountabilityTests {
         assertThat(successCount).isEqualTo(1);
         BigDecimal remaining = (BigDecimal) financialService.getProjectFinancialSummary(proj.getId()).get("availableProjectBalance");
         assertThat(remaining).isEqualByComparingTo("500.00");
+    }
+
+    @Test
+    @DisplayName("Workflow Completion: Project CRUD, ZXing QR decode, scoped QR assignment, SBI direct-transfer attribution & staff reports")
+    void workflowCompletionProjectCrudQrDecodeSbiClaimAndAssignmentScope() throws Exception {
+        // 1. Register Staff + Create 2 Projects (only assign Project A)
+        String staffUsername = "wf_staff_" + System.nanoTime();
+        String staffResp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", staffUsername,
+                                "email", "wf." + System.nanoTime() + "@mect.org.in",
+                                "password", "StaffPass#2026",
+                                "fullName", "Workflow Staff",
+                                "designation", "Field Officer"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode staffJson = objectMapper.readTree(staffResp);
+        long staffId = staffJson.path("id").asLong();
+        String staffCode = staffJson.path("staffCode").asString();
+        String qrToken = staffJson.path("qrToken").asString();
+        String staffToken = jwtTokenProvider.generateAccessToken(staffUsername, Role.ROLE_COLLECTION_STAFF.name());
+
+        String projAResp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Assigned Project A",
+                                "objective", "Education Support",
+                                "fundingTarget", 100000.00,
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long projAId = objectMapper.readTree(projAResp).path("id").asLong();
+        String projACode = objectMapper.readTree(projAResp).path("projectCode").asString();
+
+        String projBResp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Unassigned Project B",
+                                "fundingTarget", 50000.00,
+                                "programmeCode", "GENERAL_FUND",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String projBCode = objectMapper.readTree(projBResp).path("projectCode").asString();
+
+        // 2. Edit Project A via PUT /admin/collection/projects/{id}
+        mockMvc.perform(put("/admin/collection/projects/" + projAId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Assigned Project A Updated",
+                                "objective", "Updated Objective",
+                                "description", "Updated Description",
+                                "fundingTarget", 125000.00,
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Assigned Project A Updated"));
+
+        // Assign staff to Project A only
+        mockMvc.perform(post("/admin/collection/projects/" + projAId + "/assign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", staffId))))
+                .andExpect(status().isOk());
+
+        // 3. Decode Admin & Staff QR PNGs using ZXing and verify exact official donation URL
+        byte[] adminQrPng = mockMvc.perform(get("/admin/collection/staff/" + staffId + "/qr/image")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andReturn().getResponse().getContentAsByteArray();
+
+        java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(adminQrPng));
+        int w = img.getWidth();
+        int h = img.getHeight();
+        int[] pixels = img.getRGB(0, 0, w, h, null, 0, w);
+        com.google.zxing.LuminanceSource source = new com.google.zxing.RGBLuminanceSource(w, h, pixels);
+        com.google.zxing.BinaryBitmap bitmap = new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(source));
+        String decodedUrl = new com.google.zxing.qrcode.QRCodeReader().decode(bitmap).getText();
+        assertThat(decodedUrl).endsWith("/donate?staff_qr=" + qrToken);
+
+        // 4. Scoped QR resolution: ONLY Project A appears, NOT unassigned Project B
+        mockMvc.perform(get("/public/collection/qr/" + qrToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.projects.length()").value(1))
+                .andExpect(jsonPath("$.projects[0].projectCode").value(projACode));
+
+        // Attempting online donation with staff QR to unassigned Project B must fail (4xx)
+        when(cashfreeGatewayService.isConfigured()).thenReturn(true);
+        when(cashfreeGatewayService.getGatewayStatus()).thenReturn(
+                new org.mahavirtrust.backend.service.payment.PaymentGatewayProvider.GatewayStatus("CASHFREE", true, true, false, "SANDBOX")
+        );
+        mockMvc.perform(post("/payments/cashfree/create-order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "programmeCode", "GENERAL_FUND",
+                                "amount", 500.00,
+                                "donorName", "Cross Project Test",
+                                "donorEmail", "cross@example.org",
+                                "staffQrToken", qrToken,
+                                "collectionProjectCode", projBCode
+                        ))))
+                .andExpect(status().is4xxClientError());
+
+        // 5. SBI Direct Transfer / UPI Claim with Staff QR & Project Attribution
+        String utr = "UTRWF" + System.nanoTime();
+        String claimResp = mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 1800.00),
+                                Map.entry("donorName", "SBI Attributed Donor"),
+                                Map.entry("donorEmail", "sbi@example.org"),
+                                Map.entry("donorPhone", "9876543210"),
+                                Map.entry("utrReference", utr),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", qrToken),
+                                Map.entry("collectionProjectCode", projACode)
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String claimRef = objectMapper.readTree(claimResp).path("claimReference").asString();
+
+        // Duplicate UTR submission must be rejected (409)
+        mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 1800.00),
+                                Map.entry("donorName", "SBI Attributed Donor"),
+                                Map.entry("donorEmail", "sbi@example.org"),
+                                Map.entry("donorPhone", "9876543210"),
+                                Map.entry("utrReference", utr),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", qrToken),
+                                Map.entry("collectionProjectCode", projACode)
+                        ))))
+                .andExpect(status().is4xxClientError());
+
+        // Pending claim must NOT be counted in verified totals yet
+        mockMvc.perform(get("/admin/collection/projects/" + projAId + "/summary")
+                        .header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.onlineVerifiedTotal").value(0))
+                .andExpect(jsonPath("$.pendingOnlineClaimsTotal").value(1800.00));
+
+        // Admin verifies SBI claim -> ledger posted & staff/project totals updated
+        mockMvc.perform(post("/admin/manual-claims/" + claimRef + "/review")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "decision", "VERIFIED",
+                                "bankStatementReference", "SBI-STMT-01",
+                                "verificationNotes", "Matched in bank statement"
+                        ))))
+                .andExpect(status().isOk());
+
+        // Duplicate verification of same SBI claim must fail (4xx)
+        mockMvc.perform(post("/admin/manual-claims/" + claimRef + "/review")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "decision", "VERIFIED",
+                                "bankStatementReference", "SBI-STMT-01"
+                        ))))
+                .andExpect(status().is4xxClientError());
+
+        mockMvc.perform(get("/admin/collection/projects/" + projAId + "/summary")
+                        .header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.onlineVerifiedTotal").value(1800.00))
+                .andExpect(jsonPath("$.pendingOnlineClaimsTotal").value(0));
+
+        mockMvc.perform(get("/staff/dashboard").header("Authorization", "Bearer " + staffToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totals.onlineVerifiedTotal").value(1800.00))
+                .andExpect(jsonPath("$.directTransferClaims.length()").value(1));
+
+        // 6. Staff-wise report, filtered ledger & unassign staff (history preserved)
+        mockMvc.perform(get("/admin/collection/reports/staff")
+                        .header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(staffCode)));
+
+        mockMvc.perform(get("/admin/collection/ledger?projectCode=" + projACode + "&staffCode=" + staffCode)
+                        .header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        mockMvc.perform(post("/admin/collection/projects/" + projAId + "/unassign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", staffId))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UNASSIGNED"));
+
+        mockMvc.perform(get("/public/collection/qr/" + qrToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.projects.length()").value(0));
+    }
+
+    @Test
+    @DisplayName("Task 1: Duplicate UTR (same/different donor/staff/concurrent) & duplicate claim approval DB integrity")
+    void duplicateUtrAndConcurrentClaimVerificationIntegrity() throws Exception {
+        // Setup 2 staff and 2 active projects
+        long ts = System.nanoTime();
+        String s1Resp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", "dup_staff1_" + ts,
+                                "email", "dup_s1_" + ts + "@mect.org.in",
+                                "password", "StaffPass#2026",
+                                "fullName", "Dup Staff One",
+                                "designation", "Field Officer"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode s1 = objectMapper.readTree(s1Resp);
+
+        String s2Resp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", "dup_staff2_" + ts,
+                                "email", "dup_s2_" + ts + "@mect.org.in",
+                                "password", "StaffPass#2026",
+                                "fullName", "Dup Staff Two",
+                                "designation", "Field Officer"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode s2 = objectMapper.readTree(s2Resp);
+
+        String p1Resp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Dup Proj 1",
+                                "fundingTarget", 50000.00,
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode p1 = objectMapper.readTree(p1Resp);
+
+        String p2Resp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Dup Proj 2",
+                                "fundingTarget", 50000.00,
+                                "programmeCode", "GENERAL_FUND",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode p2 = objectMapper.readTree(p2Resp);
+
+        mockMvc.perform(post("/admin/collection/projects/" + p1.path("id").asLong() + "/assign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", s1.path("id").asLong()))))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/admin/collection/projects/" + p2.path("id").asLong() + "/assign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", s2.path("id").asLong()))))
+                .andExpect(status().isOk());
+
+        String utr1 = "UTRDUP" + ts;
+        String claim1Resp = mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 1000.00),
+                                Map.entry("donorName", "Donor Alpha"),
+                                Map.entry("donorEmail", "alpha@example.org"),
+                                Map.entry("donorPhone", "9876543210"),
+                                Map.entry("utrReference", utr1),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", s1.path("qrToken").asString()),
+                                Map.entry("collectionProjectCode", p1.path("projectCode").asString())
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String claim1Ref = objectMapper.readTree(claim1Resp).path("claimReference").asString();
+
+        assertThat(manualClaimRepository.count()).isEqualTo(1L);
+        assertThat(donationRepository.count()).isEqualTo(1L);
+
+        // 1a. Same donor, same UTR -> rejected, DB untouched
+        mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 1000.00),
+                                Map.entry("donorName", "Donor Alpha"),
+                                Map.entry("donorEmail", "alpha@example.org"),
+                                Map.entry("donorPhone", "9876543210"),
+                                Map.entry("utrReference", utr1),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", s1.path("qrToken").asString()),
+                                Map.entry("collectionProjectCode", p1.path("projectCode").asString())
+                        ))))
+                .andExpect(status().is4xxClientError());
+        assertThat(manualClaimRepository.count()).isEqualTo(1L);
+        assertThat(donationRepository.count()).isEqualTo(1L);
+
+        // 1b. Different donor, same UTR -> rejected, DB untouched
+        mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 1000.00),
+                                Map.entry("donorName", "Donor Beta"),
+                                Map.entry("donorEmail", "beta@example.org"),
+                                Map.entry("donorPhone", "9123456780"),
+                                Map.entry("utrReference", utr1),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", s1.path("qrToken").asString()),
+                                Map.entry("collectionProjectCode", p1.path("projectCode").asString())
+                        ))))
+                .andExpect(status().is4xxClientError());
+        assertThat(manualClaimRepository.count()).isEqualTo(1L);
+        assertThat(donationRepository.count()).isEqualTo(1L);
+
+        // 1c. Different staff & project, same UTR -> rejected, DB untouched
+        mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "GENERAL_FUND"),
+                                Map.entry("amount", 1000.00),
+                                Map.entry("donorName", "Donor Gamma"),
+                                Map.entry("donorEmail", "gamma@example.org"),
+                                Map.entry("donorPhone", "9988776655"),
+                                Map.entry("utrReference", utr1),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", s2.path("qrToken").asString()),
+                                Map.entry("collectionProjectCode", p2.path("projectCode").asString())
+                        ))))
+                .andExpect(status().is4xxClientError());
+        assertThat(manualClaimRepository.count()).isEqualTo(1L);
+        assertThat(donationRepository.count()).isEqualTo(1L);
+
+        // 1d. Two simultaneous requests with the same fresh UTR -> only 1 persists
+        String utrRace = "UTRRACE" + ts;
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch go = new CountDownLatch(1);
+        List<Callable<Integer>> tasks = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            final int idx = i;
+            tasks.add(() -> {
+                ready.countDown();
+                go.await();
+                return mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                        Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                        Map.entry("amount", 750.00),
+                                        Map.entry("donorName", "Race Donor " + idx),
+                                        Map.entry("donorEmail", "race" + idx + "@example.org"),
+                                        Map.entry("donorPhone", "900000000" + idx),
+                                        Map.entry("utrReference", utrRace),
+                                        Map.entry("transferDate", LocalDate.now().toString()),
+                                        Map.entry("staffQrToken", s1.path("qrToken").asString()),
+                                        Map.entry("collectionProjectCode", p1.path("projectCode").asString())
+                                ))))
+                        .andReturn().getResponse().getStatus();
+            });
+        }
+        List<Future<Integer>> futures = new ArrayList<>();
+        for (Callable<Integer> t : tasks) futures.add(pool.submit(t));
+        ready.await();
+        go.countDown();
+        List<Integer> statuses = new ArrayList<>();
+        for (Future<Integer> f : futures) statuses.add(f.get());
+        pool.shutdown();
+
+        assertThat(statuses.stream().filter(st -> st == 201).count()).isEqualTo(1L);
+        assertThat(statuses.stream().filter(st -> st >= 400 && st < 500).count()).isEqualTo(1L);
+        long raceDbCount = manualClaimRepository.findAll().stream()
+                .filter(c -> utrRace.equalsIgnoreCase(c.getUtrNormalized()))
+                .count();
+        assertThat(raceDbCount).isEqualTo(1L);
+        assertThat(manualClaimRepository.count()).isEqualTo(2L);
+
+        // 1e. Repeated manual-claim approval attempts -> only 1 ledger entry created
+        mockMvc.perform(post("/admin/manual-claims/" + claim1Ref + "/review")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "decision", "VERIFIED",
+                                "bankStatementReference", "SBI-RACE-01"
+                        ))))
+                .andExpect(status().isOk());
+
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/admin/manual-claims/" + claim1Ref + "/review")
+                            .header("Authorization", "Bearer " + financeToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "decision", "VERIFIED",
+                                    "bankStatementReference", "SBI-RACE-01"
+                            ))))
+                    .andExpect(status().is4xxClientError());
+        }
+
+        long verifiedLedgerCount = ledgerRepository.findAll().stream()
+                .filter(e -> "ONLINE_DONATION_VERIFIED".equals(e.getEventType()))
+                .count();
+        assertThat(verifiedLedgerCount).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("Task 3: Full financial reconciliation across Org, Project, Staff, Ledger & CSV export")
+    void fullFinancialCalculationReconciliationAcrossAllViews() throws Exception {
+        long ts = System.nanoTime();
+        String staffUser = "recon_staff_" + ts;
+        String staffResp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", staffUser,
+                                "email", staffUser + "@mect.org.in",
+                                "password", "StaffPass#2026",
+                                "fullName", "Recon Staff",
+                                "designation", "Field Coordinator"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode staffJson = objectMapper.readTree(staffResp);
+        long staffId = staffJson.path("id").asLong();
+        String staffCode = staffJson.path("staffCode").asString();
+        String qrToken = staffJson.path("qrToken").asString();
+        String staffToken = jwtTokenProvider.generateAccessToken(staffUser, Role.ROLE_COLLECTION_STAFF.name());
+
+        String projResp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Recon Project " + ts,
+                                "fundingTarget", 100000.00,
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode projJson = objectMapper.readTree(projResp);
+        long projId = projJson.path("id").asLong();
+        String projCode = projJson.path("projectCode").asString();
+
+        mockMvc.perform(post("/admin/collection/projects/" + projId + "/assign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", staffId))))
+                .andExpect(status().isOk());
+
+        // Mock Cashfree gateway
+        when(cashfreeGatewayService.isConfigured()).thenReturn(true);
+        when(cashfreeGatewayService.getGatewayStatus()).thenReturn(
+                new org.mahavirtrust.backend.service.payment.PaymentGatewayProvider.GatewayStatus("CASHFREE", true, true, false, "SANDBOX")
+        );
+        when(cashfreeGatewayService.createDynamicQrOrder(any(), any())).thenAnswer(inv -> {
+            Donation d = inv.getArgument(0);
+            return new org.mahavirtrust.backend.service.payment.PaymentGatewayProvider.InitiatedPayment(
+                    "CASHFREE", d.getDonationReference(), null, null, null, null,
+                    java.time.Instant.now().plusSeconds(900), "cf_" + d.getDonationReference(), "sess_" + d.getDonationReference(), "sandbox"
+            );
+        });
+
+        // 1. Verified Cashfree 5000 + Partial Refund 1200 -> net 3800
+        String o1Resp = mockMvc.perform(post("/payments/cashfree/create-order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "amount", 5000.00,
+                                "donorName", "CF Partial",
+                                "donorEmail", "cfp@example.org",
+                                "staffQrToken", qrToken,
+                                "collectionProjectCode", projCode
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String o1 = objectMapper.readTree(o1Resp).path("orderId").asString();
+        String cfPay1 = "cf_pay_1_" + ts;
+        when(cashfreeGatewayService.fetchAndNormalizeOrderStatus(org.mockito.ArgumentMatchers.eq(o1), any(), anyString())).thenReturn(
+                new CashfreePaymentGatewayService.CashfreeVerifiedOrder(
+                        o1, "cf_" + o1, "PAID", new BigDecimal("5000.00"), "INR",
+                        cfPay1, "SUCCESS", new BigDecimal("5000.00"), "INR",
+                        "upi", "UTR_CF1", null, "SUCCESSFUL"
+                )
+        );
+        mockMvc.perform(post("/payments/cashfree/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("orderId", o1))))
+                .andExpect(status().isOk());
+
+        when(cashfreeGatewayService.verifyWebhookSignature(any(), any(), any())).thenReturn(true);
+        mockMvc.perform(post("/webhooks/payments/cashfree")
+                        .header("x-webhook-timestamp", "1700000000")
+                        .header("x-webhook-signature", "valid")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "REFUND_STATUS_WEBHOOK",
+                                  "data": {
+                                    "order": { "order_id": "%s" },
+                                    "refund": { "cf_refund_id": "cf_ref_p_%s", "cf_payment_id": "%s", "refund_amount": 1200.00, "refund_status": "SUCCESS" }
+                                  }
+                                }
+                                """.formatted(o1, ts, cfPay1)))
+                .andExpect(status().isOk());
+
+        // 2. Verified Cashfree 2000 + Full Refund 2000 -> net 0
+        String o2Resp = mockMvc.perform(post("/payments/cashfree/create-order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "amount", 2000.00,
+                                "donorName", "CF Full",
+                                "donorEmail", "cff@example.org",
+                                "staffQrToken", qrToken,
+                                "collectionProjectCode", projCode
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String o2 = objectMapper.readTree(o2Resp).path("orderId").asString();
+        String cfPay2 = "cf_pay_2_" + ts;
+        when(cashfreeGatewayService.fetchAndNormalizeOrderStatus(org.mockito.ArgumentMatchers.eq(o2), any(), anyString())).thenReturn(
+                new CashfreePaymentGatewayService.CashfreeVerifiedOrder(
+                        o2, "cf_" + o2, "PAID", new BigDecimal("2000.00"), "INR",
+                        cfPay2, "SUCCESS", new BigDecimal("2000.00"), "INR",
+                        "upi", "UTR_CF2", null, "SUCCESSFUL"
+                )
+        );
+        mockMvc.perform(post("/payments/cashfree/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("orderId", o2))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/webhooks/payments/cashfree")
+                        .header("x-webhook-timestamp", "1700000000")
+                        .header("x-webhook-signature", "valid")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "type": "REFUND_STATUS_WEBHOOK",
+                                  "data": {
+                                    "order": { "order_id": "%s" },
+                                    "refund": { "cf_refund_id": "cf_ref_f_%s", "cf_payment_id": "%s", "refund_amount": 2000.00, "refund_status": "SUCCESS" }
+                                  }
+                                }
+                                """.formatted(o2, ts, cfPay2)))
+                .andExpect(status().isOk());
+
+        // 3. Verified SBI claim 1800, Pending SBI claim 900, Rejected SBI claim 600
+        String sbiV = mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 1800.00),
+                                Map.entry("donorName", "SBI Verified"),
+                                Map.entry("donorEmail", "sbiv@example.org"),
+                                Map.entry("donorPhone", "9876543210"),
+                                Map.entry("utrReference", "UTR_V_" + ts),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", qrToken),
+                                Map.entry("collectionProjectCode", projCode)
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String claimVRef = objectMapper.readTree(sbiV).path("claimReference").asString();
+        mockMvc.perform(post("/admin/manual-claims/" + claimVRef + "/review")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"VERIFIED\",\"bankStatementReference\":\"STMT-V\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 900.00),
+                                Map.entry("donorName", "SBI Pending"),
+                                Map.entry("donorEmail", "sbip@example.org"),
+                                Map.entry("donorPhone", "9876543211"),
+                                Map.entry("utrReference", "UTR_P_" + ts),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", qrToken),
+                                Map.entry("collectionProjectCode", projCode)
+                        ))))
+                .andExpect(status().isCreated());
+
+        String sbiR = mockMvc.perform(post("/public/donations/sbi/submit-utr")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("programmeCode", "EDUCATION_LEARNING"),
+                                Map.entry("amount", 600.00),
+                                Map.entry("donorName", "SBI Rejected"),
+                                Map.entry("donorEmail", "sbir@example.org"),
+                                Map.entry("donorPhone", "9876543212"),
+                                Map.entry("utrReference", "UTR_R_" + ts),
+                                Map.entry("transferDate", LocalDate.now().toString()),
+                                Map.entry("staffQrToken", qrToken),
+                                Map.entry("collectionProjectCode", projCode)
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String claimRRef = objectMapper.readTree(sbiR).path("claimReference").asString();
+        mockMvc.perform(post("/admin/manual-claims/" + claimRRef + "/review")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"REJECTED\",\"verificationNotes\":\"Not found\"}"))
+                .andExpect(status().isOk());
+
+        // 4. Verified Cash 1500 (via handover) + Pending Cash 400
+        String c1Resp = mockMvc.perform(post("/staff/cash-collections")
+                        .header("Authorization", "Bearer " + staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", projId,
+                                "donorName", "Cash Verified",
+                                "amount", 1500.00
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long c1Id = objectMapper.readTree(c1Resp).path("id").asLong();
+
+        mockMvc.perform(post("/staff/cash-collections")
+                        .header("Authorization", "Bearer " + staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", projId,
+                                "donorName", "Cash Pending",
+                                "amount", 400.00
+                        ))))
+                .andExpect(status().isCreated());
+
+        String hResp = mockMvc.perform(post("/staff/handovers")
+                        .header("Authorization", "Bearer " + staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("cashCollectionIds", List.of(c1Id)))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long hId = objectMapper.readTree(hResp).path("id").asLong();
+
+        mockMvc.perform(post("/admin/collection/handovers/" + hId + "/receive")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"receivedAmount\":1500.00}"))
+                .andExpect(status().isOk());
+
+        // 5. Bank deposit 1500 + Reconcile
+        String dResp = mockMvc.perform(post("/admin/collection/deposits")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", projId,
+                                "handoverId", hId,
+                                "amount", 1500.00,
+                                "bankAccountLabel", "SBI Balangir Main",
+                                "bankReference", "SBI-DEP-" + ts
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long dId = objectMapper.readTree(dResp).path("id").asLong();
+        mockMvc.perform(post("/admin/collection/deposits/" + dId + "/reconcile")
+                        .header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk());
+
+        // 6. Approved expense 750
+        String eResp = mockMvc.perform(post("/admin/collection/expenses")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "projectId", projId,
+                                "category", "OPERATIONS",
+                                "description", "Recon Expense",
+                                "amount", 750.00
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long eId = objectMapper.readTree(eResp).path("id").asLong();
+        mockMvc.perform(post("/admin/collection/expenses/" + eId + "/decision")
+                        .header("Authorization", "Bearer " + financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"approved\":true,\"paymentReference\":\"NEFT-RECON-1\"}"))
+                .andExpect(status().isOk());
+
+        // Reconcile Organisation Summary
+        mockMvc.perform(get("/admin/collection/summary").header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.onlineVerifiedTotal").value(5600.00))
+                .andExpect(jsonPath("$.refundsTotal").value(3200.00))
+                .andExpect(jsonPath("$.pendingOnlineClaimsTotal").value(900.00))
+                .andExpect(jsonPath("$.cashVerifiedTotal").value(1500.00))
+                .andExpect(jsonPath("$.cashRecordedPendingTotal").value(400.00))
+                .andExpect(jsonPath("$.totalVerifiedDonations").value(7100.00))
+                .andExpect(jsonPath("$.physicallyReceivedCashTotal").value(1500.00))
+                .andExpect(jsonPath("$.cashBankDepositedTotal").value(1500.00))
+                .andExpect(jsonPath("$.cashBankReconciledTotal").value(1500.00))
+                .andExpect(jsonPath("$.approvedExpensesTotal").value(750.00))
+                .andExpect(jsonPath("$.availableNetBalance").value(6350.00));
+
+        // Reconcile Project Summary
+        mockMvc.perform(get("/admin/collection/projects/" + projId + "/summary").header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.onlineVerifiedTotal").value(5600.00))
+                .andExpect(jsonPath("$.refundsTotal").value(3200.00))
+                .andExpect(jsonPath("$.pendingOnlineClaimsTotal").value(900.00))
+                .andExpect(jsonPath("$.cashVerifiedTotal").value(1500.00))
+                .andExpect(jsonPath("$.cashPendingVerificationTotal").value(400.00))
+                .andExpect(jsonPath("$.totalVerifiedDonations").value(7100.00))
+                .andExpect(jsonPath("$.bankDepositedTotal").value(1500.00))
+                .andExpect(jsonPath("$.bankReconciledTotal").value(1500.00))
+                .andExpect(jsonPath("$.approvedExpensesTotal").value(750.00))
+                .andExpect(jsonPath("$.availableProjectBalance").value(6350.00));
+
+        // Reconcile Staff Summary
+        String staffRepStr = mockMvc.perform(get("/admin/collection/reports/staff").header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode staffRepArr = objectMapper.readTree(staffRepStr);
+        assertThat(staffRepArr.size()).isEqualTo(1);
+        JsonNode stRow = staffRepArr.get(0);
+        assertThat(stRow.path("staffCode").asString()).isEqualTo(staffCode);
+        assertThat(new BigDecimal(stRow.path("onlineVerifiedTotal").asString())).isEqualByComparingTo("5600.00");
+        assertThat(new BigDecimal(stRow.path("cashVerifiedTotal").asString())).isEqualByComparingTo("1500.00");
+        assertThat(new BigDecimal(stRow.path("verifiedTotal").asString())).isEqualByComparingTo("7100.00");
+        assertThat(new BigDecimal(stRow.path("pendingTotal").asString())).isEqualByComparingTo("1300.00");
+        assertThat(new BigDecimal(stRow.path("rejectedTotal").asString())).isEqualByComparingTo("600.00");
+
+        // Reconcile Ledger & CSV Export (each event counted exactly once)
+        String ledgerStr = mockMvc.perform(get("/admin/collection/ledger").header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode ledgerArr = objectMapper.readTree(ledgerStr);
+        // Expected events: 3 ONLINE_DONATION_VERIFIED (CF1, CF2, SBI-V), 2 ONLINE_DONATION_REFUNDED,
+        // 1 CASH_COLLECTION_VERIFIED, 1 BANK_DEPOSIT_RECORDED, 1 BANK_DEPOSIT_RECONCILED, 1 EXPENSE_APPROVED = 9
+        assertThat(ledgerArr.size()).isEqualTo(9);
+
+        String csv = mockMvc.perform(get("/admin/collection/reports/ledger.csv").header("Authorization", "Bearer " + financeToken))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String[] csvLines = csv.trim().split("\\r?\\n");
+        assertThat(csvLines.length).isEqualTo(10); // header + 9 ledger rows
     }
 }

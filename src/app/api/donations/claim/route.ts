@@ -69,6 +69,8 @@ export async function POST(request: NextRequest) {
       anonymous,
       communicationConsent,
       whatsappConsent,
+      staffQrToken,
+      collectionProjectCode,
     } = body;
 
     // Server-side validations
@@ -146,6 +148,8 @@ export async function POST(request: NextRequest) {
           anonymous: Boolean(anonymous),
           communicationConsent: communicationConsent ?? true,
           whatsappConsent: Boolean(whatsappConsent),
+          staffQrToken: typeof staffQrToken === "string" && staffQrToken.trim() ? staffQrToken.trim() : undefined,
+          collectionProjectCode: typeof collectionProjectCode === "string" && collectionProjectCode.trim() ? collectionProjectCode.trim() : undefined,
         }),
       });
       clearTimeout(timeoutId);

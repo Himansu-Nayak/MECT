@@ -137,6 +137,14 @@ export function DonationJourney() {
           setStaffQrInfo(res);
           if (res.valid && res.projects && res.projects.length > 0) {
             setCollectionProjects(res.projects);
+            if (res.projects.length === 1) {
+              setSelectedCollectionProjectCode(res.projects[0].projectCode);
+            } else {
+              setSelectedCollectionProjectCode("");
+            }
+          } else {
+            setCollectionProjects([]);
+            setSelectedCollectionProjectCode("");
           }
         })
         .catch(() => setStaffQrInfo({ valid: false, error: "Unable to verify staff QR code." }));
@@ -240,7 +248,19 @@ export function DonationJourney() {
   };
 
   // Step Handlers
+  const [programmeStepError, setProgrammeStepError] = useState<string | null>(null);
   const handleProgrammeContinue = () => {
+    setProgrammeStepError(null);
+    if (staffQrInfo?.valid) {
+      if (collectionProjects.length === 0) {
+        setProgrammeStepError("No active public projects are currently assigned to this staff member.");
+        return;
+      }
+      if (collectionProjects.length > 1 && !selectedCollectionProjectCode) {
+        setProgrammeStepError("Please select one of the assigned collection projects before continuing.");
+        return;
+      }
+    }
     setCurrentStep(2); // Go to Amount selection
   };
 
@@ -379,7 +399,9 @@ export function DonationJourney() {
           programmeCode: activeProgramme.code,
           transferDate,
           notes: donorAddress.trim(),
-          whatsappConsent
+          whatsappConsent,
+          staffQrToken: staffQrInfo?.valid ? staffQrParam : undefined,
+          collectionProjectCode: selectedCollectionProjectCode || undefined,
         })
       });
 
@@ -552,25 +574,49 @@ export function DonationJourney() {
             </div>
           )}
 
-          {collectionProjects.length > 0 && (
+          {collectionProjects.length > 0 ? (
             <div className="space-y-1.5 pt-1">
               <label htmlFor="collection-project-select" className="block text-xs font-bold text-forest">
-                Specific Collection Project (Optional)
+                {staffQrInfo?.valid ? "Assigned Collection Project *" : "Specific Collection Project (Optional)"}
               </label>
               <select
                 id="collection-project-select"
                 value={selectedCollectionProjectCode}
-                onChange={(e) => setSelectedCollectionProjectCode(e.target.value)}
+                onChange={(e) => {
+                  setSelectedCollectionProjectCode(e.target.value);
+                  setProgrammeStepError(null);
+                }}
                 className="w-full h-10 px-3 text-xs sm:text-sm bg-white border border-sand rounded-lg text-ink"
               >
-                <option value="">General Programme Allocation</option>
+                {!staffQrInfo?.valid && <option value="">General Programme Allocation</option>}
+                {staffQrInfo?.valid && collectionProjects.length > 1 && (
+                  <option value="">-- Select Assigned Project --</option>
+                )}
                 {collectionProjects.map((proj) => (
                   <option key={proj.projectCode} value={proj.projectCode}>
                     {proj.name} ({proj.projectCode})
                   </option>
                 ))}
               </select>
+              {selectedCollectionProjectCode && (() => {
+                const chosen = collectionProjects.find((p) => p.projectCode === selectedCollectionProjectCode);
+                return chosen?.objective || chosen?.description ? (
+                  <p className="text-[11px] text-ink-muted">
+                    Purpose: {chosen.objective || chosen.description}
+                  </p>
+                ) : null;
+              })()}
             </div>
+          ) : staffQrInfo?.valid ? (
+            <div className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-xs text-amber-900">
+              No active public projects are currently assigned to {staffQrInfo.staffName} ({staffQrInfo.staffCode}). Please contact MECT administration or continue without staff attribution.
+            </div>
+          ) : null}
+
+          {programmeStepError && (
+            <p role="alert" className="text-xs font-semibold text-red-700">
+              {programmeStepError}
+            </p>
           )}
 
           <div className="pt-4 flex items-center justify-between border-t border-sand/30">

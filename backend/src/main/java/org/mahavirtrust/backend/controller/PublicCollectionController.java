@@ -41,8 +41,8 @@ public class PublicCollectionController {
     public ResponseEntity<Map<String, Object>> resolveStaffQr(@PathVariable String token) {
         try {
             StaffQrIdentity qr = staffAndProjectService.validateActiveQrToken(token);
-            List<Map<String, Object>> projects = projectRepository
-                    .findByStatusAndPublicVisibleTrueOrderByCreatedAtAsc("ACTIVE")
+            List<Map<String, Object>> projects = staffAndProjectService
+                    .getEligiblePublicProjectsForStaff(qr.getStaff().getId())
                     .stream()
                     .map(PublicCollectionController::toPublicProjectDto)
                     .toList();

@@ -53,7 +53,13 @@ public record SubmitManualSbiUtrRequest(
         String proofSummary,
 
         @Size(max = 64)
-        String existingDonationReference
+        String existingDonationReference,
+
+        @Size(max = 120)
+        String staffQrToken,
+
+        @Size(max = 40)
+        String collectionProjectCode
 ) {
     public SubmitManualSbiUtrRequest {
         if (anonymous == null) {
@@ -81,6 +87,28 @@ public record SubmitManualSbiUtrRequest(
             String dedicationMessage,
             boolean anonymous,
             Boolean communicationConsent,
+            Boolean whatsappConsent,
+            String utrReference,
+            LocalDate transferDate,
+            String paymentModeNote,
+            String proofSummary,
+            String existingDonationReference) {
+        this(programmeCode, amount, donorName, donorEmail, donorPhone, donorAddress, donorPan,
+                dedicationMessage, anonymous, communicationConsent, whatsappConsent, utrReference,
+                transferDate, paymentModeNote, proofSummary, existingDonationReference, null, null);
+    }
+
+    public SubmitManualSbiUtrRequest(
+            String programmeCode,
+            BigDecimal amount,
+            String donorName,
+            String donorEmail,
+            String donorPhone,
+            String donorAddress,
+            String donorPan,
+            String dedicationMessage,
+            boolean anonymous,
+            Boolean communicationConsent,
             String utrReference,
             LocalDate transferDate,
             String paymentModeNote,
@@ -88,6 +116,6 @@ public record SubmitManualSbiUtrRequest(
             String existingDonationReference) {
         this(programmeCode, amount, donorName, donorEmail, donorPhone, donorAddress, donorPan,
                 dedicationMessage, anonymous, communicationConsent, Boolean.FALSE, utrReference,
-                transferDate, paymentModeNote, proofSummary, existingDonationReference);
+                transferDate, paymentModeNote, proofSummary, existingDonationReference, null, null);
     }
 }

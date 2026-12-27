@@ -69,6 +69,12 @@ services:
       PAYMENT_PROVIDER: "CASHFREE"
       PAYMENT_SANDBOX_MODE: "true"
       CASHFREE_ENV: "SANDBOX"
+      CASHFREE_API_VERSION: "${CASHFREE_API_VERSION:-2023-08-01}"
+      CASHFREE_APP_ID: "${CASHFREE_APP_ID:-}"
+      CASHFREE_SECRET_KEY: "${CASHFREE_SECRET_KEY:-}"
+      CASHFREE_WEBHOOK_SECRET: "${CASHFREE_WEBHOOK_SECRET:-}"
+      CASHFREE_RETURN_URL: "${CASHFREE_RETURN_URL:-https://staging.mect.org.in/donate?order_id={order_id}}"
+      CASHFREE_NOTIFY_URL: "${CASHFREE_NOTIFY_URL:-https://staging-api.mect.org.in/api/v1/webhooks/payments/cashfree}"
       WHATSAPP_ENABLED: "false"
       JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     volumes:

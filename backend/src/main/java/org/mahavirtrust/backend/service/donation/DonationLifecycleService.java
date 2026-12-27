@@ -228,19 +228,7 @@ public class DonationLifecycleService {
         donation.setPortalUser(portalUser);
         donation.setProgramme(programme);
 
-        if (req.staffQrToken() != null && !req.staffQrToken().isBlank() && staffAndProjectService != null) {
-            StaffQrIdentity qr = staffAndProjectService.validateActiveQrToken(req.staffQrToken());
-            donation.setStaffQr(qr);
-            donation.setStaff(qr.getStaff());
-        }
-        if (req.collectionProjectCode() != null && !req.collectionProjectCode().isBlank() && collectionProjectRepository != null) {
-            CollectionProject cp = collectionProjectRepository.findByProjectCode(req.collectionProjectCode().trim())
-                    .orElseThrow(() -> new IllegalArgumentException("Collection project not found: " + req.collectionProjectCode()));
-            if (!"ACTIVE".equals(cp.getStatus())) {
-                throw new IllegalArgumentException("Donations are not permitted for non-active project: " + cp.getStatus());
-            }
-            donation.setCollectionProject(cp);
-        }
+        applyStaffAndProjectAttribution(donation, req.staffQrToken(), req.collectionProjectCode());
         donation.setAmount(req.amount().setScale(2, RoundingMode.HALF_UP));
         donation.setCurrency("INR");
         donation.setFrequency("ONE_TIME");
@@ -1346,6 +1334,11 @@ public class DonationLifecycleService {
             donation.setPortalUser(portalUser);
         }
 
+        if ((req.staffQrToken() != null && !req.staffQrToken().isBlank())
+                || (req.collectionProjectCode() != null && !req.collectionProjectCode().isBlank())) {
+            applyStaffAndProjectAttribution(donation, req.staffQrToken(), req.collectionProjectCode());
+        }
+
         String prevStatus = donation.getStatus() != null ? donation.getStatus() : "PENDING_TRANSFER";
         donation.setPaymentMethod("SBI_DIRECT");
         donation.setStatus("PENDING_VERIFICATION");
@@ -1365,7 +1358,12 @@ public class DonationLifecycleService {
         claim.setProofReference(
                 req.proofSummary() != null && !req.proofSummary().isBlank() ? req.proofSummary().trim() : null);
         claim.setStatus("UTR_SUBMITTED");
-        claim = manualClaimRepository.save(claim);
+        try {
+            claim = manualClaimRepository.saveAndFlush(claim);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new org.mahavirtrust.backend.exception.DuplicateResourceException(
+                    "A claim for UTR reference " + utrNormalized + " has already been submitted.");
+        }
 
         Payment payment = new Payment();
         payment.setDonation(donation);
@@ -1496,6 +1494,9 @@ public class DonationLifecycleService {
                             + (claim.getBankStatementRef() != null ? " / BankRef=" + claim.getBankStatementRef() : ""));
 
             grantDonorRoleAndIssueReceiptAndNotify(donation, payment, actor);
+            if (collectionFinancialService != null) {
+                collectionFinancialService.recordVerifiedOnlineDonationToLedger(donation, actor);
+            }
             DonationReceipt verifiedReceipt = receiptRepository.findByDonationId(donation.getId()).orElse(null);
             whatsAppNotificationService.notifyDonorOnClaimVerified(donation, verifiedReceipt);
         } else {
@@ -1646,6 +1647,45 @@ public class DonationLifecycleService {
             return null;
         String val = node.get(field).asString(null);
         return (val != null && !val.isBlank()) ? val : null;
+    }
+
+    private void applyStaffAndProjectAttribution(Donation donation, String staffQrToken, String collectionProjectCode) {
+        if (staffQrToken != null && !staffQrToken.isBlank() && staffAndProjectService != null) {
+            StaffQrIdentity qr = staffAndProjectService.validateActiveQrToken(staffQrToken);
+            donation.setStaffQr(qr);
+            donation.setStaff(qr.getStaff());
+        }
+        if (collectionProjectCode != null && !collectionProjectCode.isBlank() && collectionProjectRepository != null) {
+            CollectionProject cp = collectionProjectRepository.findByProjectCode(collectionProjectCode.trim())
+                    .orElseThrow(() -> new IllegalArgumentException("Collection project not found: " + collectionProjectCode));
+            if (!"ACTIVE".equals(cp.getStatus())) {
+                throw new IllegalArgumentException("Donations are not permitted for non-active project: " + cp.getStatus());
+            }
+            if (!cp.isPublicVisible()) {
+                throw new IllegalArgumentException("Project is not open for public donations.");
+            }
+            if (donation.getStaff() != null && staffAndProjectService != null) {
+                staffAndProjectService.validateStaffAssignedToProject(donation.getStaff(), cp);
+            }
+            if (cp.getProgramme() != null) {
+                donation.setProgramme(cp.getProgramme());
+            }
+            donation.setCollectionProject(cp);
+        } else if (donation.getStaff() != null && staffAndProjectService != null) {
+            List<CollectionProject> eligible = staffAndProjectService.getEligiblePublicProjectsForStaff(donation.getStaff().getId());
+            if (eligible.isEmpty()) {
+                throw new IllegalArgumentException("No active public projects are assigned to staff " + donation.getStaff().getStaffCode());
+            }
+            if (eligible.size() == 1) {
+                CollectionProject only = eligible.get(0);
+                if (only.getProgramme() != null) {
+                    donation.setProgramme(only.getProgramme());
+                }
+                donation.setCollectionProject(only);
+            } else {
+                throw new IllegalArgumentException("Please select an assigned project for this staff QR donation.");
+            }
+        }
     }
 
     private void verifyClaimOwnership(Donation donation, Long optionalPortalUserId, SubmitManualSbiUtrRequest req) {

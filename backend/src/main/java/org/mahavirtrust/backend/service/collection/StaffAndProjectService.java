@@ -236,6 +236,13 @@ public class StaffAndProjectService {
             throw new IllegalArgumentException("Invalid project status: " + initialStatus);
         }
 
+        if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException("Expected completion date cannot be before start date.");
+        }
+        if (fundingTarget != null && fundingTarget.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Funding target must be greater than zero.");
+        }
+
         CollectionProject project = new CollectionProject();
         project.setProjectCode(generateNextProjectCode());
         project.setName(name.trim());
@@ -265,6 +272,61 @@ public class StaffAndProjectService {
     }
 
     @Transactional
+    public CollectionProject updateProject(
+            Long projectId,
+            String name,
+            String description,
+            String objective,
+            BigDecimal fundingTarget,
+            LocalDate startDate,
+            LocalDate endDate,
+            Long managerStaffId,
+            String programmeCode,
+            Boolean publicVisible,
+            String actorUsername,
+            String ipAddress) {
+        CollectionProject project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException("Expected completion date cannot be before start date.");
+        }
+        if (fundingTarget != null && fundingTarget.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Funding target must be greater than zero.");
+        }
+        if (name != null && !name.isBlank()) {
+            project.setName(name.trim());
+        }
+        if (description != null) {
+            project.setDescription(description.trim());
+        }
+        if (objective != null) {
+            project.setObjective(objective.trim());
+        }
+        project.setFundingTarget(fundingTarget);
+        project.setStartDate(startDate);
+        project.setEndDate(endDate);
+        if (publicVisible != null) {
+            project.setPublicVisible(publicVisible);
+        }
+        if (managerStaffId != null) {
+            StaffProfile manager = staffProfileRepository.findById(managerStaffId)
+                    .orElseThrow(() -> new IllegalArgumentException("Manager staff profile not found"));
+            project.setManagerStaff(manager);
+        } else {
+            project.setManagerStaff(null);
+        }
+        if (programmeCode != null && !programmeCode.isBlank()) {
+            DonationProgramme prog = programmeRepository.findByCode(programmeCode.trim().toUpperCase(Locale.ROOT))
+                    .orElseThrow(() -> new IllegalArgumentException("Donation programme not found: " + programmeCode));
+            project.setProgramme(prog);
+        }
+        CollectionProject saved = projectRepository.save(project);
+        auditLogService.record(actorUsername, "PROJECT_UPDATED", "COLLECTION_PROJECT",
+                saved.getProjectCode(), ipAddress, "Updated project " + saved.getName());
+        return saved;
+    }
+
+    @Transactional
     public CollectionProject updateProjectStatus(Long projectId, String newStatus, String actorUsername, String ipAddress) {
         String normalized = newStatus != null ? newStatus.trim().toUpperCase(Locale.ROOT) : "";
         if (!VALID_PROJECT_STATUSES.contains(normalized)) {
@@ -272,11 +334,37 @@ public class StaffAndProjectService {
         }
         CollectionProject project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        String current = project.getStatus();
+        if ("ARCHIVED".equals(current) && !"ARCHIVED".equals(normalized)) {
+            throw new IllegalStateException("Archived projects cannot be reactivated.");
+        }
+        if ("ACTIVE".equals(normalized) && (project.getName() == null || project.getName().isBlank())) {
+            throw new IllegalStateException("Project name is required before activation.");
+        }
         project.setStatus(normalized);
         CollectionProject saved = projectRepository.save(project);
         auditLogService.record(actorUsername, "PROJECT_STATUS_UPDATED", "COLLECTION_PROJECT",
-                saved.getProjectCode(), ipAddress, "Status changed to " + normalized);
+                saved.getProjectCode(), ipAddress, "Status changed " + current + " -> " + normalized);
         return saved;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CollectionProject> getEligiblePublicProjectsForStaff(Long staffId) {
+        return assignmentRepository.findByStaff_IdAndActiveTrue(staffId).stream()
+                .map(ProjectAssignment::getProject)
+                .filter(p -> "ACTIVE".equals(p.getStatus()) && p.isPublicVisible())
+                .sorted(Comparator.comparing(CollectionProject::getCreatedAt))
+                .toList();
+    }
+
+    public void validateStaffAssignedToProject(StaffProfile staff, CollectionProject project) {
+        boolean assigned = assignmentRepository.findByProject_IdAndStaff_Id(project.getId(), staff.getId())
+                .map(ProjectAssignment::isActive)
+                .orElse(false);
+        if (!assigned) {
+            throw new IllegalArgumentException("Staff member " + staff.getStaffCode()
+                    + " is not assigned to project " + project.getProjectCode());
+        }
     }
 
     @Transactional

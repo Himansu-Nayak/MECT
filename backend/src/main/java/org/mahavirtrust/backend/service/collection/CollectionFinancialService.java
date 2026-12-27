@@ -283,6 +283,9 @@ public class CollectionFinancialService {
     public CashHandover resolveDisputedHandover(Long handoverId, String resolutionNotes, String actorUsername, String ipAddress) {
         CashHandover handover = handoverRepository.findById(handoverId)
                 .orElseThrow(() -> new IllegalArgumentException("Handover not found."));
+        if (handover.getStaff().getAdminUser().getUsername().equalsIgnoreCase(actorUsername)) {
+            throw new AccessDeniedException("Submitting staff cannot reconcile their own disputed cash handover.");
+        }
         if (!"DISPUTED".equals(handover.getStatus())) {
             throw new IllegalStateException("Only DISPUTED handovers can be reconciled.");
         }
@@ -508,6 +511,28 @@ public class CollectionFinancialService {
                 .map(ProjectExpense::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        BigDecimal pendingOnlineClaims = onlineDonations.stream()
+                .filter(d -> "PENDING_VERIFICATION".equals(d.getStatus()))
+                .map(Donation::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal refundsTotal = onlineDonations.stream()
+                .map(d -> paymentRepository.findTopByDonationIdOrderByCreatedAtDesc(d.getId())
+                        .map(Payment::getRefundedAmount)
+                        .orElse(BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<BankDeposit> projectDeposits = depositRepository.findAll().stream()
+                .filter(dep -> dep.getProject() != null && dep.getProject().getId().equals(projectId))
+                .toList();
+        BigDecimal bankDeposited = projectDeposits.stream()
+                .map(BankDeposit::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal bankReconciled = projectDeposits.stream()
+                .filter(BankDeposit::isReconciled)
+                .map(BankDeposit::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
         BigDecimal totalVerified = onlineVerified.add(cashVerified);
         BigDecimal availableBalance = totalVerified.subtract(approvedExpenses);
 
@@ -520,6 +545,10 @@ public class CollectionFinancialService {
         summary.put("onlineVerifiedTotal", onlineVerified);
         summary.put("cashVerifiedTotal", cashVerified);
         summary.put("cashPendingVerificationTotal", cashPending);
+        summary.put("pendingOnlineClaimsTotal", pendingOnlineClaims);
+        summary.put("refundsTotal", refundsTotal);
+        summary.put("bankDepositedTotal", bankDeposited);
+        summary.put("bankReconciledTotal", bankReconciled);
         summary.put("totalVerifiedDonations", totalVerified);
         summary.put("approvedExpensesTotal", approvedExpenses);
         summary.put("pendingExpensesTotal", pendingExpenses);
@@ -569,10 +598,29 @@ public class CollectionFinancialService {
 
         BigDecimal totalVerified = onlineVerified.add(cashVerified);
 
+        BigDecimal pendingOnlineClaims = allDonations.stream()
+                .filter(d -> "PENDING_VERIFICATION".equals(d.getStatus()))
+                .map(Donation::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal cashHandoverPending = allHandovers.stream()
+                .filter(h -> "SUBMITTED".equals(h.getStatus()))
+                .map(CashHandover::getExpectedAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal refundsTotal = allDonations.stream()
+                .map(d -> paymentRepository.findTopByDonationIdOrderByCreatedAtDesc(d.getId())
+                        .map(Payment::getRefundedAmount)
+                        .orElse(BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
         Map<String, Object> summary = new LinkedHashMap<>();
         summary.put("onlineVerifiedTotal", onlineVerified);
+        summary.put("pendingOnlineClaimsTotal", pendingOnlineClaims);
         summary.put("cashRecordedPendingTotal", cashRecordedPending);
+        summary.put("cashHandoverPendingTotal", cashHandoverPending);
         summary.put("cashVerifiedTotal", cashVerified);
+        summary.put("refundsTotal", refundsTotal);
         summary.put("totalVerifiedDonations", totalVerified);
         summary.put("physicallyReceivedCashTotal", physicallyReceived);
         summary.put("cashBankDepositedTotal", bankDeposited);
@@ -585,9 +633,41 @@ public class CollectionFinancialService {
     }
 
     public String exportLedgerCsv() {
+        return exportFilteredLedgerCsv(null, null, null, null, null);
+    }
+
+    public List<FinancialLedgerEntry> getFilteredLedgerEntries(
+            String projectCode,
+            String staffCode,
+            String eventType,
+            LocalDate dateFrom,
+            LocalDate dateTo) {
+        return ledgerRepository.findAllByOrderByCreatedAtDesc().stream()
+                .filter(e -> projectCode == null || projectCode.isBlank()
+                        || (e.getProject() != null && projectCode.trim().equalsIgnoreCase(e.getProject().getProjectCode())))
+                .filter(e -> staffCode == null || staffCode.isBlank()
+                        || (e.getStaff() != null && staffCode.trim().equalsIgnoreCase(e.getStaff().getStaffCode())))
+                .filter(e -> eventType == null || eventType.isBlank()
+                        || eventType.trim().equalsIgnoreCase(e.getEventType()))
+                .filter(e -> {
+                    if (dateFrom == null && dateTo == null) return true;
+                    LocalDate d = e.getCreatedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate();
+                    if (dateFrom != null && d.isBefore(dateFrom)) return false;
+                    if (dateTo != null && d.isAfter(dateTo)) return false;
+                    return true;
+                })
+                .toList();
+    }
+
+    public String exportFilteredLedgerCsv(
+            String projectCode,
+            String staffCode,
+            String eventType,
+            LocalDate dateFrom,
+            LocalDate dateTo) {
         StringBuilder sb = new StringBuilder();
         sb.append("EntryReference,EventType,Amount,Currency,SourceAccount,DestinationAccount,ProjectCode,StaffCode,Actor,CreatedAt,Notes\n");
-        for (FinancialLedgerEntry e : ledgerRepository.findAllByOrderByCreatedAtDesc()) {
+        for (FinancialLedgerEntry e : getFilteredLedgerEntries(projectCode, staffCode, eventType, dateFrom, dateTo)) {
             sb.append(csv(e.getEntryReference())).append(",")
               .append(csv(e.getEventType())).append(",")
               .append(e.getAmount()).append(",")
@@ -601,6 +681,96 @@ public class CollectionFinancialService {
               .append(csv(e.getNotes())).append("\n");
         }
         return sb.toString();
+    }
+
+    public List<Map<String, Object>> getStaffFinancialReports() {
+        return staffRepository.findAllByOrderByCreatedAtDesc().stream().map(s -> {
+            List<CashCollection> staffCash = cashCollectionRepository.findByStaff_IdOrderByCreatedAtDesc(s.getId());
+            List<Donation> staffOnline = donationRepository.findByStaff_IdOrderByCreatedAtDesc(s.getId());
+            List<ProjectAssignment> assignments = assignmentRepository.findByStaff_IdAndActiveTrue(s.getId());
+
+            BigDecimal cashVerified = staffCash.stream()
+                    .filter(c -> "VERIFIED".equals(c.getStatus()))
+                    .map(CashCollection::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal cashPending = staffCash.stream()
+                    .filter(c -> Set.of("RECORDED", "SUBMITTED", "UNDER_VERIFICATION").contains(c.getStatus()))
+                    .map(CashCollection::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal cashRejected = staffCash.stream()
+                    .filter(c -> "REJECTED".equals(c.getStatus()))
+                    .map(CashCollection::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal onlineVerified = staffOnline.stream()
+                    .map(this::netOnlineDonationAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal onlinePending = staffOnline.stream()
+                    .filter(d -> Set.of("PENDING", "PENDING_VERIFICATION", "PENDING_TRANSFER").contains(d.getStatus()))
+                    .map(Donation::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal onlineRejected = staffOnline.stream()
+                    .filter(d -> Set.of("FAILED", "EXPIRED", "USER_DROPPED").contains(d.getStatus()))
+                    .map(Donation::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("staffId", s.getId());
+            m.put("staffCode", s.getStaffCode());
+            m.put("fullName", s.getAdminUser().getFullName());
+            m.put("designation", s.getDesignation());
+            m.put("branchName", s.getBranchName());
+            m.put("status", s.getStatus());
+            m.put("assignedProjects", assignments.stream()
+                    .map(a -> a.getProject().getProjectCode() + " - " + a.getProject().getName())
+                    .toList());
+            m.put("cashVerifiedTotal", cashVerified);
+            m.put("onlineVerifiedTotal", onlineVerified);
+            m.put("verifiedTotal", cashVerified.add(onlineVerified));
+            m.put("pendingTotal", cashPending.add(onlinePending));
+            m.put("rejectedTotal", cashRejected.add(onlineRejected));
+            m.put("cashCount", staffCash.size());
+            m.put("onlineCount", staffOnline.size());
+            return m;
+        }).toList();
+    }
+
+    public Map<String, Object> getProjectTransactions(Long projectId) {
+        List<Map<String, Object>> online = donationRepository.findByCollectionProject_IdOrderByCreatedAtDesc(projectId).stream().map(d -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("reference", d.getDonationReference());
+            m.put("donorName", d.isAnonymous() ? "Anonymous Donor" : d.getDonorName());
+            m.put("amount", d.getAmount());
+            m.put("status", d.getStatus());
+            m.put("paymentMethod", d.getPaymentMethod());
+            m.put("staffCode", d.getStaff() != null ? d.getStaff().getStaffCode() : null);
+            m.put("createdAt", d.getCreatedAt());
+            return m;
+        }).toList();
+        List<Map<String, Object>> cash = cashCollectionRepository.findByProject_IdOrderByCreatedAtDesc(projectId).stream().map(c -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("reference", c.getCollectionReference());
+            m.put("donorName", c.getDonorName());
+            m.put("amount", c.getAmount());
+            m.put("status", c.getStatus());
+            m.put("receiptNumber", c.getReceiptNumber());
+            m.put("staffCode", c.getStaff().getStaffCode());
+            m.put("collectionDate", c.getCollectionDate());
+            return m;
+        }).toList();
+        List<Map<String, Object>> expenses = expenseRepository.findByProject_IdOrderByCreatedAtDesc(projectId).stream().map(e -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("reference", e.getExpenseReference());
+            m.put("category", e.getCategory());
+            m.put("description", e.getDescription());
+            m.put("amount", e.getAmount());
+            m.put("status", e.getStatus());
+            m.put("expenseDate", e.getExpenseDate());
+            m.put("submittedBy", e.getSubmittedBy());
+            m.put("approvedBy", e.getApprovedBy());
+            return m;
+        }).toList();
+        return Map.of("onlineDonations", online, "cashCollections", cash, "expenses", expenses);
     }
 
     private void postLedgerEntryIfAbsentForCash(CashCollection cc, String actor) {
