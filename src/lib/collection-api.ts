@@ -214,6 +214,13 @@ export const adminRegenerateQr = (token: string, id: number, reason?: string) =>
     { method: "POST", body: JSON.stringify({ reason: reason || "Admin regenerated" }) }
   );
 
+export const adminRevokeQr = (token: string, id: number, reason?: string) =>
+  req<{ status: string }>(
+    `/admin/collection/staff/${id}/qr/revoke`,
+    token,
+    { method: "POST", body: JSON.stringify({ reason: reason || "Admin revoked" }) }
+  );
+
 export const adminListProjects = (token: string) =>
   req<Array<Record<string, unknown>>>("/admin/collection/projects", token);
 
@@ -392,6 +399,18 @@ export async function downloadPaymentIntelligenceCsv(token: string, params?: Pay
   if (!res.ok) throw new Error("Unable to export Payment Intelligence CSV");
   return res.text();
 }
+
+export const adminReconciliationDryRun = (token: string) =>
+  req<Record<string, unknown>>("/admin/collection/reconciliation/dry-run", token);
+
+export const adminReconciliationExecute = (
+  token: string,
+  payload: { createMissingLedgerEntries: boolean; items: Array<Record<string, unknown>> }
+) =>
+  req<Record<string, unknown>>("/admin/collection/reconciliation/execute", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 
 export interface StaffExpensePayload {
   projectId: number;
