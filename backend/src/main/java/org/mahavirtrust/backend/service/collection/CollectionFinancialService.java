@@ -707,10 +707,13 @@ public class CollectionFinancialService {
             LocalDate dateFrom,
             LocalDate dateTo) {
         StringBuilder sb = new StringBuilder();
-        sb.append("EntryReference,EventType,DonationReference,Amount,Currency,SourceAccount,DestinationAccount,ProjectCode,ProjectName,StaffId,StaffCode,StaffName,Actor,CreatedAt,Notes\n");
+        sb.append("EntryReference,EventType,DonationReference,Amount,Currency,SourceAccount,DestinationAccount,ProjectCode,ProjectName,StaffId,StaffCode,StaffName,PayerUpiId,BankReference,Actor,CreatedAt,Notes\n");
         for (FinancialLedgerEntry e : getFilteredLedgerEntries(projectCode, staffCode, eventType, donationReference, dateFrom, dateTo)) {
             String staffName = e.getStaff() != null && e.getStaff().getAdminUser() != null
                     ? e.getStaff().getAdminUser().getFullName() : "";
+            Payment pay = e.getDonation() != null
+                    ? paymentRepository.findTopByDonationIdOrderByCreatedAtDesc(e.getDonation().getId()).orElse(null)
+                    : null;
             sb.append(csv(e.getEntryReference())).append(",")
               .append(csv(e.getEventType())).append(",")
               .append(csv(e.getDonation() != null ? e.getDonation().getDonationReference() : "")).append(",")
@@ -723,6 +726,8 @@ public class CollectionFinancialService {
               .append(csv(e.getStaff() != null ? String.valueOf(e.getStaff().getId()) : "")).append(",")
               .append(csv(e.getStaff() != null ? e.getStaff().getStaffCode() : "")).append(",")
               .append(csv(staffName)).append(",")
+              .append(csv(pay != null && pay.getPayerUpiId() != null ? pay.getPayerUpiId() : "")).append(",")
+              .append(csv(pay != null && pay.getBankReference() != null ? pay.getBankReference() : "")).append(",")
               .append(csv(e.getActorUsername())).append(",")
               .append(csv(e.getCreatedAt().toString())).append(",")
               .append(csv(e.getNotes())).append("\n");

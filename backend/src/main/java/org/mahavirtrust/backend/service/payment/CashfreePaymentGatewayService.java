@@ -58,6 +58,13 @@ public class CashfreePaymentGatewayService implements PaymentGatewayProvider {
             String environment
     ) {}
 
+    public record CashfreePaymentMethodDetails(
+            String payerUpiId,
+            String paymentMethodType,
+            String upiChannel,
+            Instant gatewayPaymentTime
+    ) {}
+
     public record CashfreeVerifiedOrder(
             String orderId,
             String cfOrderId,
@@ -71,8 +78,31 @@ public class CashfreePaymentGatewayService implements PaymentGatewayProvider {
             String paymentGroup,
             String bankReference,
             String failureReason,
-            String normalizedStatus
-    ) {}
+            String normalizedStatus,
+            String payerUpiId,
+            String paymentMethodType,
+            String upiChannel,
+            Instant gatewayPaymentTime
+    ) {
+        public CashfreeVerifiedOrder(
+                String orderId,
+                String cfOrderId,
+                String orderStatus,
+                BigDecimal orderAmount,
+                String orderCurrency,
+                String cfPaymentId,
+                String paymentStatus,
+                BigDecimal paymentAmount,
+                String paymentCurrency,
+                String paymentGroup,
+                String bankReference,
+                String failureReason,
+                String normalizedStatus) {
+            this(orderId, cfOrderId, orderStatus, orderAmount, orderCurrency, cfPaymentId, paymentStatus,
+                    paymentAmount, paymentCurrency, paymentGroup, bankReference, failureReason, normalizedStatus,
+                    null, null, null, null);
+        }
+    }
 
     @Autowired
     public CashfreePaymentGatewayService(
@@ -296,6 +326,7 @@ public class CashfreePaymentGatewayService implements PaymentGatewayProvider {
             String paymentGroup = selectedPayment != null ? textOrNull(selectedPayment, "payment_group") : null;
             String bankReference = selectedPayment != null ? textOrNull(selectedPayment, "bank_reference") : null;
             String paymentMessage = selectedPayment != null ? textOrNull(selectedPayment, "payment_message") : null;
+            CashfreePaymentMethodDetails methodDetails = extractPaymentMethodDetails(selectedPayment, paymentGroup);
 
             String normalized = normalizeStatus(
                     orderStatus,
@@ -329,7 +360,11 @@ public class CashfreePaymentGatewayService implements PaymentGatewayProvider {
                     paymentGroup,
                     bankReference,
                     failureReason,
-                    normalized
+                    normalized,
+                    methodDetails.payerUpiId(),
+                    methodDetails.paymentMethodType(),
+                    methodDetails.upiChannel(),
+                    methodDetails.gatewayPaymentTime()
             );
         } catch (RestClientException e) {
             log.warn("Cashfree order status query failed for orderId={}: {}", orderId, e.getMessage());
@@ -465,6 +500,59 @@ public class CashfreePaymentGatewayService implements PaymentGatewayProvider {
             return "mect_u_" + truncate(donation.getPortalUser().getUserUuid().replaceAll("[^a-zA-Z0-9_-]", ""), 36);
         }
         return "mect_d_" + truncate(donation.getDonationReference().replaceAll("[^a-zA-Z0-9_-]", ""), 36);
+    }
+
+    public static CashfreePaymentMethodDetails extractPaymentMethodDetails(JsonNode paymentNode, String fallbackGroup) {
+        if (paymentNode == null || paymentNode.isMissingNode() || paymentNode.isNull()) {
+            return new CashfreePaymentMethodDetails(null, (fallbackGroup != null && !fallbackGroup.isBlank()) ? fallbackGroup.toUpperCase(java.util.Locale.ROOT) : null, null, null);
+        }
+        JsonNode pmNode = paymentNode.path("payment_method");
+        String payerUpiId = null;
+        String paymentMethodType = null;
+        String upiChannel = null;
+
+        if (!pmNode.isMissingNode() && !pmNode.isNull()) {
+            if (pmNode.has("upi") && !pmNode.path("upi").isNull()) {
+                paymentMethodType = "UPI";
+                JsonNode upiNode = pmNode.path("upi");
+                String rawUpi = upiNode.has("upi_id") && !upiNode.get("upi_id").isNull() ? upiNode.get("upi_id").asString() : null;
+                if (rawUpi == null || rawUpi.isBlank()) {
+                    rawUpi = upiNode.has("payer_upi_id") && !upiNode.get("payer_upi_id").isNull() ? upiNode.get("payer_upi_id").asString() : null;
+                }
+                if (rawUpi != null && !rawUpi.isBlank() && rawUpi.contains("@")) {
+                    payerUpiId = rawUpi.trim();
+                }
+                String ch = upiNode.has("channel") && !upiNode.get("channel").isNull() ? upiNode.get("channel").asString() : null;
+                if (ch != null && !ch.isBlank()) {
+                    upiChannel = ch.trim().toLowerCase(java.util.Locale.ROOT);
+                }
+            } else if (pmNode.has("card")) {
+                paymentMethodType = "CARD";
+            } else if (pmNode.has("netbanking")) {
+                paymentMethodType = "NETBANKING";
+            } else if (pmNode.has("app")) {
+                paymentMethodType = "WALLET_APP";
+            }
+        }
+        if ((paymentMethodType == null || paymentMethodType.isBlank()) && fallbackGroup != null && !fallbackGroup.isBlank()) {
+            paymentMethodType = fallbackGroup.trim().toUpperCase(java.util.Locale.ROOT);
+        }
+
+        Instant paymentTime = null;
+        String rawTime = paymentNode.has("payment_time") && !paymentNode.get("payment_time").isNull()
+                ? paymentNode.get("payment_time").asString() : null;
+        if (rawTime != null && !rawTime.isBlank()) {
+            try {
+                paymentTime = java.time.OffsetDateTime.parse(rawTime.trim()).toInstant();
+            } catch (Exception ignored) {
+                try {
+                    paymentTime = Instant.parse(rawTime.trim());
+                } catch (Exception ignored2) {
+                    paymentTime = null;
+                }
+            }
+        }
+        return new CashfreePaymentMethodDetails(payerUpiId, paymentMethodType, upiChannel, paymentTime);
     }
 
     private String sanitizeName(String name) {

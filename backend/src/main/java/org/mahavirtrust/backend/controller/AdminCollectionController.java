@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.mahavirtrust.backend.entity.*;
 import org.mahavirtrust.backend.repository.*;
+import org.mahavirtrust.backend.service.collection.AdminPaymentIntelligenceService;
 import org.mahavirtrust.backend.service.collection.CollectionFinancialService;
 import org.mahavirtrust.backend.service.collection.ExpenseAttachmentService;
 import org.mahavirtrust.backend.service.collection.HistoricalReconciliationService;
@@ -127,6 +128,8 @@ public class AdminCollectionController {
     private final ProjectTaskService projectTaskService;
     private final WorkforceNotificationService notificationService;
     private final HistoricalReconciliationService historicalReconciliationService;
+    private final AdminPaymentIntelligenceService paymentIntelligenceService;
+    private final PaymentRepository paymentRepository;
 
     public AdminCollectionController(
             StaffProfileRepository staffRepository,
@@ -149,7 +152,9 @@ public class AdminCollectionController {
             ExpenseAttachmentService attachmentService,
             ProjectTaskService projectTaskService,
             WorkforceNotificationService notificationService,
-            HistoricalReconciliationService historicalReconciliationService) {
+            HistoricalReconciliationService historicalReconciliationService,
+            AdminPaymentIntelligenceService paymentIntelligenceService,
+            PaymentRepository paymentRepository) {
         this.staffRepository = staffRepository;
         this.projectRepository = projectRepository;
         this.assignmentRepository = assignmentRepository;
@@ -167,6 +172,8 @@ public class AdminCollectionController {
         this.staffAndProjectService = staffAndProjectService;
         this.financialService = financialService;
         this.historicalReconciliationService = historicalReconciliationService;
+        this.paymentIntelligenceService = paymentIntelligenceService;
+        this.paymentRepository = paymentRepository;
         this.workforceExpenseService = workforceExpenseService;
         this.attachmentService = attachmentService;
         this.projectTaskService = projectTaskService;
@@ -969,6 +976,11 @@ public class AdminCollectionController {
             m.put("staffCode", e.getStaff() != null ? e.getStaff().getStaffCode() : null);
             m.put("staffName", e.getStaff() != null && e.getStaff().getAdminUser() != null
                     ? e.getStaff().getAdminUser().getFullName() : null);
+            Payment pay = e.getDonation() != null
+                    ? paymentRepository.findTopByDonationIdOrderByCreatedAtDesc(e.getDonation().getId()).orElse(null)
+                    : null;
+            m.put("payerUpiId", pay != null ? pay.getPayerUpiId() : null);
+            m.put("bankReference", pay != null ? pay.getBankReference() : null);
             m.put("actorUsername", e.getActorUsername());
             m.put("createdAt", e.getCreatedAt());
             m.put("notes", e.getNotes());
@@ -1006,6 +1018,53 @@ public class AdminCollectionController {
             Authentication auth,
             HttpServletRequest httpRequest) {
         return ResponseEntity.ok(historicalReconciliationService.execute(request, auth.getName(), getClientIp(httpRequest)));
+    }
+
+    @GetMapping("/payment-intelligence")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<List<Map<String, Object>>> listPaymentIntelligence(
+            @RequestParam(required = false) String donationReference,
+            @RequestParam(required = false) String payerUpiId,
+            @RequestParam(required = false) String staffCode,
+            @RequestParam(required = false) String projectCode,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) LocalDate dateFrom,
+            @RequestParam(required = false) LocalDate dateTo,
+            Authentication auth,
+            HttpServletRequest request) {
+        return ResponseEntity.ok(paymentIntelligenceService.listPaymentIntelligence(
+                donationReference, payerUpiId, staffCode, projectCode, status, dateFrom, dateTo,
+                auth.getName(), getClientIp(request)));
+    }
+
+    @GetMapping("/payment-intelligence/{donationReference}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<Map<String, Object>> getPaymentIntelligenceDetail(
+            @PathVariable String donationReference,
+            Authentication auth,
+            HttpServletRequest request) {
+        return ResponseEntity.ok(paymentIntelligenceService.getDonationPaymentDetail(
+                donationReference, auth.getName(), getClientIp(request)));
+    }
+
+    @GetMapping("/reports/payment-intelligence.csv")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','TRUSTEE','ADMIN','FINANCE_OFFICER')")
+    public ResponseEntity<String> exportPaymentIntelligenceCsv(
+            @RequestParam(required = false) String donationReference,
+            @RequestParam(required = false) String payerUpiId,
+            @RequestParam(required = false) String staffCode,
+            @RequestParam(required = false) String projectCode,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) LocalDate dateFrom,
+            @RequestParam(required = false) LocalDate dateTo,
+            Authentication auth,
+            HttpServletRequest request) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"mect-payment-intelligence.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(paymentIntelligenceService.exportPaymentIntelligenceCsv(
+                        donationReference, payerUpiId, staffCode, projectCode, status, dateFrom, dateTo,
+                        auth.getName(), getClientIp(request)));
     }
 
     private String getClientIp(HttpServletRequest request) {

@@ -355,6 +355,44 @@ export async function downloadLedgerCsv(token: string, params?: LedgerFilterPara
   return res.text();
 }
 
+export interface PaymentIntelligenceFilterParams {
+  donationReference?: string;
+  payerUpiId?: string;
+  staffCode?: string;
+  projectCode?: string;
+  status?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+function buildPaymentIntelligenceQuery(params?: PaymentIntelligenceFilterParams): string {
+  if (!params) return "";
+  const sp = new URLSearchParams();
+  if (params.donationReference) sp.set("donationReference", params.donationReference);
+  if (params.payerUpiId) sp.set("payerUpiId", params.payerUpiId);
+  if (params.staffCode) sp.set("staffCode", params.staffCode);
+  if (params.projectCode) sp.set("projectCode", params.projectCode);
+  if (params.status) sp.set("status", params.status);
+  if (params.dateFrom) sp.set("dateFrom", params.dateFrom);
+  if (params.dateTo) sp.set("dateTo", params.dateTo);
+  const q = sp.toString();
+  return q ? `?${q}` : "";
+}
+
+export const adminListPaymentIntelligence = (token: string, params?: PaymentIntelligenceFilterParams) =>
+  req<Array<Record<string, unknown>>>(`/admin/collection/payment-intelligence${buildPaymentIntelligenceQuery(params)}`, token);
+
+export const adminGetPaymentDetail = (token: string, donationReference: string) =>
+  req<Record<string, unknown>>(`/admin/collection/payment-intelligence/${encodeURIComponent(donationReference)}`, token);
+
+export async function downloadPaymentIntelligenceCsv(token: string, params?: PaymentIntelligenceFilterParams): Promise<string> {
+  const res = await fetch(`${API_BASE}/admin/collection/reports/payment-intelligence.csv${buildPaymentIntelligenceQuery(params)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Unable to export Payment Intelligence CSV");
+  return res.text();
+}
+
 export interface StaffExpensePayload {
   projectId: number;
   title?: string;

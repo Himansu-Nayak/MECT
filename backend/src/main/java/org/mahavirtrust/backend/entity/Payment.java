@@ -70,6 +70,18 @@ public class Payment {
     @Column(name = "bank_reference", length = 120)
     private String bankReference;
 
+    @Column(name = "payer_upi_id", length = 120)
+    private String payerUpiId;
+
+    @Column(name = "payment_method_type", length = 60)
+    private String paymentMethodType;
+
+    @Column(name = "upi_channel", length = 40)
+    private String upiChannel;
+
+    @Column(name = "gateway_payment_time")
+    private Instant gatewayPaymentTime;
+
     @Column(name = "verified_at")
     private Instant verifiedAt;
 
@@ -125,6 +137,14 @@ public class Payment {
     public void setPaymentGroup(String paymentGroup) { this.paymentGroup = paymentGroup; }
     public String getBankReference() { return bankReference; }
     public void setBankReference(String bankReference) { this.bankReference = bankReference; }
+    public String getPayerUpiId() { return payerUpiId; }
+    public void setPayerUpiId(String payerUpiId) { this.payerUpiId = payerUpiId; }
+    public String getPaymentMethodType() { return paymentMethodType; }
+    public void setPaymentMethodType(String paymentMethodType) { this.paymentMethodType = paymentMethodType; }
+    public String getUpiChannel() { return upiChannel; }
+    public void setUpiChannel(String upiChannel) { this.upiChannel = upiChannel; }
+    public Instant getGatewayPaymentTime() { return gatewayPaymentTime; }
+    public void setGatewayPaymentTime(Instant gatewayPaymentTime) { this.gatewayPaymentTime = gatewayPaymentTime; }
     public Instant getVerifiedAt() { return verifiedAt; }
     public void setVerifiedAt(Instant verifiedAt) { this.verifiedAt = verifiedAt; }
     public Long getVersion() { return version; }

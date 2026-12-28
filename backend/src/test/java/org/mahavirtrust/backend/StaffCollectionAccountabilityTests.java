@@ -2009,7 +2009,7 @@ public class StaffCollectionAccountabilityTests {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(csv).contains("EntryReference,EventType,DonationReference,Amount,Currency,SourceAccount,DestinationAccount,ProjectCode,ProjectName,StaffId,StaffCode,StaffName,Actor,CreatedAt,Notes");
+        assertThat(csv).contains("EntryReference,EventType,DonationReference,Amount,Currency,SourceAccount,DestinationAccount,ProjectCode,ProjectName,StaffId,StaffCode,StaffName,PayerUpiId,BankReference,Actor,CreatedAt,Notes");
         assertThat(csv).contains(donationRef);
         assertThat(csv).contains(staffCode);
         assertThat(csv).contains("Cashfree Attribution Staff");
@@ -2144,5 +2144,167 @@ public class StaffCollectionAccountabilityTests {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].staffCode").value(staffCode))
                 .andExpect(jsonPath("$[0].projectCode").value(projectCode));
+    }
+
+    @Test
+    @DisplayName("Payer UPI ID capture (exact/masked/missing), admin-only payment intelligence search/CSV, and RBAC")
+    void payerUpiCaptureAndAdminPaymentIntelligenceRbac() throws Exception {
+        long ts = System.currentTimeMillis();
+        when(cashfreeGatewayService.isConfigured()).thenReturn(true);
+        when(cashfreeGatewayService.getGatewayStatus()).thenReturn(
+                new org.mahavirtrust.backend.service.payment.PaymentGatewayProvider.GatewayStatus("CASHFREE", true, true, false, "SANDBOX")
+        );
+        when(cashfreeGatewayService.createDynamicQrOrder(any(), any())).thenAnswer(inv -> {
+            Donation arg = inv.getArgument(0);
+            return new org.mahavirtrust.backend.service.payment.PaymentGatewayProvider.InitiatedPayment(
+                    "CASHFREE", arg.getDonationReference(), null, null, null, null,
+                    java.time.Instant.now().plusSeconds(900), "cf_upi_" + ts, "sess_upi_" + ts, "sandbox"
+            );
+        });
+
+        // Create staff + active public project
+        String sResp = mockMvc.perform(post("/admin/collection/staff")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "username", "upistaff" + ts,
+                                "email", "upistaff" + ts + "@mect.org.in",
+                                "password", "StaffPass@123",
+                                "fullName", "UPI Test Staff",
+                                "designation", "Field Officer"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String staffCode = objectMapper.readTree(sResp).path("staffCode").asText();
+        String qrToken = objectMapper.readTree(sResp).path("qrToken").asText();
+        long staffId = objectMapper.readTree(sResp).path("id").asLong();
+        String staffJwt = jwtTokenProvider.generateAccessToken("upistaff" + ts, Role.ROLE_COLLECTION_STAFF.name());
+
+        String pResp = mockMvc.perform(post("/admin/collection/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "UPI Intel Project " + ts,
+                                "fundingTarget", 25000.00,
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "status", "ACTIVE",
+                                "publicVisible", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long pId = objectMapper.readTree(pResp).path("id").asLong();
+        String pCode = objectMapper.readTree(pResp).path("projectCode").asText();
+
+        mockMvc.perform(post("/admin/collection/projects/" + pId + "/assign")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("staffId", staffId))))
+                .andExpect(status().isOk());
+
+        // 1. UPI transaction with exact payer UPI ID
+        String c1 = mockMvc.perform(post("/payments/cashfree/create-order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "amount", 501,
+                                "donorName", "UPI Payer One",
+                                "donorEmail", "upi1_" + ts + "@example.com",
+                                "donorPhone", "9876543210",
+                                "staffQrToken", qrToken,
+                                "collectionProjectCode", pCode
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String ref1 = objectMapper.readTree(c1).path("donationReference").asText();
+        String ord1 = objectMapper.readTree(c1).path("orderId").asText();
+
+        String payerVpa = "donor" + ts + "@okicici";
+        when(cashfreeGatewayService.fetchAndNormalizeOrderStatus(org.mockito.ArgumentMatchers.eq(ord1), any(), anyString()))
+                .thenReturn(new CashfreePaymentGatewayService.CashfreeVerifiedOrder(
+                        ord1, "cf_ord1_" + ts, "PAID", new BigDecimal("501.00"), "INR",
+                        "cf_pay1_" + ts, "SUCCESS", new BigDecimal("501.00"), "INR",
+                        "upi", "UTR1_" + ts, null, "SUCCESSFUL",
+                        payerVpa, "UPI", "collect", java.time.Instant.now()));
+
+        String verifyPublicResp = mockMvc.perform(post("/payments/cashfree/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("orderId", ord1))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUCCESSFUL"))
+                .andReturn().getResponse().getContentAsString();
+        // Public verification response MUST NOT expose payerUpiId
+        assertThat(verifyPublicResp).doesNotContain(payerVpa);
+
+        // 2. Card / missing-UPI transaction still succeeds with null payerUpiId
+        String c2 = mockMvc.perform(post("/payments/cashfree/create-order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "programmeCode", "EDUCATION_LEARNING",
+                                "amount", 300,
+                                "donorName", "Card Payer Two",
+                                "donorEmail", "card2_" + ts + "@example.com",
+                                "donorPhone", "9876543212"
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String ref2 = objectMapper.readTree(c2).path("donationReference").asText();
+        String ord2 = objectMapper.readTree(c2).path("orderId").asText();
+
+        when(cashfreeGatewayService.fetchAndNormalizeOrderStatus(org.mockito.ArgumentMatchers.eq(ord2), any(), anyString()))
+                .thenReturn(new CashfreePaymentGatewayService.CashfreeVerifiedOrder(
+                        ord2, "cf_ord2_" + ts, "PAID", new BigDecimal("300.00"), "INR",
+                        "cf_pay2_" + ts, "SUCCESS", new BigDecimal("300.00"), "INR",
+                        "credit_card", "BANK2_" + ts, null, "SUCCESSFUL",
+                        null, "CARD", null, java.time.Instant.now()));
+
+        mockMvc.perform(post("/payments/cashfree/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("orderId", ord2))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUCCESSFUL"));
+
+        // 3. RBAC: Staff CANNOT view admin payment intelligence endpoints (403)
+        mockMvc.perform(get("/admin/collection/payment-intelligence")
+                        .header("Authorization", "Bearer " + staffJwt))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/admin/collection/payment-intelligence/" + ref1)
+                        .header("Authorization", "Bearer " + staffJwt))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/admin/collection/reports/payment-intelligence.csv")
+                        .header("Authorization", "Bearer " + staffJwt))
+                .andExpect(status().isForbidden());
+
+        // 4. Admin search by payerUpiId returns exact donation + staff/project attribution
+        mockMvc.perform(get("/admin/collection/payment-intelligence")
+                        .param("payerUpiId", payerVpa)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].donationReference").value(ref1))
+                .andExpect(jsonPath("$[0].payerUpiId").value(payerVpa))
+                .andExpect(jsonPath("$[0].paymentMethodType").value("UPI"))
+                .andExpect(jsonPath("$[0].upiChannel").value("collect"))
+                .andExpect(jsonPath("$[0].staffCode").value(staffCode))
+                .andExpect(jsonPath("$[0].projectCode").value(pCode));
+
+        // 5. Admin detail view for card payment has null payerUpiId
+        mockMvc.perform(get("/admin/collection/payment-intelligence/" + ref2)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.donationReference").value(ref2))
+                .andExpect(jsonPath("$.payerUpiId").doesNotExist())
+                .andExpect(jsonPath("$.paymentMethodType").value("CARD"));
+
+        // 6. Admin Payment Intelligence CSV export includes PayerUpiId
+        String piCsv = mockMvc.perform(get("/admin/collection/reports/payment-intelligence.csv")
+                        .param("donationReference", ref1)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(piCsv).contains("DonationReference,DonorName,DonorPhone,DonorEmail,PayerUpiId,PaymentMethod");
+        assertThat(piCsv).contains(ref1);
+        assertThat(piCsv).contains(payerVpa);
+        assertThat(piCsv).contains(staffCode);
+        assertThat(piCsv).contains(pCode);
     }
 }
