@@ -319,7 +319,11 @@ public class DonationLifecycleService {
                 donation.getDonationReference(),
                 clientIp,
                 "Programme=" + programme.getCode() + ", Amount=" + donation.getAmount() + ", Provider="
-                        + gw.provider());
+                        + gw.provider()
+                        + (donation.getStaff() != null ? ", Staff=" + donation.getStaff().getStaffCode() : "")
+                        + (donation.getCollectionProject() != null
+                                ? ", Project=" + donation.getCollectionProject().getProjectCode()
+                                : ""));
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("donationReference", donation.getDonationReference());
@@ -405,6 +409,14 @@ public class DonationLifecycleService {
                 payment.setPaymentGroup(verified.paymentGroup());
             if (verified.bankReference() != null)
                 payment.setBankReference(verified.bankReference());
+            if (verified.payerUpiId() != null)
+                payment.setPayerUpiId(verified.payerUpiId());
+            if (verified.paymentMethodType() != null)
+                payment.setPaymentMethodType(verified.paymentMethodType());
+            if (verified.upiChannel() != null)
+                payment.setUpiChannel(verified.upiChannel());
+            if (verified.gatewayPaymentTime() != null)
+                payment.setGatewayPaymentTime(verified.gatewayPaymentTime());
             paymentRepository.save(payment);
 
             String normalized = verified.normalizedStatus();
@@ -576,6 +588,18 @@ public class DonationLifecycleService {
                     payment.setPaymentGroup(paymentGroup);
                 if (bankReference != null)
                     payment.setBankReference(bankReference);
+                CashfreePaymentGatewayService.CashfreePaymentMethodDetails methodDetails =
+                        CashfreePaymentGatewayService.extractPaymentMethodDetails(paymentNode, paymentGroup);
+                if (methodDetails != null) {
+                    if (methodDetails.payerUpiId() != null)
+                        payment.setPayerUpiId(methodDetails.payerUpiId());
+                    if (methodDetails.paymentMethodType() != null)
+                        payment.setPaymentMethodType(methodDetails.paymentMethodType());
+                    if (methodDetails.upiChannel() != null)
+                        payment.setUpiChannel(methodDetails.upiChannel());
+                    if (methodDetails.gatewayPaymentTime() != null)
+                        payment.setGatewayPaymentTime(methodDetails.gatewayPaymentTime());
+                }
                 paymentRepository.save(payment);
             }
 

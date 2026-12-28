@@ -846,3 +846,20 @@ select:focus-visible {
   --chart-segment-background: oklch(0.41 0.0127 248.14 / 0.25);
   --chart-segment-line: oklch(1 0 0 / 0.25);
 }
+
+html,
+body {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+li,
+td,
+th,
+a {
+  overflow-wrap: break-word;
+}

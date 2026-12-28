@@ -50,11 +50,15 @@ import {
   adminGetNotifications,
   adminMarkNotificationRead,
   adminMarkAllNotificationsRead,
+  adminListPaymentIntelligence,
+  adminGetPaymentDetail,
+  downloadPaymentIntelligenceCsv,
   type LedgerFilterParams,
+  type PaymentIntelligenceFilterParams,
 } from "@/lib/collection-api";
 import { ArrowLeft, Download, CheckCircle2, QrCode, Copy, Printer, Edit3, Eye, X, Bell, ClipboardList, Briefcase } from "lucide-react";
 
-type Tab = "overview" | "staff" | "projects" | "cash" | "expenses" | "tasks";
+type Tab = "overview" | "payments" | "staff" | "projects" | "cash" | "expenses" | "tasks";
 
 const PROJECT_STATUSES = ["DRAFT", "PENDING_APPROVAL", "ACTIVE", "PAUSED", "CLOSED", "ARCHIVED"];
 
@@ -101,6 +105,9 @@ export default function AdminCollectionPage() {
   const [staffModal, setStaffModal] = useState<Record<string, unknown> | null>(null);
   const [staffEditForm, setStaffEditForm] = useState({ fullName: "", email: "", phone: "", designationId: "", branchName: "", reason: "" });
   const [expenseDetails, setExpenseDetails] = useState<Record<string, unknown> | null>(null);
+  const [paymentRows, setPaymentRows] = useState<Array<Record<string, unknown>>>([]);
+  const [paymentFilters, setPaymentFilters] = useState<PaymentIntelligenceFilterParams>({});
+  const [paymentDetail, setPaymentDetail] = useState<Record<string, unknown> | null>(null);
 
   const refreshSummary = async (jwt: string) => setSummary(await adminCollectionSummary(jwt));
   const refreshStaff = async (jwt: string) => setStaff(await adminListStaff(jwt));
@@ -118,6 +125,8 @@ export default function AdminCollectionPage() {
   const refreshDesignations = async (jwt: string) => setDesignations(await adminListDesignations(jwt));
   const refreshTasks = async (jwt: string) => setTasks(await adminListTasks(jwt));
   const refreshNotifications = async (jwt: string) => setNotifications(await adminGetNotifications(jwt));
+  const refreshPayments = async (jwt: string, pFilters: PaymentIntelligenceFilterParams = paymentFilters) =>
+    setPaymentRows(await adminListPaymentIntelligence(jwt, pFilters));
 
   const refreshAll = async (jwt: string, lFilters: LedgerFilterParams = ledgerFilters) => {
     const results = await Promise.allSettled([
@@ -157,6 +166,7 @@ export default function AdminCollectionPage() {
       adminListDesignations(token).then((v) => { if (active) setDesignations(v); }),
       adminListTasks(token).then((v) => { if (active) setTasks(v); }),
       adminGetNotifications(token).then((v) => { if (active) setNotifications(v); }),
+      adminListPaymentIntelligence(token).then((v) => { if (active) setPaymentRows(v); }),
     ]).then((results) => {
       if (!active) return;
       const firstErr = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
@@ -225,7 +235,7 @@ export default function AdminCollectionPage() {
               Staff Collection, Projects &amp; Financial Accountability
             </h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setShowNotifications((v) => !v)} className="gap-1.5">
               <Bell className="w-4 h-4" />
               <span>Notifications ({notifications.unreadCount})</span>
@@ -272,9 +282,9 @@ export default function AdminCollectionPage() {
         )}
 
         <div className="flex flex-wrap gap-2 border-b border-border-warm pb-3">
-          {(["overview", "staff", "projects", "cash", "expenses", "tasks"] as Tab[]).map((t) => (
+          {(["overview", "payments", "staff", "projects", "cash", "expenses", "tasks"] as Tab[]).map((t) => (
             <Button key={t} variant={tab === t ? "primary" : "outline"} size="sm" onClick={() => setTab(t)}>
-              {t === "overview" ? "Overview & Ledger" : t === "staff" ? "Staff & QR" : t === "projects" ? "Projects & Assignments" : t === "cash" ? "Cash & Handovers" : t === "expenses" ? "Expenses & Deposits" : "Tasks & Work"}
+              {t === "overview" ? "Overview & Ledger" : t === "payments" ? "Payment Intelligence" : t === "staff" ? "Staff & QR" : t === "projects" ? "Projects & Assignments" : t === "cash" ? "Cash & Handovers" : t === "expenses" ? "Expenses & Deposits" : "Tasks & Work"}
             </Button>
           ))}
         </div>
@@ -297,36 +307,42 @@ export default function AdminCollectionPage() {
             <Card className="p-5 bg-white space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-lg font-bold text-forest">Immutable Financial Ledger</h2>
-                <div className="flex flex-wrap gap-2 items-center">
+                <div className="flex flex-wrap gap-2 items-center w-full lg:w-auto">
                   <Input
                     placeholder="Project Code"
                     value={ledgerFilters.projectCode || ""}
                     onChange={(e) => setLedgerFilters({ ...ledgerFilters, projectCode: e.target.value })}
-                    className="w-36 h-8 text-xs"
+                    className="w-full sm:w-36 h-8 text-xs"
                   />
                   <Input
                     placeholder="Staff Code"
                     value={ledgerFilters.staffCode || ""}
                     onChange={(e) => setLedgerFilters({ ...ledgerFilters, staffCode: e.target.value })}
-                    className="w-32 h-8 text-xs"
+                    className="w-full sm:w-32 h-8 text-xs"
                   />
                   <Input
                     placeholder="Event Type"
                     value={ledgerFilters.eventType || ""}
                     onChange={(e) => setLedgerFilters({ ...ledgerFilters, eventType: e.target.value })}
-                    className="w-40 h-8 text-xs"
+                    className="w-full sm:w-40 h-8 text-xs"
+                  />
+                  <Input
+                    placeholder="Donation Ref"
+                    value={ledgerFilters.donationReference || ""}
+                    onChange={(e) => setLedgerFilters({ ...ledgerFilters, donationReference: e.target.value })}
+                    className="w-full sm:w-40 h-8 text-xs"
                   />
                   <Input
                     type="date"
                     value={ledgerFilters.dateFrom || ""}
                     onChange={(e) => setLedgerFilters({ ...ledgerFilters, dateFrom: e.target.value })}
-                    className="w-36 h-8 text-xs"
+                    className="w-full sm:w-36 h-8 text-xs"
                   />
                   <Input
                     type="date"
                     value={ledgerFilters.dateTo || ""}
                     onChange={(e) => setLedgerFilters({ ...ledgerFilters, dateTo: e.target.value })}
-                    className="w-36 h-8 text-xs"
+                    className="w-full sm:w-36 h-8 text-xs"
                   />
                   <Button size="sm" variant="primary" onClick={() => refreshAll(token, ledgerFilters)}>Apply</Button>
                 </div>
@@ -339,17 +355,201 @@ export default function AdminCollectionPage() {
                       <tr><td colSpan={7} className="py-4 text-center text-ink-muted">No ledger entries match the current filters.</td></tr>
                     ) : ledger.map((l, i) => (
                       <tr key={i} className="border-b border-border-warm/40">
-                        <td className="py-2 font-mono">{String(l.entryReference)}</td>
+                        <td className="py-2 font-mono">
+                          <div>{String(l.entryReference)}</div>
+                          {l.donationReference ? <div className="text-[10px] text-ink-muted">{String(l.donationReference)}</div> : null}
+                          {l.payerUpiId ? <div className="text-[10px] text-forest break-all">UPI: {String(l.payerUpiId)}</div> : null}
+                        </td>
                         <td>{String(l.eventType)}</td>
                         <td className="font-semibold">₹{Number(l.amount || 0).toLocaleString("en-IN")}</td>
-                        <td>{String(l.projectCode || "—")}</td>
-                        <td>{String(l.staffCode || "—")}</td>
+                        <td>
+                          <div className="font-medium">{String(l.projectName || l.projectCode || "—")}</div>
+                          {l.projectName && l.projectCode ? <div className="font-mono text-[10px] text-ink-muted">{String(l.projectCode)}</div> : null}
+                        </td>
+                        <td>
+                          <div className="font-medium">{String(l.staffName || "—")}</div>
+                          {l.staffCode ? <div className="font-mono text-[10px] text-ink-muted">{String(l.staffCode)}{l.staffId ? ` · ID #${String(l.staffId)}` : ""}</div> : l.staffId ? <div className="font-mono text-[10px] text-ink-muted">ID #{String(l.staffId)}</div> : null}
+                        </td>
                         <td>{String(l.actorUsername)}</td>
                         <td>{l.createdAt ? new Date(String(l.createdAt)).toLocaleDateString("en-IN") : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === "payments" && (
+          <div className="space-y-4">
+            <Card className="p-4 sm:p-5 bg-white space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-serif text-lg font-bold text-forest">Donation Payment Intelligence</h2>
+                  <p className="text-xs text-ink-muted">Verified provider UPI IDs, UTR references, staff attribution, and full payment audit details.</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    const csv = await downloadPaymentIntelligenceCsv(token, paymentFilters);
+                    const blob = new Blob([csv], { type: "text/csv" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "mect-payment-intelligence.csv";
+                    a.click();
+                  }}
+                >
+                  <Download className="w-4 h-4" /> Export Payment Intelligence CSV
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <Input
+                  placeholder="Donation Ref (e.g. MECT-DON-...)"
+                  value={paymentFilters.donationReference || ""}
+                  onChange={(e) => setPaymentFilters({ ...paymentFilters, donationReference: e.target.value })}
+                  className="h-8 text-xs"
+                />
+                <Input
+                  placeholder="Search Payer UPI ID"
+                  value={paymentFilters.payerUpiId || ""}
+                  onChange={(e) => setPaymentFilters({ ...paymentFilters, payerUpiId: e.target.value })}
+                  className="h-8 text-xs"
+                />
+                <Input
+                  placeholder="Staff Code"
+                  value={paymentFilters.staffCode || ""}
+                  onChange={(e) => setPaymentFilters({ ...paymentFilters, staffCode: e.target.value })}
+                  className="h-8 text-xs"
+                />
+                <Input
+                  placeholder="Project Code"
+                  value={paymentFilters.projectCode || ""}
+                  onChange={(e) => setPaymentFilters({ ...paymentFilters, projectCode: e.target.value })}
+                  className="h-8 text-xs"
+                />
+                <select
+                  aria-label="Filter by payment status"
+                  value={paymentFilters.status || ""}
+                  onChange={(e) => setPaymentFilters({ ...paymentFilters, status: e.target.value })}
+                  className="h-8 text-xs border border-border-warm rounded-xs px-2 bg-white"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="SUCCESSFUL">SUCCESSFUL</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="PENDING_VERIFICATION">PENDING_VERIFICATION</option>
+                  <option value="FAILED">FAILED</option>
+                  <option value="EXPIRED">EXPIRED</option>
+                  <option value="REFUNDED">REFUNDED</option>
+                </select>
+                <Input
+                  type="date"
+                  aria-label="From date"
+                  value={paymentFilters.dateFrom || ""}
+                  onChange={(e) => setPaymentFilters({ ...paymentFilters, dateFrom: e.target.value })}
+                  className="h-8 text-xs"
+                />
+                <Input
+                  type="date"
+                  aria-label="To date"
+                  value={paymentFilters.dateTo || ""}
+                  onChange={(e) => setPaymentFilters({ ...paymentFilters, dateTo: e.target.value })}
+                  className="h-8 text-xs"
+                />
+                <Button size="sm" variant="primary" onClick={() => refreshPayments(token, paymentFilters)}>
+                  Search / Apply
+                </Button>
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="py-2 pr-2">Donation Ref</th>
+                      <th className="pr-2">Donor</th>
+                      <th className="pr-2">Payer UPI ID</th>
+                      <th className="pr-2">Method / UTR</th>
+                      <th className="pr-2">Amount</th>
+                      <th className="pr-2">Status</th>
+                      <th className="pr-2">Staff / Project</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paymentRows.length === 0 ? (
+                      <tr><td colSpan={8} className="py-4 text-center text-ink-muted">No donations match the current filters.</td></tr>
+                    ) : paymentRows.map((r) => (
+                      <tr key={String(r.donationReference)} className="border-b border-border-warm/40">
+                        <td className="py-2 pr-2 font-mono break-all">{String(r.donationReference)}</td>
+                        <td className="pr-2 min-w-0">
+                          <div className="font-medium break-words">{String(r.donorName || "—")}</div>
+                          <div className="text-[10px] text-ink-muted break-all">{String(r.donorPhone || "Not provided by payment provider")}</div>
+                        </td>
+                        <td className="pr-2 font-mono break-all">
+                          {r.payerUpiId ? <span className="text-forest font-semibold">{String(r.payerUpiId)}</span> : <span className="text-ink-muted">Not provided by payment provider</span>}
+                        </td>
+                        <td className="pr-2">
+                          <div>{String(r.paymentMethodType || r.paymentMethod || "—")}</div>
+                          <div className="text-[10px] font-mono text-ink-muted break-all">{String(r.bankReference || "Not provided by payment provider")}</div>
+                        </td>
+                        <td className="pr-2 font-semibold whitespace-nowrap">₹{Number(r.amount || 0).toLocaleString("en-IN")}</td>
+                        <td className="pr-2">{String(r.status)}</td>
+                        <td className="pr-2 min-w-0">
+                          <div className="break-words">{String(r.staffName || r.staffCode || "Direct")}</div>
+                          <div className="text-[10px] text-ink-muted break-words">{String(r.projectName || r.projectCode || "General")}</div>
+                        </td>
+                        <td>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              try {
+                                const detail = await adminGetPaymentDetail(token, String(r.donationReference));
+                                setPaymentDetail(detail);
+                              } catch (ex) {
+                                setErr(ex instanceof Error ? ex.message : "Unable to load payment details");
+                              }
+                            }}
+                          >
+                            <Eye className="w-3.5 h-3.5" /> Details
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="md:hidden space-y-3">
+                {paymentRows.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-ink-muted">No donations match the current filters.</p>
+                ) : paymentRows.map((r) => (
+                  <div key={String(r.donationReference)} className="p-3 rounded-xs border border-border-warm space-y-1.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-mono font-semibold text-forest break-all">{String(r.donationReference)}</span>
+                      <span className="font-semibold shrink-0">₹{Number(r.amount || 0).toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="text-ink-muted break-words">{String(r.donorName || "—")} · {String(r.status)}</div>
+                    <div className="break-all"><span className="text-ink-muted">Payer UPI:</span> {r.payerUpiId ? <strong className="text-forest">{String(r.payerUpiId)}</strong> : "Not provided by payment provider"}</div>
+                    <div className="break-words"><span className="text-ink-muted">Staff / Project:</span> {String(r.staffName || r.staffCode || "Direct")} · {String(r.projectName || r.projectCode || "General")}</div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        try {
+                          const detail = await adminGetPaymentDetail(token, String(r.donationReference));
+                          setPaymentDetail(detail);
+                        } catch (ex) {
+                          setErr(ex instanceof Error ? ex.message : "Unable to load payment details");
+                        }
+                      }}
+                    >
+                      <Eye className="w-3.5 h-3.5" /> View Full Details
+                    </Button>
+                  </div>
+                ))}
               </div>
             </Card>
           </div>
@@ -1303,6 +1503,49 @@ export default function AdminCollectionPage() {
                   </div>
                 );
               })()}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {paymentDetail && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-sm max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="font-serif text-lg font-bold text-forest break-all">{String(paymentDetail.donationReference)}</h3>
+                <p className="text-xs text-ink-muted">Complete Payment Intelligence Record</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setPaymentDetail(null)}><X className="w-4 h-4" /></Button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              {[
+                ["Donor Name", paymentDetail.donorName],
+                ["Donor Phone", paymentDetail.donorPhone],
+                ["Donor Email", paymentDetail.donorEmail],
+                ["Actual Payer UPI ID", paymentDetail.payerUpiId],
+                ["Payment Method", paymentDetail.paymentMethodType || paymentDetail.paymentMethod],
+                ["UPI Channel", paymentDetail.upiChannel],
+                ["Amount", `₹${Number(paymentDetail.amount || 0).toLocaleString("en-IN")} ${String(paymentDetail.currency || "INR")}`],
+                ["Payment Status", paymentDetail.status],
+                ["Cashfree Order ID", paymentDetail.cfOrderId || paymentDetail.providerOrderId],
+                ["Cashfree Payment ID", paymentDetail.providerPaymentId],
+                ["UTR / Bank Reference", paymentDetail.bankReference],
+                ["Payment Timestamp", paymentDetail.paymentTimestamp ? new Date(String(paymentDetail.paymentTimestamp)).toLocaleString("en-IN") : null],
+                ["Associated Staff", paymentDetail.staffName],
+                ["Staff Code", paymentDetail.staffCode],
+                ["Collection Project", paymentDetail.projectName],
+                ["Collection Project Code", paymentDetail.projectCode],
+                ["Programme", paymentDetail.programmeName],
+                ["Donation Purpose", paymentDetail.purpose],
+              ].map(([label, val]) => (
+                <div key={String(label)} className="p-2.5 bg-cream/60 rounded-xs border border-border-warm/50 min-w-0">
+                  <span className="text-[11px] text-ink-muted block">{String(label)}</span>
+                  <strong className="text-forest break-words break-all">
+                    {val !== null && val !== undefined && String(val).trim() !== "" ? String(val) : "Not provided by payment provider"}
+                  </strong>
+                </div>
+              ))}
             </div>
           </div>
         </div>

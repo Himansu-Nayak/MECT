@@ -214,6 +214,13 @@ export const adminRegenerateQr = (token: string, id: number, reason?: string) =>
     { method: "POST", body: JSON.stringify({ reason: reason || "Admin regenerated" }) }
   );
 
+export const adminRevokeQr = (token: string, id: number, reason?: string) =>
+  req<{ status: string }>(
+    `/admin/collection/staff/${id}/qr/revoke`,
+    token,
+    { method: "POST", body: JSON.stringify({ reason: reason || "Admin revoked" }) }
+  );
+
 export const adminListProjects = (token: string) =>
   req<Array<Record<string, unknown>>>("/admin/collection/projects", token);
 
@@ -326,6 +333,7 @@ export interface LedgerFilterParams {
   projectCode?: string;
   staffCode?: string;
   eventType?: string;
+  donationReference?: string;
   dateFrom?: string;
   dateTo?: string;
 }
@@ -336,6 +344,7 @@ function buildLedgerQuery(params?: LedgerFilterParams): string {
   if (params.projectCode) sp.set("projectCode", params.projectCode);
   if (params.staffCode) sp.set("staffCode", params.staffCode);
   if (params.eventType) sp.set("eventType", params.eventType);
+  if (params.donationReference) sp.set("donationReference", params.donationReference);
   if (params.dateFrom) sp.set("dateFrom", params.dateFrom);
   if (params.dateTo) sp.set("dateTo", params.dateTo);
   const q = sp.toString();
@@ -352,6 +361,56 @@ export async function downloadLedgerCsv(token: string, params?: LedgerFilterPara
   if (!res.ok) throw new Error("Unable to export CSV ledger");
   return res.text();
 }
+
+export interface PaymentIntelligenceFilterParams {
+  donationReference?: string;
+  payerUpiId?: string;
+  staffCode?: string;
+  projectCode?: string;
+  status?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+function buildPaymentIntelligenceQuery(params?: PaymentIntelligenceFilterParams): string {
+  if (!params) return "";
+  const sp = new URLSearchParams();
+  if (params.donationReference) sp.set("donationReference", params.donationReference);
+  if (params.payerUpiId) sp.set("payerUpiId", params.payerUpiId);
+  if (params.staffCode) sp.set("staffCode", params.staffCode);
+  if (params.projectCode) sp.set("projectCode", params.projectCode);
+  if (params.status) sp.set("status", params.status);
+  if (params.dateFrom) sp.set("dateFrom", params.dateFrom);
+  if (params.dateTo) sp.set("dateTo", params.dateTo);
+  const q = sp.toString();
+  return q ? `?${q}` : "";
+}
+
+export const adminListPaymentIntelligence = (token: string, params?: PaymentIntelligenceFilterParams) =>
+  req<Array<Record<string, unknown>>>(`/admin/collection/payment-intelligence${buildPaymentIntelligenceQuery(params)}`, token);
+
+export const adminGetPaymentDetail = (token: string, donationReference: string) =>
+  req<Record<string, unknown>>(`/admin/collection/payment-intelligence/${encodeURIComponent(donationReference)}`, token);
+
+export async function downloadPaymentIntelligenceCsv(token: string, params?: PaymentIntelligenceFilterParams): Promise<string> {
+  const res = await fetch(`${API_BASE}/admin/collection/reports/payment-intelligence.csv${buildPaymentIntelligenceQuery(params)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Unable to export Payment Intelligence CSV");
+  return res.text();
+}
+
+export const adminReconciliationDryRun = (token: string) =>
+  req<Record<string, unknown>>("/admin/collection/reconciliation/dry-run", token);
+
+export const adminReconciliationExecute = (
+  token: string,
+  payload: { createMissingLedgerEntries: boolean; items: Array<Record<string, unknown>> }
+) =>
+  req<Record<string, unknown>>("/admin/collection/reconciliation/execute", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 
 export interface StaffExpensePayload {
   projectId: number;

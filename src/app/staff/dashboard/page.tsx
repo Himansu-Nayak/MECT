@@ -224,7 +224,7 @@ export default function StaffDashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Personal QR Identity */}
           <Card className="lg:col-span-4 p-6 bg-white border-border-warm space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-serif text-lg font-bold text-forest flex items-center gap-2">
                 <QrCode className="w-5 h-5 text-terracotta" />
                 <span>My Official QR</span>
@@ -702,7 +702,7 @@ export default function StaffDashboardPage() {
                       <tr key={String(ex.id)} className="border-b border-border-warm/50">
                         <td className="py-2 pr-3 font-mono">{String(ex.expenseReference)}</td>
                         <td className="py-2 pr-3">{String(ex.projectName)}</td>
-                        <td className="py-2 pr-3 max-w-xs truncate">{String(ex.title || ex.category)} — {String(ex.description)}</td>
+                        <td className="py-2 pr-3 min-w-[160px] max-w-xs break-words">{String(ex.title || ex.category)} — {String(ex.description)}</td>
                         <td className="py-2 pr-3 font-semibold">₹{Number(ex.amount || 0).toLocaleString("en-IN")}</td>
                         <td className="py-2 pr-3">{String(ex.expenseDate)}</td>
                         <td className="py-2 pr-3"><Badge variant={ex.status === "APPROVED" || ex.status === "PAID" ? "forest" : "neutral"} size="sm">{String(ex.status)}</Badge></td>

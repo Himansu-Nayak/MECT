@@ -532,6 +532,9 @@ export async function initiateCashfreeOrder(
       anonymous: Boolean(payload.anonymous),
       communicationConsent: payload.communicationConsent ?? true,
       whatsappConsent: Boolean(payload.whatsappConsent),
+      // Preserve staff QR attribution and the selected assigned project all the way to the API.
+      staffQrToken: payload.staffQrToken || undefined,
+      collectionProjectCode: payload.collectionProjectCode || undefined,
     }),
   });
   if (!res.ok) throw new Error(await parseErrorMessage(res, "Unable to initiate online Cashfree payment."));
